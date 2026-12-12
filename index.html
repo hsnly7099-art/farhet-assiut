@@ -57,7 +57,6 @@
 </head>
 <body class="antialiased selection:bg-skybrand-100 selection:text-navy-900">
 
-    <!-- شريط التنقل العلوي الثابت -->
     <header class="bg-white border-b border-slate-200 sticky top-0 z-30 shadow-sm">
         <div class="max-w-6xl mx-auto px-4 py-3 flex items-center justify-between gap-2">
             <a href="#home" onclick="navigateHome(event)" class="flex items-center gap-3 group">
@@ -84,9 +83,6 @@
         </div>
     </header>
 
-    <!-- ========================================== -->
-    <!-- 1. واجهة الصفحة الرئيسية (Home View)        -->
-    <!-- ========================================== -->
     <div id="homeView">
         <section class="bg-gradient-to-b from-skybrand-50 to-white border-b border-slate-200/80 pt-6 pb-5">
             <div class="max-w-6xl mx-auto px-4">
@@ -168,9 +164,6 @@
         </main>
     </div>
 
-    <!-- ========================================== -->
-    <!-- 2. صفحة القاعة/الخدمة المستقلة (Venue Page) -->
-    <!-- ========================================== -->
     <div id="venuePageView" class="hidden">
         <div class="bg-white border-b border-slate-200">
             <div class="max-w-6xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
@@ -388,9 +381,6 @@
         </div>
     </div>
 
-    <!-- ========================================== -->
-    <!-- 3. صفحة الإدارة المتكاملة (#admin)        -->
-    <!-- ========================================== -->
     <div id="adminPageView" class="hidden">
         <div class="bg-navy-900 text-white border-b border-navy-800">
             <div class="max-w-6xl mx-auto px-4 py-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
@@ -399,7 +389,7 @@
                         <span class="px-2.5 py-0.5 text-[11px] font-extrabold bg-goldbrand-500 text-navy-900 rounded-full">#admin</span>
                         <h1 class="text-xl sm:text-2xl font-extrabold">لوحة وصفحة الإدارة الشاملة — فرحة أسيوط</h1>
                     </div>
-                    <p class="text-xs sm:text-sm text-skybrand-100 mt-1">رفع صور للسحابة، إدارة القاعات والخدمات، علامة (✕) للأيام المحجوزة، ومزامنة أونلاين</p>
+                    <p class="text-xs sm:text-sm text-skybrand-100 mt-1">رفع صور وفيديوهات للسحابة، إدارة القاعات والخدمات، علامة (✕) للأيام المحجوزة، ومزامنة أونلاين</p>
                 </div>
                 <button type="button" onclick="navigateHome()" class="self-start sm:self-auto inline-flex items-center gap-1.5 px-4 py-2.5 bg-white hover:bg-slate-100 text-navy-900 text-xs sm:text-sm font-extrabold rounded-xl shadow-sm transition">
                     <span>→ العودة للمنصة الرئيسية</span>
@@ -465,7 +455,6 @@
                             </div>
                         </div>
 
-                        <!-- الصور (زر تحميل مباشر + روابط) والفيديو -->
                         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5 pt-3 border-t border-slate-100">
                             <div>
                                 <div class="flex items-center justify-between mb-1.5">
@@ -480,14 +469,23 @@
                                 <div id="adminImagesPreviewRow" class="flex flex-wrap gap-2 mb-2"></div>
                                 <textarea id="newServiceImages" rows="3" oninput="renderAdminImagesPreview()" placeholder="روابط الصور ستظهر هنا تلقائياً عند الرفع أو يمكنك لصق رابط في كل سطر" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs text-left"></textarea>
                             </div>
+
                             <div>
-                                <label class="block text-xs font-bold text-navy-800 mb-1">رابط فيديو (YouTube أو MP4 مباشر)</label>
-                                <input type="url" id="newServiceVideo" placeholder="https://www.youtube.com/watch?v=..." class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 text-xs text-left mb-2">
-                                <p class="text-[11px] text-slate-500">يمكنك اختيار صورة واحدة أو عدة صور من هاتفك أو جهازك عبر زر <strong>📤 رفع صور من الجهاز</strong> ليتم ضغطها ورفعها تلقائياً.</p>
+                                <div class="flex items-center justify-between mb-1.5">
+                                    <label class="block text-xs font-bold text-navy-800">فيديو (رفع ملف أو رابط YouTube / MP4)</label>
+                                    <div>
+                                        <input type="file" id="adminVideoUploadInput" accept="video/*" class="hidden" onchange="handleAdminVideoFile(event)">
+                                        <button type="button" id="adminVideoUploadBtn" onclick="document.getElementById('adminVideoUploadInput').click()" class="px-3 py-1.5 bg-goldbrand-500 hover:bg-goldbrand-600 text-navy-900 text-xs font-extrabold rounded-xl shadow-sm transition">
+                                            🎬 رفع فيديو من الجهاز
+                                        </button>
+                                    </div>
+                                </div>
+                                <input type="url" id="newServiceVideo" oninput="renderAdminVideoPreview()" placeholder="https://www.youtube.com/watch?v=... أو رابط فيديو مرفوع" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 text-xs text-left mb-2">
+                                <div id="adminVideoPreviewBox" class="hidden rounded-xl overflow-hidden bg-slate-900 aspect-video max-h-40 border border-slate-200 mb-1.5"></div>
+                                <p class="text-[11px] text-slate-500">اختر فيديو من هاتفك أو جهازك عبر <strong>🎬 رفع فيديو من الجهاز</strong> (بحد أقصى 45 ميجابايت) ليُرفع إلى السحابة ويُدرج رابطه تلقائياً.</p>
                             </div>
                         </div>
 
-                        <!-- باقات الأسعار التفصيلية -->
                         <div class="pt-3 border-t border-slate-100">
                             <div class="flex items-center justify-between mb-2">
                                 <label class="block text-xs font-bold text-navy-800">باقات الأسعار التفصيلية (اقتصادية / ذهبية / ملكية VIP)</label>
@@ -500,7 +498,6 @@
                     </form>
                 </section>
 
-                <!-- تقويم التحكم بالأيام المحجوزة (علامة ✕) -->
                 <section class="bg-white p-4 sm:p-6 rounded-2xl border border-goldbrand-400/70 shadow-sm space-y-4">
                     <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-slate-100">
                         <div>
@@ -680,7 +677,6 @@
     </div>
 
     <script>
-        // إعدادات Supabase
         const SUPABASE_URL = 'https://xoitchhqkpvrpltgxlai.supabase.co';
         const SUPABASE_KEY = 'sb_publishable_iopDRCzjw3fh4MZwbpKNmA_zXPs7m-G';
         const sb = (window.supabase && window.supabase.createClient)
@@ -931,7 +927,6 @@
             localStorage.setItem('assiut_wedding_bookings_v3', JSON.stringify(state.bookings));
         }
 
-        // مزامنة البيانات مع Supabase
         async function syncFromSupabase() {
             const badge = document.getElementById('cloudSyncBadge');
             if (!sb) return;
@@ -977,7 +972,6 @@
                         status: 'pending',
                         createdAt: row.created_at
                     }));
-                    // دمج الحجوزات السحابية مع المحلية دون تكرار
                     const existingIds = new Set(state.bookings.map(x => String(x.id)));
                     mapped.forEach(m => {
                         if (!existingIds.has(String(m.id))) {
@@ -1237,7 +1231,6 @@
             });
         }
 
-        // صفحة القاعة المستقلة
         function renderVenuePage(serviceId) {
             const service = state.services.find(s => s.id === serviceId);
             if (!service) {
@@ -1335,6 +1328,16 @@
             window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, '_blank');
         }
 
+        function buildVideoPlayerHTML(videoUrl) {
+            const url = (videoUrl || '').trim();
+            if (!url) return '';
+            const ytMatch = url.match(/(?:youtube\.com\/(?:[^\/]+\/.+\/|(?:v|e(?:mbed)?)\/|.*[?&]v=)|youtu\.be\/)([^"&?\/\s]{11})/);
+            if (ytMatch && ytMatch[1]) {
+                return `<iframe class="w-full h-full" src="https://www.youtube.com/embed/${ytMatch[1]}" title="فيديو القاعة" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>`;
+            }
+            return `<video controls preload="metadata" class="w-full h-full object-contain bg-black"><source src="${url}">متصفحك لا يدعم تشغيل الفيديو.</video>`;
+        }
+
         function renderGalleryAndVideo(service) {
             const images = (service.images && service.images.length > 0)
                 ? service.images
@@ -1362,13 +1365,7 @@
             const videoContainer = document.getElementById('vpVideoPlayerContainer');
             if (service.videoUrl && service.videoUrl.trim() !== '') {
                 videoSection.classList.remove('hidden');
-                const url = service.videoUrl.trim();
-                const ytMatch = url.match(/(?:youtube\.com\/(?:[^\/]+\/.+\/|(?:v|e(?:mbed)?)\/|.*[?&]v=)|youtu\.be\/)([^"&?\/\s]{11})/);
-                if (ytMatch && ytMatch[1]) {
-                    videoContainer.innerHTML = `<iframe class="w-full h-full" src="https://www.youtube.com/embed/${ytMatch[1]}" title="فيديو القاعة" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>`;
-                } else {
-                    videoContainer.innerHTML = `<video controls class="w-full h-full object-contain"><source src="${url}" type="video/mp4">متصفحك لا يدعم تشغيل الفيديو.</video>`;
-                }
+                videoContainer.innerHTML = buildVideoPlayerHTML(service.videoUrl);
             } else {
                 videoSection.classList.add('hidden');
                 videoContainer.innerHTML = '';
@@ -1669,9 +1666,6 @@ ${clientNotes ? `• ملاحظات: ${clientNotes}` : ''}
             });
         }
 
-        // ==========================================
-        // صفحة الإدارة (#admin) + رفع الصور للسحابة
-        // ==========================================
         function renderAdminPage() {
             hideAllMainViews();
             document.getElementById('adminPageView').classList.remove('hidden');
@@ -1732,6 +1726,7 @@ ${clientNotes ? `• ملاحظات: ${clientNotes}` : ''}
             document.getElementById('cancelEditBtn').classList.add('hidden');
             document.getElementById('addServiceForm').reset();
             document.getElementById('adminImagesPreviewRow').innerHTML = '';
+            renderAdminVideoPreview();
 
             const pkgContainer = document.getElementById('adminPackagesContainer');
             pkgContainer.innerHTML = '';
@@ -1757,6 +1752,7 @@ ${clientNotes ? `• ملاحظات: ${clientNotes}` : ''}
             document.getElementById('newServiceVideo').value = srv.videoUrl || '';
 
             renderAdminImagesPreview();
+            renderAdminVideoPreview();
 
             const pkgContainer = document.getElementById('adminPackagesContainer');
             pkgContainer.innerHTML = '';
@@ -1857,6 +1853,64 @@ ${clientNotes ? `• ملاحظات: ${clientNotes}` : ''}
             `).join('');
         }
 
+        async function handleAdminVideoFile(event) {
+            const file = event.target.files && event.target.files[0];
+            if (!file) return;
+
+            const maxVideoMB = 45;
+            if (file.size > maxVideoMB * 1024 * 1024) {
+                showToast(`حجم الفيديو كبير (${(file.size / (1024 * 1024)).toFixed(1)} MB). الحد الأقصى ${maxVideoMB} MB`, '⚠️');
+                event.target.value = '';
+                return;
+            }
+
+            const btn = document.getElementById('adminVideoUploadBtn');
+            const originalText = btn.textContent;
+            btn.disabled = true;
+            btn.textContent = '⏳ جاري رفع الفيديو...';
+
+            try {
+                if (!sb) {
+                    throw new Error('الاتصال بالسحابة غير متاح');
+                }
+                const ext = (file.name.split('.').pop() || 'mp4').toLowerCase().replace(/[^a-z0-9]/g, '') || 'mp4';
+                const fileName = `video_${Date.now()}_${Math.random().toString(36).substring(2, 7)}.${ext}`;
+                const { error } = await sb.storage.from('venue-videos').upload(fileName, file, {
+                    contentType: file.type || 'video/mp4',
+                    upsert: true
+                });
+                if (error) throw error;
+
+                const { data: pubData } = sb.storage.from('venue-videos').getPublicUrl(fileName);
+                if (!pubData || !pubData.publicUrl) {
+                    throw new Error('لم يتم الحصول على رابط الفيديو');
+                }
+
+                document.getElementById('newServiceVideo').value = pubData.publicUrl;
+                renderAdminVideoPreview();
+                showToast('تم رفع الفيديو وإضافة رابطه بنجاح 🎬');
+            } catch (err) {
+                console.error('Video upload error:', err);
+                showToast('تعذر رفع الفيديو: تأكد من إنشاء Bucket باسم venue-videos في Supabase (' + (err.message || err) + ')', '⚠️');
+            } finally {
+                btn.disabled = false;
+                btn.textContent = originalText;
+                event.target.value = '';
+            }
+        }
+
+        function renderAdminVideoPreview() {
+            const url = document.getElementById('newServiceVideo').value.trim();
+            const box = document.getElementById('adminVideoPreviewBox');
+            if (!url) {
+                box.classList.add('hidden');
+                box.innerHTML = '';
+                return;
+            }
+            box.classList.remove('hidden');
+            box.innerHTML = buildVideoPlayerHTML(url);
+        }
+
         async function handleSaveService(event) {
             event.preventDefault();
             const editId = document.getElementById('editServiceId').value.trim();
@@ -1935,7 +1989,6 @@ ${clientNotes ? `• ملاحظات: ${clientNotes}` : ''}
             showToast('تم حفظ رقم الواتساب بنجاح');
         }
 
-        // إدارة التقويم في صفحة الإدارة
         function populateAdminCalendarSelect() {
             const select = document.getElementById('adminCalendarServiceSelect');
             const currentVal = select.value;
@@ -2092,7 +2145,6 @@ ${clientNotes ? `• ملاحظات: ${clientNotes}` : ''}
             showToast(`تمت إزالة حجز يوم ${dateStr}`);
         }
 
-        // إدارة الحجوزات
         function updateBookingsBadge() {
             const badge = document.getElementById('adminBookingsBadge');
             if (badge) badge.textContent = state.bookings.length;
