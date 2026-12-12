@@ -1,0 +1,2698 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>فرحة أسيوط | دليل وحجز مناسبات أسيوط ومراكزها</title>
+    <!-- استدعاء خط Cairo من Google Fonts لدعم اللغة العربية بشكل أنيق -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- استدعاء Tailwind CSS للتصميم المتجاوب -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- إعدادات الألوان والخطوط المخصصة للمنصة -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Cairo', 'sans-serif'],
+                    },
+                    colors: {
+                        navy: {
+                            800: '#1e3a5f',
+                            900: '#0f233c',
+                        },
+                        skybrand: {
+                            50: '#f0f7ff',
+                            100: '#e0effe',
+                            500: '#0ea5e9',
+                            600: '#0284c7',
+                            700: '#0369a1',
+                        },
+                        goldbrand: {
+                            50: '#fffbeb',
+                            100: '#fef3c7',
+                            400: '#fbbf24',
+                            500: '#f59e0b',
+                            600: '#d97706',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            font-family: 'Cairo', sans-serif;
+            background-color: #f8fafc;
+            color: #0f233c;
+        }
+        /* إخفاء شريط التمرير الأفقي مع الحفاظ على التمرير السلس باللمس */
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+    </style>
+</head>
+<body class="antialiased selection:bg-skybrand-100 selection:text-navy-900">
+
+    <!-- شريط التنقل العلوي الثابت -->
+    <header class="bg-white border-b border-slate-200 sticky top-0 z-30 shadow-sm">
+        <div class="max-w-6xl mx-auto px-4 py-3 flex items-center justify-between gap-2">
+            <a href="#home" onclick="navigateHome(event)" class="flex items-center gap-3 group">
+                <div class="w-10 h-10 rounded-xl bg-navy-900 group-hover:bg-goldbrand-500 text-goldbrand-400 group-hover:text-navy-900 flex items-center justify-center shadow-sm transition">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M5 3v4M3 5h4M6 17v4m-2-2h4m5-16l2.286 6.857L21 12l-5.714 2.143L13 21l-2.286-6.857L5 12l5.714-2.143L13 3z" />
+                    </svg>
+                </div>
+                <div>
+                    <h1 class="text-lg sm:text-xl font-extrabold text-navy-900 leading-tight">فرحة أسيوط</h1>
+                    <p class="text-xs text-slate-500">دليل وحجز مناسبات أسيوط ومراكزها</p>
+                </div>
+            </a>
+
+            <div class="flex items-center gap-2">
+                <button type="button" onclick="navigateToAdmin('services')" class="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs sm:text-sm font-extrabold text-navy-900 bg-goldbrand-50 hover:bg-goldbrand-100 border border-goldbrand-400/60 rounded-xl transition shadow-sm">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-goldbrand-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                    </svg>
+                    <span>صفحة الإدارة (#admin)</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- ========================================== -->
+    <!-- 1. واجهة الصفحة الرئيسية (Home View)        -->
+    <!-- ========================================== -->
+    <div id="homeView">
+        <!-- القسم الترحيبي والفلترة الجغرافية -->
+        <section class="bg-gradient-to-b from-navy-900 via-navy-800 to-slate-900 text-white pt-7 pb-8 border-b border-slate-200">
+            <div class="max-w-6xl mx-auto px-4">
+                <div class="text-center max-w-2xl mx-auto mb-6">
+                    <span class="inline-block px-3.5 py-1 text-xs font-extrabold text-navy-900 bg-goldbrand-400 rounded-full mb-2.5 shadow-sm">من ديروط شمالاً حتى الغنايم والبداري جنوباً</span>
+                    <h2 class="text-2xl sm:text-3xl font-extrabold text-white mb-2">جهّز فرحتك في أسيوط ومراكزها بضغطة زر</h2>
+                    <p class="text-sm sm:text-base text-slate-200">اختر المركز أو المدينة، واستكشف القاعات والكوافيرات والسيشن وفرق الزفة بالصور والفيديو والأسعار والأيام المتاحة</p>
+                </div>
+
+                <!-- شريط البحث والفلترة الجغرافية -->
+                <div class="bg-white text-navy-900 p-4 sm:p-5 rounded-2xl shadow-xl border border-slate-200 max-w-5xl mx-auto">
+                    <div class="grid grid-cols-1 sm:grid-cols-12 gap-3.5">
+                        <!-- اختيار المركز أو المنطقة -->
+                        <div class="sm:col-span-5">
+                            <label for="centerSelect" class="block text-xs font-extrabold text-navy-900 mb-1.5">📍 اختر المركز أو المدينة</label>
+                            <select id="centerSelect" onchange="handleCenterChange(this.value)" class="w-full bg-slate-50 border border-slate-300 text-navy-900 text-sm font-bold rounded-xl px-3.5 py-2.5 focus:outline-none focus:ring-2 focus:ring-goldbrand-500 focus:border-goldbrand-500">
+                                <!-- يتم تعبئة الـ 14 مركزاً عبر JS -->
+                            </select>
+                        </div>
+
+                        <!-- البحث بالاسم أو المنطقة -->
+                        <div class="sm:col-span-7">
+                            <label for="searchInput" class="block text-xs font-extrabold text-navy-900 mb-1.5">🔍 ابحث بالاسم أو المنطقة (الوليدية، الحمراء، الجمهورية، ديروط، زفة...)</label>
+                            <div class="relative">
+                                <input type="text" id="searchInput" oninput="handleSearch(this.value)" placeholder="اكتب اسم القاعة، الكوافير، المصور، أو المنطقة..." class="w-full bg-slate-50 border border-slate-300 text-navy-900 text-sm rounded-xl pl-10 pr-3.5 py-2.5 focus:outline-none focus:ring-2 focus:ring-goldbrand-500 focus:border-goldbrand-500">
+                                <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 text-slate-400 absolute left-3 top-2.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+                                </svg>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- شريط أزرار سريعة أفقية (Filter Chips) لجميع مراكز أسيوط -->
+                    <div class="mt-4 pt-3.5 border-t border-slate-100">
+                        <span class="block text-[11px] font-extrabold text-slate-500 mb-2">تصفية سريعة حسب المركز والمدينة:</span>
+                        <div class="flex flex-wrap sm:flex-nowrap items-center gap-1.5 overflow-x-auto no-scrollbar pb-1" id="quickCentersContainer">
+                            <!-- أزرار المراكز تُنشأ تلقائياً -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- المحتوى الرئيسي: التبويبات وبطاقات الخدمات -->
+        <main class="max-w-6xl mx-auto px-4 py-6">
+            
+            <!-- تبويبات الأقسام (الكل + الأقسام الأربعة) -->
+            <div class="grid grid-cols-2 sm:grid-cols-5 gap-2.5 mb-6" id="categoryTabs">
+                <button type="button" onclick="selectCategory('all')" data-cat="all" class="cat-btn flex items-center justify-center gap-2 p-3 rounded-xl font-extrabold text-sm border transition shadow-sm bg-navy-900 text-white border-navy-900">
+                    <span>✨</span>
+                    <span>الكل</span>
+                </button>
+                <button type="button" onclick="selectCategory('halls')" data-cat="halls" class="cat-btn flex items-center justify-center gap-2 p-3 rounded-xl font-extrabold text-sm border transition bg-white text-navy-800 border-slate-200 hover:bg-goldbrand-50">
+                    <span>🏛️</span>
+                    <span>القاعات والأندية</span>
+                </button>
+                <button type="button" onclick="selectCategory('makeup')" data-cat="makeup" class="cat-btn flex items-center justify-center gap-2 p-3 rounded-xl font-extrabold text-sm border transition bg-white text-navy-800 border-slate-200 hover:bg-goldbrand-50">
+                    <span>💄</span>
+                    <span>الكوافيرات والتجميل</span>
+                </button>
+                <button type="button" onclick="selectCategory('photo')" data-cat="photo" class="cat-btn flex items-center justify-center gap-2 p-3 rounded-xl font-extrabold text-sm border transition bg-white text-navy-800 border-slate-200 hover:bg-goldbrand-50">
+                    <span>📸</span>
+                    <span>الفوتوسيشن والتصوير</span>
+                </button>
+                <button type="button" onclick="selectCategory('zaffa')" data-cat="zaffa" class="cat-btn col-span-2 sm:col-span-1 flex items-center justify-center gap-2 p-3 rounded-xl font-extrabold text-sm border transition bg-white text-navy-800 border-slate-200 hover:bg-goldbrand-50">
+                    <span>🥁</span>
+                    <span>فرق الزفة والدجي</span>
+                </button>
+            </div>
+
+            <!-- شريط حالة النتائج -->
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-4 bg-white px-4 py-3 rounded-xl border border-slate-200">
+                <div class="flex flex-wrap items-center gap-2">
+                    <h3 id="sectionTitle" class="text-base sm:text-lg font-extrabold text-navy-900">جميع الخدمات (قاعات • كوافيرات • سيشن • زفة)</h3>
+                    <span id="activeCenterBadge" class="px-2.5 py-0.5 text-xs font-extrabold bg-goldbrand-100 text-amber-900 rounded-full">📍 الكل (جميع مراكز أسيوط)</span>
+                    <span id="resultsCount" class="px-2.5 py-0.5 text-xs font-extrabold bg-navy-900 text-white rounded-full">0 نتيجة</span>
+                </div>
+                <button type="button" id="resetFilterBtn" onclick="resetFilters()" class="hidden text-xs font-extrabold text-skybrand-600 hover:text-skybrand-700 underline">
+                    إظهار الكل وإعادة ضبط الفلتر
+                </button>
+            </div>
+
+            <!-- شبكة عرض البطاقات -->
+            <div id="servicesGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+                <!-- البطاقات تُحقن هنا عبر JavaScript -->
+            </div>
+
+            <!-- رسالة في حالة عدم وجود نتائج -->
+            <div id="emptyState" class="hidden bg-white rounded-2xl border border-slate-200 p-8 text-center my-4">
+                <div class="w-14 h-14 bg-goldbrand-50 text-goldbrand-600 rounded-full flex items-center justify-center mx-auto mb-3 text-2xl">🔍</div>
+                <h4 class="text-base font-extrabold text-navy-900 mb-1">لا توجد خدمات مطابقة لبحثك حالياً</h4>
+                <p class="text-sm text-slate-500 mb-4">جرب اختيار "الكل (جميع مراكز أسيوط)" أو البحث في مركز قريب.</p>
+                <button type="button" onclick="resetFilters()" class="px-5 py-2.5 bg-navy-900 text-white text-sm font-extrabold rounded-xl hover:bg-navy-800 transition">
+                    إعادة ضبط الفلتر وعرض جميع الخدمات
+                </button>
+            </div>
+        </main>
+    </div>
+
+    <!-- ========================================== -->
+    <!-- 2. صفحة القاعة/الخدمة المستقلة (Venue Page) -->
+    <!-- ========================================== -->
+    <div id="venuePageView" class="hidden">
+        <!-- شريط التنقل ومسار الصفحة ومشاركة الرابط -->
+        <div class="bg-white border-b border-slate-200">
+            <div class="max-w-6xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+                <div class="flex flex-wrap items-center gap-2 text-xs sm:text-sm">
+                    <button type="button" onclick="navigateHome()" class="inline-flex items-center gap-1.5 px-3.5 py-1.5 bg-navy-900 hover:bg-navy-800 text-white font-extrabold rounded-xl transition">
+                        <span>→ العودة للرئيسية</span>
+                    </button>
+                    <nav class="hidden md:flex items-center gap-1.5 text-slate-500 font-semibold">
+                        <span class="cursor-pointer hover:text-skybrand-600" onclick="navigateHome()">الرئيسية</span>
+                        <span>/</span>
+                        <span id="vpBreadcrumbCat" class="cursor-pointer hover:text-skybrand-600">القاعات</span>
+                        <span>/</span>
+                        <span id="vpBreadcrumbCenter" class="cursor-pointer hover:text-skybrand-600">أسيوط</span>
+                        <span>/</span>
+                        <span id="vpBreadcrumbName" class="text-navy-900 font-extrabold">اسم القاعة</span>
+                    </nav>
+                </div>
+
+                <div class="flex items-center gap-2">
+                    <button type="button" onclick="copyVenueLink()" class="inline-flex items-center gap-1.5 px-3 py-1.5 bg-slate-100 hover:bg-slate-200 text-navy-900 text-xs font-bold rounded-xl transition">
+                        <span>🔗 نسخ الرابط</span>
+                    </button>
+                    <button type="button" onclick="shareVenueWhatsApp()" class="inline-flex items-center gap-1.5 px-3 py-1.5 bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 text-xs font-bold rounded-xl transition">
+                        <span>📤 مشاركة القاعة واتساب</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- ترويسة القاعة أو الخدمة (Hero Header) -->
+        <section class="relative bg-navy-900 text-white overflow-hidden">
+            <div class="absolute inset-0">
+                <img id="vpHeroBg" src="" alt="غلاف القاعة" onerror="this.src='https://placehold.co/1200x500/0f233c/ffffff?text=فرحة+أسيوط'" class="w-full h-full object-cover opacity-35">
+                <div class="absolute inset-0 bg-gradient-to-t from-navy-900 via-navy-900/75 to-navy-900/40"></div>
+            </div>
+
+            <div class="relative max-w-6xl mx-auto px-4 py-8 sm:py-12">
+                <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-6">
+                    <div class="space-y-3 max-w-3xl">
+                        <div class="flex flex-wrap items-center gap-2">
+                            <span id="vpCatBadge" class="px-3 py-1 rounded-lg text-xs font-extrabold bg-goldbrand-500 text-navy-900">القاعات والأندية</span>
+                            <span id="vpCenterBadge" class="px-3 py-1 rounded-lg text-xs font-bold bg-white/15 backdrop-blur-sm text-white">📍 مدينة أسيوط</span>
+                            <span class="px-2.5 py-1 rounded-lg text-xs font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-400/30">⭐ تقييم 4.9 (معتمد)</span>
+                        </div>
+
+                        <h1 id="vpTitle" class="text-2xl sm:text-4xl font-extrabold leading-tight">اسم القاعة أو الخدمة</h1>
+                        <p id="vpArea" class="text-sm sm:text-base text-goldbrand-100 flex items-center gap-1.5">
+                            <span>📌 العنوان التفصيلي</span>
+                        </p>
+                        <p id="vpDescription" class="text-xs sm:text-sm text-slate-200 leading-relaxed max-w-2xl"></p>
+
+                        <div id="vpHeroFeatures" class="flex flex-wrap gap-2 pt-1">
+                            <!-- شارات المميزات -->
+                        </div>
+                    </div>
+
+                    <div class="bg-white/10 backdrop-blur-md border border-white/20 rounded-2xl p-4 sm:p-5 shrink-0 min-w-[260px]">
+                        <span class="text-xs text-skybrand-100 block">الباقات والأسعار</span>
+                        <div id="vpHeroPrice" class="text-xl sm:text-2xl font-extrabold text-goldbrand-400 my-1">تبدأ من 18,000 ج.م</div>
+                        <div id="vpHeroCapacity" class="text-xs text-slate-200 mb-4">السعة: حتى 350 فرد</div>
+                        
+                        <div class="flex flex-col sm:flex-row gap-2">
+                            <a href="#venueBookingCard" onclick="scrollToBookingForm(event)" class="flex-1 py-2.5 px-4 bg-emerald-600 hover:bg-emerald-500 text-white text-xs sm:text-sm font-extrabold rounded-xl text-center shadow-md transition">
+                                💬 احجز الآن واتساب
+                            </a>
+                            <a href="tel:01020298357" class="py-2.5 px-4 bg-white hover:bg-slate-100 text-navy-900 text-xs sm:text-sm font-extrabold rounded-xl text-center transition">
+                                📞 اتصال مباشر
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- محتوى صفحة القاعة الرئيسي -->
+        <div class="max-w-6xl mx-auto px-4 py-8">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+                
+                <!-- العمود الأيمن (8 أعمدة): الصور، الفيديو، الباقات، والتقويم -->
+                <div class="lg:col-span-8 space-y-8">
+                    
+                    <!-- 1. قسم الصور والفيديو -->
+                    <section class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-6 shadow-sm space-y-6">
+                        <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+                            <div class="flex items-center gap-2">
+                                <span class="w-8 h-8 rounded-xl bg-skybrand-50 text-skybrand-600 flex items-center justify-center text-base">🖼️</span>
+                                <h2 class="text-lg font-extrabold text-navy-900">معرض الصور والفيديو</h2>
+                            </div>
+                            <span id="vpPhotoCounter" class="text-xs font-bold bg-slate-100 text-slate-700 px-3 py-1 rounded-full">1 / 1</span>
+                        </div>
+
+                        <!-- العارض الرئيسي للصور -->
+                        <div class="relative rounded-2xl overflow-hidden bg-slate-900 aspect-video max-h-[420px] flex items-center justify-center border border-slate-200">
+                            <img id="vpMainGalleryImg" src="" alt="صورة القاعة" onerror="this.src='https://placehold.co/900x500/0f233c/ffffff?text=فرحة+أسيوط'" class="w-full h-full object-cover transition duration-300">
+                            
+                            <button type="button" onclick="prevGalleryPhoto()" aria-label="الصورة السابقة" class="absolute right-3 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-navy-900/80 hover:bg-navy-900 text-white flex items-center justify-center shadow-lg transition">❯</button>
+                            <button type="button" onclick="nextGalleryPhoto()" aria-label="الصورة التالية" class="absolute left-3 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-navy-900/80 hover:bg-navy-900 text-white flex items-center justify-center shadow-lg transition">❮</button>
+                            
+                            <button type="button" onclick="openLightbox()" class="absolute bottom-3 left-3 px-3.5 py-2 rounded-xl bg-navy-900/85 hover:bg-navy-900 text-white text-xs font-bold flex items-center gap-1.5 backdrop-blur-sm">
+                                <span>🔍 تكبير بملء الشاشة</span>
+                            </button>
+                        </div>
+
+                        <!-- شبكة الصور المصغرة -->
+                        <div id="vpGalleryThumbnails" class="grid grid-cols-4 sm:grid-cols-6 gap-2.5">
+                            <!-- تُحقن الصور المصغرة هنا -->
+                        </div>
+
+                        <!-- مشغل الفيديو المدمج -->
+                        <div id="vpVideoSection" class="pt-5 border-t border-slate-100">
+                            <div class="flex items-center gap-2 mb-3">
+                                <span class="w-7 h-7 rounded-lg bg-goldbrand-100 text-goldbrand-600 flex items-center justify-center text-sm">🎬</span>
+                                <h3 class="text-base font-extrabold text-navy-900">جولة فيديو داخل القاعة / نماذج الأعمال</h3>
+                            </div>
+                            <div id="vpVideoPlayerContainer" class="rounded-2xl overflow-hidden bg-slate-900 aspect-video max-h-[400px] border border-slate-200">
+                                <!-- مشغل الفيديو -->
+                            </div>
+                        </div>
+                    </section>
+
+                    <!-- 2. قسم عرض الأسعار والباقات -->
+                    <section class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-6 shadow-sm space-y-4">
+                        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
+                            <div class="flex items-center gap-2">
+                                <span class="w-8 h-8 rounded-xl bg-goldbrand-50 text-goldbrand-600 flex items-center justify-center text-base">💎</span>
+                                <h2 class="text-lg font-extrabold text-navy-900">عرض الأسعار والباقات المتاحة</h2>
+                            </div>
+                            <span class="text-xs font-extrabold text-goldbrand-600 bg-goldbrand-50 px-3 py-1 rounded-full border border-goldbrand-100">أسعار 2026 المعتمدة</span>
+                        </div>
+
+                        <div id="vpPackagesGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                            <!-- بطاقات الباقات تُحقن هنا -->
+                        </div>
+                    </section>
+
+                    <!-- 3. قسم تقويم الأيام المتوفرة للحجز -->
+                    <section class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-6 shadow-sm space-y-4">
+                        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
+                            <div class="flex items-center gap-2">
+                                <span class="w-8 h-8 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center text-base">📅</span>
+                                <div>
+                                    <h2 class="text-lg font-extrabold text-navy-900">الأيام المتوفرة للحجز</h2>
+                                    <p class="text-xs text-slate-500">الأيام المحجوزة تظهر بعلامة (✕) حمراء — اضغط على أي يوم متاح لتحديده تلقائياً في نموذج الحجز</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- دليل الألوان -->
+                        <div class="flex flex-wrap items-center gap-4 bg-slate-50 p-3 rounded-xl border border-slate-200 text-xs font-bold">
+                            <span class="flex items-center gap-1.5 text-emerald-700">
+                                <span class="w-4 h-4 rounded bg-emerald-500 inline-flex items-center justify-center text-white text-[10px]">✓</span> متاح للحجز
+                            </span>
+                            <span class="flex items-center gap-1.5 text-amber-700">
+                                <span class="w-4 h-4 rounded bg-goldbrand-400 inline-flex items-center justify-center text-navy-900 text-[10px]">%</span> عرض منتصف الأسبوع (خصم 15%)
+                            </span>
+                            <span class="flex items-center gap-1.5 text-red-700">
+                                <span class="w-4 h-4 rounded bg-red-600 text-white inline-flex items-center justify-center text-[11px] font-extrabold">✕</span> محجوز مسبقاً
+                            </span>
+                        </div>
+
+                        <!-- التحكم بالشهر -->
+                        <div class="flex items-center justify-between bg-slate-50 border border-slate-200 rounded-xl px-4 py-2.5">
+                            <button type="button" onclick="changeCalendarMonth(-1)" class="px-3 py-1.5 rounded-lg bg-white hover:bg-skybrand-50 text-navy-900 text-xs font-bold border border-slate-200 transition">❮ الشهر السابق</button>
+                            <h3 id="vpCalendarMonthTitle" class="text-sm sm:text-base font-extrabold text-navy-900">ديسمبر 2026</h3>
+                            <button type="button" onclick="changeCalendarMonth(1)" class="px-3 py-1.5 rounded-lg bg-white hover:bg-skybrand-50 text-navy-900 text-xs font-bold border border-slate-200 transition">الشهر التالي ❯</button>
+                        </div>
+
+                        <!-- شبكة التقويم -->
+                        <div class="border border-slate-200 rounded-2xl p-3 sm:p-4">
+                            <div class="grid grid-cols-7 gap-1.5 text-center text-xs font-extrabold text-slate-500 pb-2 border-b border-slate-100">
+                                <div>السبت</div>
+                                <div>الأحد</div>
+                                <div>الاثنين</div>
+                                <div>الثلاثاء</div>
+                                <div>الأربعاء</div>
+                                <div>الخميس</div>
+                                <div>الجمعة</div>
+                            </div>
+                            <div id="vpCalendarDaysGrid" class="grid grid-cols-7 gap-1.5 pt-2">
+                                <!-- أيام الشهر تُحقن هنا -->
+                            </div>
+                        </div>
+                    </section>
+                </div>
+
+                <!-- العمود الأيسر (4 أعمدة): نموذج الحجز الفوري المدمج -->
+                <aside class="lg:col-span-4 lg:sticky lg:top-20 space-y-4">
+                    <div id="venueBookingCard" class="bg-white rounded-2xl border-2 border-goldbrand-400 shadow-lg overflow-hidden">
+                        <div class="bg-navy-900 text-white px-5 py-4">
+                            <span class="text-xs text-goldbrand-400 font-bold block">حجز سريع ومباشر</span>
+                            <h3 class="text-base sm:text-lg font-extrabold">احجز موعدك الآن</h3>
+                            <p id="vpFormVenueName" class="text-xs text-skybrand-100 mt-0.5 truncate">اسم القاعة</p>
+                        </div>
+
+                        <form id="vpBookingForm" onsubmit="submitVenuePageBooking(event)" class="p-5 space-y-4">
+                            <div>
+                                <label class="block text-xs font-bold text-navy-800 mb-1">الاسم بالكامل <span class="text-red-500">*</span></label>
+                                <input type="text" id="vpClientName" required placeholder="مثال: أحمد محمود" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-goldbrand-500">
+                            </div>
+
+                            <div>
+                                <label class="block text-xs font-bold text-navy-800 mb-1">رقم الموبايل (واتساب) <span class="text-red-500">*</span></label>
+                                <input type="tel" id="vpClientPhone" required placeholder="010xxxxxxxx" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm text-left dir-ltr focus:outline-none focus:ring-2 focus:ring-goldbrand-500">
+                            </div>
+
+                            <div>
+                                <label class="block text-xs font-bold text-navy-800 mb-1">تاريخ المناسبة (أو اختر من التقويم) <span class="text-red-500">*</span></label>
+                                <input type="date" id="vpEventDate" onchange="onManualDateChange()" required class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-goldbrand-500">
+                            </div>
+
+                            <div>
+                                <label class="block text-xs font-bold text-navy-800 mb-1">الباقة المطلوبة</label>
+                                <select id="vpPackageType" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-goldbrand-500">
+                                    <!-- الباقات تُحقن هنا -->
+                                </select>
+                            </div>
+
+                            <div>
+                                <label class="block text-xs font-bold text-navy-800 mb-1">ملاحظات إضافية (اختياري)</label>
+                                <textarea id="vpClientNotes" rows="2" placeholder="عدد المدعوين المتوقع أو أي استفسار..." class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-goldbrand-500"></textarea>
+                            </div>
+
+                            <button type="submit" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold py-3.5 px-4 rounded-xl text-sm flex items-center justify-center gap-2 shadow-md transition">
+                                <span>💬 إرسال طلب الحجز عبر واتساب</span>
+                            </button>
+
+                            <div class="pt-2 border-t border-slate-100 text-center space-y-1">
+                                <p class="text-[11px] text-slate-500">أو تواصل هاتفياً مع إدارة الحجوزات (أ. محمد الطيب)</p>
+                                <a href="tel:01020298357" class="inline-block text-xs font-extrabold text-navy-900 hover:text-skybrand-600 dir-ltr">📞 01020298357</a>
+                            </div>
+                        </form>
+                    </div>
+                </aside>
+            </div>
+
+            <!-- قسم قاعات أو خدمات مشابهة في نفس القسم أو المركز -->
+            <section class="mt-12 pt-8 border-t border-slate-200">
+                <div class="flex items-center justify-between mb-5">
+                    <div>
+                        <h2 class="text-lg sm:text-xl font-extrabold text-navy-900">قاعات وخدمات مشابهة قد تعجبك</h2>
+                        <p class="text-xs text-slate-500">خيارات أخرى متاحة في نفس القسم أو المركز بمحافظة أسيوط</p>
+                    </div>
+                    <button type="button" onclick="navigateHome()" class="text-xs font-bold text-skybrand-600 hover:underline">عرض الكل ←</button>
+                </div>
+
+                <div id="vpSimilarGrid" class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                    <!-- 3 بطاقات مشابهة -->
+                </div>
+            </section>
+        </div>
+    </div>
+
+    <!-- ========================================== -->
+    <!-- 3. صفحة الإدارة المتكاملة (#admin)        -->
+    <!-- ========================================== -->
+    <div id="adminPageView" class="hidden">
+        <!-- شريط رأس صفحة الإدارة -->
+        <div class="bg-navy-900 text-white border-b border-navy-800">
+            <div class="max-w-6xl mx-auto px-4 py-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div>
+                    <div class="flex items-center gap-2">
+                        <span class="px-2.5 py-0.5 text-[11px] font-extrabold bg-goldbrand-500 text-navy-900 rounded-full">#admin</span>
+                        <h1 class="text-xl sm:text-2xl font-extrabold">لوحة وصفحة الإدارة الشاملة — فرحة أسيوط</h1>
+                    </div>
+                    <p class="text-xs sm:text-sm text-skybrand-100 mt-1">تحكم كامل في القاعات والخدمات، علامة (✕) للأيام المحجوزة، سجل الحجوزات، والنسخ الاحتياطي</p>
+                </div>
+                <div class="flex flex-wrap items-center gap-2 self-start sm:self-auto">
+                    <button type="button" onclick="resetDefaultData()" class="inline-flex items-center gap-1.5 px-3.5 py-2.5 bg-goldbrand-500 hover:bg-goldbrand-400 text-navy-900 text-xs font-extrabold rounded-xl shadow-sm transition">
+                        <span>🔄 إعادة ضبط البيانات الافتراضية</span>
+                    </button>
+                    <button type="button" onclick="navigateHome()" class="inline-flex items-center gap-1.5 px-4 py-2.5 bg-white hover:bg-slate-100 text-navy-900 text-xs sm:text-sm font-extrabold rounded-xl shadow-sm transition">
+                        <span>→ العودة للمنصة الرئيسية</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- تبويبات صفحة الإدارة -->
+            <div class="max-w-6xl mx-auto px-4">
+                <div class="flex items-center gap-2 overflow-x-auto no-scrollbar pt-1" id="adminPageTabs">
+                    <button type="button" onclick="switchAdminTab('services')" data-admintab="services" class="admin-tab-btn shrink-0 px-4 py-3 text-xs sm:text-sm font-extrabold rounded-t-xl bg-slate-50 text-navy-900 border-t border-x border-slate-200 transition">
+                        🏛️ إدارة القاعات والخدمات والأيام (✕)
+                    </button>
+                    <button type="button" onclick="switchAdminTab('bookings')" data-admintab="bookings" class="admin-tab-btn shrink-0 px-4 py-3 text-xs sm:text-sm font-extrabold rounded-t-xl bg-navy-800/80 hover:bg-navy-800 text-skybrand-100 transition flex items-center gap-2">
+                        <span>📋 إدارة ومتابعة الحجوزات</span>
+                        <span id="adminBookingsBadge" class="px-2 py-0.5 text-[11px] rounded-full bg-goldbrand-500 text-navy-900 font-extrabold">0</span>
+                    </button>
+                    <button type="button" onclick="switchAdminTab('settings')" data-admintab="settings" class="admin-tab-btn shrink-0 px-4 py-3 text-xs sm:text-sm font-extrabold rounded-t-xl bg-navy-800/80 hover:bg-navy-800 text-skybrand-100 transition">
+                        ⚙️ إعدادات المنصة والنسخ الاحتياطي
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <div class="max-w-6xl mx-auto px-4 py-6 space-y-6">
+            <!-- القسم الأول: إدارة القاعات والخدمات والأيام المحجوزة (✕) -->
+            <div id="adminTabServices" class="space-y-6">
+                <!-- تقويم التحكم بالأيام المحجوزة (علامة ✕) وإدخال التواريخ -->
+                <section class="bg-white p-4 sm:p-6 rounded-2xl border-2 border-goldbrand-400/80 shadow-sm space-y-4">
+                    <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-slate-100">
+                        <div>
+                            <h2 class="text-base sm:text-lg font-extrabold text-navy-900">التحكم الكامل في أيام الحجز وتمييز الأيام المحجوزة بعلامة (✕)</h2>
+                            <p class="text-xs text-slate-500">اضغط على أي يوم في التقويم لإضافة علامة (✕) وحجزه أو لإزالة علامة (✕) وإتاحته للحجز</p>
+                        </div>
+                        <div class="w-full sm:w-80">
+                            <label class="block text-[11px] font-bold text-navy-800 mb-1">اختر القاعة أو الخدمة للتحكم في تقويمها</label>
+                            <select id="adminCalendarServiceSelect" onchange="handleAdminCalendarServiceChange()" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-xs font-extrabold text-navy-900"></select>
+                        </div>
+                    </div>
+
+                    <!-- شريط إدخال تاريخ مباشر + دليل الرموز -->
+                    <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3 bg-slate-50 p-3 rounded-xl border border-slate-200">
+                        <div class="flex flex-wrap items-center gap-4 text-xs font-bold">
+                            <span class="flex items-center gap-1.5 text-emerald-700">
+                                <span class="w-4 h-4 rounded bg-emerald-500 text-white inline-flex items-center justify-center text-[10px]">✓</span> متاح
+                            </span>
+                            <span class="flex items-center gap-1.5 text-amber-700">
+                                <span class="w-4 h-4 rounded bg-goldbrand-400 text-navy-900 inline-flex items-center justify-center text-[10px]">%</span> منتصف الأسبوع (-15%)
+                            </span>
+                            <span class="flex items-center gap-1.5 text-red-700">
+                                <span class="w-4 h-4 rounded bg-red-600 text-white inline-flex items-center justify-center text-[11px] font-extrabold">✕</span> محجوز (علامة ✕)
+                            </span>
+                        </div>
+
+                        <div class="flex flex-wrap items-center gap-2">
+                            <input type="date" id="adminToggleDateInput" class="bg-white border border-slate-300 rounded-xl px-3 py-1.5 text-xs">
+                            <button type="button" onclick="toggleAdminBookedDate()" class="px-3.5 py-1.5 bg-red-600 hover:bg-red-700 text-white text-xs font-extrabold rounded-xl transition">
+                                ✕ تبديل حالة اليوم (محجوز / متاح)
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- تنقل شهور تقويم الإدارة -->
+                    <div class="flex items-center justify-between bg-skybrand-50/70 border border-skybrand-100 rounded-xl px-4 py-2">
+                        <button type="button" onclick="changeAdminCalendarMonth(-1)" class="px-3 py-1 rounded-lg bg-white hover:bg-skybrand-100 text-navy-900 text-xs font-bold border border-slate-200">❮ الشهر السابق</button>
+                        <h3 id="adminCalendarMonthTitle" class="text-sm font-extrabold text-navy-900">ديسمبر 2026</h3>
+                        <button type="button" onclick="changeAdminCalendarMonth(1)" class="px-3 py-1 rounded-lg bg-white hover:bg-skybrand-100 text-navy-900 text-xs font-bold border border-slate-200">الشهر التالي ❯</button>
+                    </div>
+
+                    <!-- شبكة أيام تقويم الإدارة -->
+                    <div class="border border-slate-200 rounded-2xl p-3 sm:p-4">
+                        <div class="grid grid-cols-7 gap-1.5 text-center text-xs font-extrabold text-slate-500 pb-2 border-b border-slate-100">
+                            <div>السبت</div>
+                            <div>الأحد</div>
+                            <div>الاثنين</div>
+                            <div>الثلاثاء</div>
+                            <div>الأربعاء</div>
+                            <div>الخميس</div>
+                            <div>الجمعة</div>
+                        </div>
+                        <div id="adminCalendarDaysGrid" class="grid grid-cols-7 gap-1.5 pt-2">
+                            <!-- أيام تقويم الإدارة تُحقن هنا -->
+                        </div>
+                    </div>
+
+                    <!-- شرائح الأيام المحجوزة حالياً -->
+                    <div>
+                        <span class="block text-xs font-extrabold text-navy-800 mb-2">الأيام المحجوزة حالياً لهذه الخدمة (اضغط ✕ لإزالة الحجز):</span>
+                        <div id="adminBookedDatesChips" class="flex flex-wrap gap-1.5"></div>
+                    </div>
+                </section>
+
+                <!-- إضافة أو تعديل قاعة أو خدمة -->
+                <section class="bg-white p-4 sm:p-6 rounded-2xl border border-slate-200 shadow-sm">
+                    <div class="flex items-center justify-between mb-4 pb-3 border-b border-slate-100">
+                        <h2 id="adminFormTitle" class="text-base sm:text-lg font-extrabold text-navy-900">إضافة قاعة أو خدمة جديدة</h2>
+                        <button type="button" id="cancelEditBtn" onclick="resetAdminForm()" class="hidden px-3 py-1 bg-red-50 text-red-700 text-xs font-bold rounded-lg hover:bg-red-100">✕ إلغاء التعديل</button>
+                    </div>
+
+                    <form id="addServiceForm" onsubmit="handleSaveService(event)" class="space-y-4">
+                        <input type="hidden" id="editServiceId">
+
+                        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5">
+                            <div>
+                                <label class="block text-xs font-bold text-navy-800 mb-1">القسم</label>
+                                <select id="newServiceCat" required class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 text-sm">
+                                    <option value="halls">القاعات والأندية</option>
+                                    <option value="makeup">الكوافيرات والتجميل</option>
+                                    <option value="photo">الفوتوسيشن والتصوير</option>
+                                    <option value="zaffa">فرق الزفة والدجي</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-navy-800 mb-1">المركز / المدينة</label>
+                                <select id="newServiceCenter" required class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 text-sm"></select>
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-navy-800 mb-1">اسم القاعة / الخدمة</label>
+                                <input type="text" id="newServiceName" required placeholder="مثال: قاعة اللؤلؤة الملكية" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 text-sm">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-navy-800 mb-1">العنوان التفصيلي أو المنطقة</label>
+                                <input type="text" id="newServiceArea" required placeholder="مثال: الوليدية - كورنيش النيل" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 text-sm">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-navy-800 mb-1">السعر الابتدائي المعروض</label>
+                                <input type="text" id="newServicePrice" required placeholder="مثال: تبدأ من 15,000 ج.م" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 text-sm">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-navy-800 mb-1">السعة / التغطية</label>
+                                <input type="text" id="newServiceCapacity" placeholder="مثال: حتى 350 فرد" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 text-sm">
+                            </div>
+                            <div class="sm:col-span-2 lg:col-span-3">
+                                <label class="block text-xs font-bold text-navy-800 mb-1">المميزات المختصرة (افصل بفاصلة ،)</label>
+                                <input type="text" id="newServiceFeatures" required placeholder="مثال: تكييف مركزي، كوشة، بوفيه، جراج" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 text-sm">
+                            </div>
+                            <div class="sm:col-span-2 lg:col-span-3">
+                                <label class="block text-xs font-bold text-navy-800 mb-1">وصف الخدمة أو القاعة</label>
+                                <textarea id="newServiceDescription" rows="2" placeholder="نبذة مختصرة عن القاعة أو الخدمة ومميزاتها..." class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-sm"></textarea>
+                            </div>
+                        </div>
+
+                        <!-- الصور والفيديو -->
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5 pt-3 border-t border-slate-100">
+                            <div>
+                                <label class="block text-xs font-bold text-navy-800 mb-1">روابط الصور (رابط في كل سطر)</label>
+                                <textarea id="newServiceImages" rows="3" placeholder="https://example.com/img1.jpg&#10;https://example.com/img2.jpg" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs text-left dir-ltr"></textarea>
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-navy-800 mb-1">رابط فيديو (YouTube أو MP4 مباشر)</label>
+                                <input type="url" id="newServiceVideo" placeholder="https://www.youtube.com/watch?v=..." class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 text-xs text-left dir-ltr mb-2">
+                                <p class="text-[11px] text-slate-500">يدعم روابط يوتيوب العادية أو روابط الفيديو المباشرة بصيغة MP4.</p>
+                            </div>
+                        </div>
+
+                        <!-- باقات الأسعار التفصيلية -->
+                        <div class="pt-3 border-t border-slate-100">
+                            <div class="flex items-center justify-between mb-2">
+                                <label class="block text-xs font-bold text-navy-800">باقات الأسعار التفصيلية (اقتصادية / ذهبية / ملكية VIP)</label>
+                                <button type="button" onclick="addPackageInputRow()" class="text-xs font-bold text-skybrand-600 hover:underline">+ إضافة باقة</button>
+                            </div>
+                            <div id="adminPackagesContainer" class="space-y-2">
+                                <!-- صفوف إدخال الباقات -->
+                            </div>
+                        </div>
+
+                        <button type="submit" id="adminSubmitBtn" class="w-full py-3 bg-navy-900 hover:bg-navy-800 text-white text-sm font-extrabold rounded-xl shadow-sm transition">+ حفظ وإضافة الخدمة</button>
+                    </form>
+                </section>
+
+                <!-- قائمة القاعات والخدمات الحالية -->
+                <section class="bg-white p-4 sm:p-6 rounded-2xl border border-slate-200 shadow-sm">
+                    <div class="flex items-center justify-between mb-4 pb-3 border-b border-slate-100">
+                        <h2 class="text-base sm:text-lg font-extrabold text-navy-900">القاعات والخدمات المسجلة (<span id="adminTotalCount">0</span>)</h2>
+                    </div>
+                    <div id="adminServicesList" class="divide-y divide-slate-100 border border-slate-100 rounded-xl overflow-hidden"></div>
+                </section>
+            </div>
+
+            <!-- القسم الثاني: إدارة ومتابعة الحجوزات -->
+            <div id="adminTabBookings" class="hidden space-y-6">
+                <!-- إضافة حجز جديد يدوياً -->
+                <section class="bg-white p-4 sm:p-6 rounded-2xl border border-slate-200 shadow-sm">
+                    <h2 class="text-base sm:text-lg font-extrabold text-navy-900 mb-1">إضافة حجز جديد يدوياً</h2>
+                    <p class="text-xs text-slate-500 mb-4">عند تسجيل حجز جديد، يمكنك تحديد حالته (مؤكد / قيد الانتظار) ليظهر تلقائياً بعلامة (✕) في تقويم القاعة عند التأكيد.</p>
+
+                    <form id="manualBookingForm" onsubmit="handleAddManualBooking(event)" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-3 items-end">
+                        <div class="lg:col-span-2">
+                            <label class="block text-xs font-bold text-navy-800 mb-1">القاعة أو الخدمة</label>
+                            <select id="manualBookingServiceId" required class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs font-bold"></select>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-navy-800 mb-1">اسم العميل</label>
+                            <input type="text" id="manualClientName" required placeholder="مثال: كريم حسن" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-navy-800 mb-1">رقم الموبايل</label>
+                            <input type="tel" id="manualClientPhone" required placeholder="010xxxxxxxx" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs text-left dir-ltr">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-navy-800 mb-1">تاريخ المناسبة</label>
+                            <input type="date" id="manualEventDate" required class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-navy-800 mb-1">الحالة</label>
+                            <select id="manualBookingStatus" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs font-bold">
+                                <option value="confirmed">مؤكد (يضع علامة ✕)</option>
+                                <option value="pending">قيد الانتظار</option>
+                            </select>
+                        </div>
+                        <div class="sm:col-span-2 lg:col-span-6">
+                            <div class="flex flex-col sm:flex-row gap-2">
+                                <input type="text" id="manualPackageNotes" placeholder="الباقة أو ملاحظات إضافية (مثال: الباقة الذهبية - دفعة مقدمة مستلمة)" class="flex-1 bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs">
+                                <button type="submit" class="px-5 py-2.5 bg-navy-900 hover:bg-navy-800 text-white text-xs font-extrabold rounded-xl transition shrink-0">+ تسجيل الحجز</button>
+                            </div>
+                        </div>
+                    </form>
+                </section>
+
+                <!-- قائمة الحجوزات المسجلة -->
+                <section class="bg-white p-4 sm:p-6 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+                    <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-slate-100">
+                        <div>
+                            <h2 class="text-base sm:text-lg font-extrabold text-navy-900">سجل الحجوزات المسجلة (<span id="bookingsCountLabel">0</span>)</h2>
+                            <p class="text-xs text-slate-500">تغيير الحالة إلى "مؤكد" يضيف تلقائياً علامة (✕) على اليوم في تقويم القاعة.</p>
+                        </div>
+                    </div>
+
+                    <div id="adminBookingsList" class="space-y-3">
+                        <!-- قائمة الحجوزات تُحقن هنا -->
+                    </div>
+                </section>
+            </div>
+
+            <!-- القسم الثالث: إعدادات المنصة والنسخ الاحتياطي -->
+            <div id="adminTabSettings" class="hidden space-y-6">
+                <section class="bg-white p-4 sm:p-6 rounded-2xl border border-slate-200 shadow-sm space-y-5">
+                    <div class="bg-skybrand-50/70 p-4 rounded-xl border border-skybrand-100">
+                        <h3 class="text-sm font-extrabold text-navy-900 mb-2">رقم واتساب استقبال الحجوزات (إدارة: محمد الطيب)</h3>
+                        <div class="flex flex-col sm:flex-row gap-2">
+                            <input type="text" id="adminWhatsappInput" placeholder="201020298357" class="flex-1 bg-white border border-slate-200 rounded-xl px-3.5 py-2 text-sm text-left dir-ltr focus:outline-none focus:ring-2 focus:ring-skybrand-500">
+                            <button type="button" onclick="saveAdminWhatsapp()" class="px-5 py-2 bg-skybrand-600 hover:bg-skybrand-700 text-white text-sm font-bold rounded-xl transition">حفظ الرقم</button>
+                        </div>
+                    </div>
+
+                    <div class="pt-4 border-t border-slate-100 flex flex-wrap items-center justify-between gap-3">
+                        <div>
+                            <h3 class="text-sm font-extrabold text-navy-900">النسخ الاحتياطي واستعادة البيانات (JSON)</h3>
+                            <p class="text-xs text-slate-500">احفظ نسخة من جميع القاعات والحجوزات والتقاويم أو استعد البيانات الافتراضية الكاملة</p>
+                        </div>
+                        <div class="flex flex-wrap items-center gap-2">
+                            <button type="button" onclick="exportDataJSON()" class="px-3.5 py-2 bg-slate-100 hover:bg-slate-200 text-navy-800 text-xs font-bold rounded-xl">تصدير JSON</button>
+                            <label class="px-3.5 py-2 bg-slate-100 hover:bg-slate-200 text-navy-800 text-xs font-bold rounded-xl cursor-pointer">
+                                استيراد JSON
+                                <input type="file" accept=".json" onchange="importDataJSON(event)" class="hidden">
+                            </label>
+                            <button type="button" onclick="resetDefaultData()" class="px-4 py-2 bg-goldbrand-500 hover:bg-goldbrand-400 text-navy-900 text-xs font-extrabold rounded-xl">🔄 إعادة ضبط البيانات الافتراضية</button>
+                        </div>
+                    </div>
+                </section>
+            </div>
+        </div>
+    </div>
+
+    <!-- تذييل الصفحة (Footer) -->
+    <footer class="bg-white border-t border-slate-200 mt-12 py-6">
+        <div class="max-w-6xl mx-auto px-4 space-y-4">
+            <div class="flex flex-col md:flex-row items-center justify-between gap-4 bg-navy-900 text-white rounded-2xl p-5 shadow-md">
+                <div class="text-center md:text-right">
+                    <p class="text-sm sm:text-base font-extrabold text-white">المالك والمبرمج والمدير: <span class="text-goldbrand-400">محمد الطيب</span></p>
+                    <p class="text-xs text-slate-300 mt-1">للتواصل والحجز المباشر وإضافة قاعتك أو خدمتك على المنصة: <span class="font-extrabold text-goldbrand-400 dir-ltr inline-block">01020298357</span></p>
+                </div>
+                <div class="flex items-center gap-2.5 shrink-0">
+                    <a href="tel:01020298357" class="inline-flex items-center gap-1.5 px-4 py-2.5 bg-white hover:bg-slate-100 text-navy-900 text-xs font-extrabold rounded-xl shadow-sm transition">
+                        <span>📞 اتصال مباشر: 01020298357</span>
+                    </a>
+                    <a href="https://wa.me/201020298357?text=%D8%A7%D9%84%D8%B3%D9%84%D8%A7%D9%85%20%D8%B9%D9%84%D9%8A%D9%83%D9%85%20%D8%A3%D8%B3%D8%AA%D8%A7%D8%B0%20%D9%85%D8%AD%D9%85%D8%AF%20%D8%A7%D9%84%D8%B7%D9%8A%D8%A8%D8%8C%20%D8%A3%D8%AA%D9%88%D8%A7%D8%B5%D9%84%20%D9%85%D8%B9%D9%83%20%D9%85%D9%86%20%D8%AE%D9%84%D8%A7%D9%84%20%D9%85%D9%86%D8%B5%D8%A9%20%D9%81%D8%B1%D8%AD%D8%A9%20%D8%A3%D8%B3%D9%8A%D9%88%D8%B7" target="_blank" rel="noopener" class="inline-flex items-center gap-1.5 px-4 py-2.5 bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-extrabold rounded-xl shadow-sm transition">
+                        <span>💬 واتساب سريع</span>
+                    </a>
+                </div>
+            </div>
+
+            <div class="flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500 pt-2">
+                <p class="font-bold text-navy-800">فرحة أسيوط © 2026 — تصميم وبرمجة وإدارة: محمد الطيب (01020298357)</p>
+                <p>تغطية شاملة: مدينة أسيوط (حي شرق وغرب) • أسيوط الجديدة • ديروط • القوصية • منفلوط • أبنوب • الفتح • أبو تيج • صدفا • الغنايم • ساحل سليم • البداري</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- عارض تكبير الصور بملء الشاشة (Lightbox) -->
+    <div id="lightboxModal" onclick="closeLightbox()" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/90">
+        <button type="button" onclick="closeLightbox()" class="absolute top-4 right-4 w-10 h-10 rounded-full bg-white/20 text-white font-bold text-lg flex items-center justify-center">✕</button>
+        <img id="lightboxImg" src="" alt="صورة مكبرة" class="max-w-full max-h-[90vh] rounded-xl shadow-2xl object-contain">
+    </div>
+
+    <!-- صندوق تنبيهات مخصص (Toast Notification) -->
+    <div id="toastBox" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 hidden bg-navy-900 text-white px-5 py-3 rounded-xl shadow-xl border border-goldbrand-400/50 text-sm font-bold items-center gap-2">
+        <span id="toastIcon" class="text-goldbrand-400">✓</span>
+        <span id="toastMessage">تم الحفظ بنجاح</span>
+    </div>
+
+    <!-- ========================================== -->
+    <!-- المنطق البرمجي والبيانات (JavaScript)       -->
+    <!-- ========================================== -->
+    <script>
+        // قائمة مراكز ومدن محافظة أسيوط بالكامل (13 خياراً: الكل + 12 مدينة ومركزاً)
+        const ASSIUT_CENTERS = [
+            { id: 'all', name: 'الكل (جميع مراكز أسيوط)', shortName: 'الكل' },
+            { id: 'assiut_city', name: 'مدينة أسيوط (حي شرق وغرب)', shortName: 'مدينة أسيوط' },
+            { id: 'new_assiut', name: 'أسيوط الجديدة', shortName: 'أسيوط الجديدة' },
+            { id: 'dairut', name: 'مركز ديروط', shortName: 'ديروط' },
+            { id: 'qusiya', name: 'مركز القوصية', shortName: 'القوصية' },
+            { id: 'manfalut', name: 'مركز منفلوط', shortName: 'منفلوط' },
+            { id: 'abnoub', name: 'مركز أبنوب', shortName: 'أبنوب' },
+            { id: 'elfath', name: 'مركز الفتح', shortName: 'الفتح' },
+            { id: 'abutig', name: 'مركز أبو تيج', shortName: 'أبو تيج' },
+            { id: 'sidfa', name: 'مركز صدفا', shortName: 'صدفا' },
+            { id: 'elghanayem', name: 'مركز الغنايم', shortName: 'الغنايم' },
+            { id: 'sahel_selim', name: 'مركز ساحل سليم', shortName: 'ساحل سليم' },
+            { id: 'elbadari', name: 'مركز البداري', shortName: 'البداري' }
+        ];
+
+        const CATEGORY_NAMES = {
+            all: 'جميع الخدمات (قاعات • كوافيرات • سيشن • زفة)',
+            halls: 'القاعات والأندية',
+            makeup: 'الكوافيرات ومراكز التجميل',
+            photo: 'الفوتوسيشن والتصوير',
+            zaffa: 'فرق الزفة والدجي'
+        };
+
+        const ARABIC_MONTHS = [
+            'يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو',
+            'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر'
+        ];
+
+        // دالة تنسيق التاريخ بصيغة YYYY-MM-DD
+        function formatDateISO(dateObj) {
+            const y = dateObj.getFullYear();
+            const m = String(dateObj.getMonth() + 1).padStart(2, '0');
+            const d = String(dateObj.getDate()).padStart(2, '0');
+            return `${y}-${m}-${d}`;
+        }
+
+        // توليد تواريخ محجوزة افتراضية في الشهر الحالي والشهر القادم لتظهر بوضوح بعلامة ✕
+        function getSampleBookedDates(currentMonthDays = [], nextMonthDays = []) {
+            const now = new Date();
+            const y = now.getFullYear();
+            const m = now.getMonth();
+            const dates = [];
+
+            currentMonthDays.forEach(day => {
+                const maxDays = new Date(y, m + 1, 0).getDate();
+                if (day <= maxDays) {
+                    dates.push(formatDateISO(new Date(y, m, day)));
+                }
+            });
+
+            nextMonthDays.forEach(day => {
+                const maxDaysNext = new Date(y, m + 2, 0).getDate();
+                if (day <= maxDaysNext) {
+                    dates.push(formatDateISO(new Date(y, m + 1, day)));
+                }
+            });
+
+            return dates;
+        }
+
+        // البيانات الافتراضية الشاملة (18 عنصراً متنوعاً تغطي أسيوط ومراكزها بالكامل)
+        const DEFAULT_ITEMS = [
+            {
+                id: 'srv_1',
+                category: 'halls',
+                center: 'assiut_city',
+                name: 'قاعة النيل الملكية',
+                area: 'كورنيش النيل - حي شرق أسيوط',
+                price: 'تبدأ من 18,000 ج.م',
+                capacity: 'حتى 400 فرد',
+                description: 'قاعة أفراح فاخرة بإطلالة بانورامية مباشرة على نيل أسيوط في حي شرق، مجهزة بأحدث أنظمة الصوت والإضاءة وكوشة ملكية وبوفيه متكامل.',
+                features: ['إطلالة مباشرة على النيل', 'تسع حتى 400 فرد', 'تكييف مركزي', 'كوشة وليزر'],
+                images: [
+                    'https://images.unsplash.com/photo-1519167758481-83f550bb49b3?auto=format&fit=crop&w=900&q=80',
+                    'https://images.unsplash.com/photo-1511795409834-ef04bbd61622?auto=format&fit=crop&w=900&q=80',
+                    'https://images.unsplash.com/photo-1464366400600-7168b8af9bc3?auto=format&fit=crop&w=900&q=80'
+                ],
+                videoUrl: 'https://www.youtube.com/watch?v=ysz5S6PUM-U',
+                packages: [
+                    { name: 'الباقة الاقتصادية', price: '18,000 ج.م', capacity: 'حتى 200 فرد', items: ['إيجار القاعة 4 ساعات', 'كوشة كلاسيك مضيئة', 'دي جي وليزر', 'مشروبات ترحيب'] },
+                    { name: 'الباقة الذهبية', price: '26,000 ج.م', capacity: 'حتى 300 فرد', items: ['كوشة VIP حديثة', 'بوفيه جاتوه وبيتي فور', 'زفة دمياطي كاملة', 'تصوير فيديو 4K'] },
+                    { name: 'الباقة الملكية VIP', price: '35,000 ج.م', capacity: 'حتى 400 فرد', items: ['عشاء بوفيه مفتوح', 'ديكور ورد طبيعي بالكامل', 'فوتوسيشن وفيديو كليب', 'جناح خاص للعروسين'] }
+                ],
+                bookedDates: getSampleBookedDates([14, 18, 24, 28], [4, 11, 18])
+            },
+            {
+                id: 'srv_2',
+                category: 'halls',
+                center: 'assiut_city',
+                name: 'قاعة الكورنيش الذهبية - الوليدية',
+                area: 'الوليدية - أمام الكوبري الجديد - مدينة أسيوط',
+                price: 'تبدأ من 15,500 ج.م',
+                capacity: 'حتى 320 فرد',
+                description: 'تقع في قلب منطقة الوليدية على الكورنيش مباشرة، وتتميز بمدخل رخامي فخم وسهولة الوصول من جميع أنحاء أسيوط.',
+                features: ['إطلالة نيلية بالوليدية', 'تسع حتى 320 فرد', 'تكييف مركزي', 'بوفيه ضيافة'],
+                images: [
+                    'https://images.unsplash.com/photo-1511795409834-ef04bbd61622?auto=format&fit=crop&w=900&q=80',
+                    'https://images.unsplash.com/photo-1519167758481-83f550bb49b3?auto=format&fit=crop&w=900&q=80'
+                ],
+                videoUrl: 'https://www.youtube.com/watch?v=ysz5S6PUM-U',
+                packages: [
+                    { name: 'الباقة الاقتصادية', price: '15,500 ج.م', capacity: 'حتى 200 فرد', items: ['تجهيز القاعة بالكامل', 'كوشة وممر مضيء', 'دي جي وإضاءة ليزر'] },
+                    { name: 'الباقة الذهبية', price: '21,500 ج.م', capacity: 'حتى 260 فرد', items: ['كوشة حديثة', 'بوفيه حلويات وعصائر', 'زفة دخول القاعة'] },
+                    { name: 'الباقة الملكية VIP', price: '28,000 ج.م', capacity: 'حتى 320 فرد', items: ['عشاء كامل للمدعوين', 'فاير شو وبخار', 'فيديو 4K هدية'] }
+                ],
+                bookedDates: getSampleBookedDates([15, 20, 27], [6, 13])
+            },
+            {
+                id: 'srv_3',
+                category: 'halls',
+                center: 'assiut_city',
+                name: 'قاعة قصر الحمراء للمناسبات',
+                area: 'منطقة الحمراء - حي شرق أسيوط',
+                price: 'تبدأ من 13,500 ج.م',
+                capacity: 'حتى 300 فرد',
+                description: 'قاعة عصرية في قلب منطقة الحمراء بأسيوط، توفر باقات اقتصادية وملكية تناسب حفلات الزفاف والخطوبة وكتب الكتاب.',
+                features: ['موقع متميز بالحمراء', 'مكيفة بالكامل', 'كوشة عصرية', 'تنظيم كامل'],
+                images: [
+                    'https://images.unsplash.com/photo-1519225421980-715cb0215aed?auto=format&fit=crop&w=900&q=80',
+                    'https://images.unsplash.com/photo-1464366400600-7168b8af9bc3?auto=format&fit=crop&w=900&q=80'
+                ],
+                videoUrl: '',
+                packages: [
+                    { name: 'الباقة الاقتصادية', price: '13,500 ج.م', capacity: 'حتى 180 فرد', items: ['القاعة المكيفة', 'كوشة وممر', 'دي جي وصوتيات'] },
+                    { name: 'الباقة الذهبية', price: '17,500 ج.م', capacity: 'حتى 240 فرد', items: ['بوفيه ضيافة متنوع', 'زفة دخول', 'تصوير فيديو'] },
+                    { name: 'الباقة الملكية VIP', price: '22,000 ج.م', capacity: 'حتى 300 فرد', items: ['بوفيه ضيافة فاخر', 'فاير شو ودخان', 'فوتوسيشن هدية'] }
+                ],
+                bookedDates: getSampleBookedDates([16, 22, 29], [8, 15])
+            },
+            {
+                id: 'srv_4',
+                category: 'halls',
+                center: 'new_assiut',
+                name: 'قاعة لافندر جاردن أوبن إير',
+                area: 'الحي الأول - أسيوط الجديدة',
+                price: 'تبدأ من 14,500 ج.م',
+                capacity: 'حتى 350 فرد',
+                description: 'مساحة خضراء مفتوحة (أوبن إير) وقاعة داخلية مكيفة في أسيوط الجديدة مع جراج خاص واسع وإضاءة ليلية ساحرة.',
+                features: ['مساحة مفتوحة (أوبن إير)', 'جراج خاص للسيارات', 'إضاءة حديثة', 'بوفيه متنوع'],
+                images: [
+                    'https://images.unsplash.com/photo-1505236858219-8359eb29e329?auto=format&fit=crop&w=900&q=80',
+                    'https://images.unsplash.com/photo-1520854221256-17451cc331bf?auto=format&fit=crop&w=900&q=80'
+                ],
+                videoUrl: 'https://www.youtube.com/watch?v=ysz5S6PUM-U',
+                packages: [
+                    { name: 'الباقة الاقتصادية', price: '14,500 ج.م', capacity: 'حتى 200 فرد', items: ['تجهيز الحديقة بالكامل', 'إضاءة ليلية رومانسية', 'كوشة وممر مضيء'] },
+                    { name: 'الباقة الذهبية', price: '21,000 ج.م', capacity: 'حتى 280 فرد', items: ['بوفيه حلويات وعصائر', 'فاير شو ودخلة دخان', 'تصوير فيديو كامل'] },
+                    { name: 'الباقة الملكية VIP', price: '27,500 ج.م', capacity: 'حتى 350 فرد', items: ['عشاء بوفيه مفتوح', 'ديكور ورد طبيعي', 'فوتوسيشن وفيديو 4K'] }
+                ],
+                bookedDates: getSampleBookedDates([13, 19, 25], [3, 10])
+            },
+            {
+                id: 'srv_5',
+                category: 'halls',
+                center: 'dairut',
+                name: 'قاعة قصر الأميرات - ديروط',
+                area: 'طريق أسيوط سوهاج الزراعي - مركز ديروط',
+                price: 'تبدأ من 11,000 ج.م',
+                capacity: 'حتى 300 فرد',
+                description: 'أكبر قاعة مناسبات مكيفة في مركز ديروط، مجهزة بأحدث الديكورات وشاشات العرض وفريق ضيافة محترف.',
+                features: ['مكيفة بالكامل', 'تسع 300 فرد', 'تنظيم كامل للحفل', 'شاشة عرض'],
+                images: [
+                    'https://images.unsplash.com/photo-1519225421980-715cb0215aed?auto=format&fit=crop&w=900&q=80',
+                    'https://images.unsplash.com/photo-1519167758481-83f550bb49b3?auto=format&fit=crop&w=900&q=80'
+                ],
+                videoUrl: '',
+                packages: [
+                    { name: 'الباقة الاقتصادية', price: '11,000 ج.م', capacity: 'حتى 180 فرد', items: ['القاعة المكيفة', 'كوشة وممر', 'دي جي وإضاءة'] },
+                    { name: 'الباقة الذهبية', price: '15,500 ج.م', capacity: 'حتى 240 فرد', items: ['بوفيه ضيافة فاخر', 'زفة صعيدي ودمياطي', 'فيديو هدية'] },
+                    { name: 'الباقة الملكية VIP', price: '20,000 ج.م', capacity: 'حتى 300 فرد', items: ['بوفيه كامل + تورتة', 'فاير شو وليزر', 'تصوير فوتو وفيديو'] }
+                ],
+                bookedDates: getSampleBookedDates([14, 21, 28], [5, 12])
+            },
+            {
+                id: 'srv_6',
+                category: 'halls',
+                center: 'qusiya',
+                name: 'قاعة الماسة الذهبية - القوصية',
+                area: 'شارع الجلاء - مركز القوصية',
+                price: 'تبدأ من 9,500 ج.م',
+                capacity: 'حتى 260 فرد',
+                description: 'قاعة راقية وسط مدينة القوصية بتصميم ملكي وتكييف مركزي وباقات تناسب جميع العائلات.',
+                features: ['تسع 260 فرد', 'تكييف كامل', 'تصوير فيديو هدية', 'كوشة حديثة'],
+                images: [
+                    'https://images.unsplash.com/photo-1464366400600-7168b8af9bc3?auto=format&fit=crop&w=900&q=80'
+                ],
+                videoUrl: '',
+                packages: [
+                    { name: 'الباقة الاقتصادية', price: '9,500 ج.م', capacity: 'حتى 160 فرد', items: ['قاعة مكيفة', 'دي جي وكوشة', 'تصوير فيديو'] },
+                    { name: 'الباقة الذهبية', price: '13,500 ج.م', capacity: 'حتى 210 فرد', items: ['بوفيه ضيافة', 'زفة دخول القاعة', 'فيديو HD'] },
+                    { name: 'الباقة الملكية VIP', price: '17,500 ج.م', capacity: 'حتى 260 فرد', items: ['بوفيه شامل', 'فاير شو وبخار', 'فوتوسيشن كامل'] }
+                ],
+                bookedDates: getSampleBookedDates([17, 23], [7, 14])
+            },
+            {
+                id: 'srv_7',
+                category: 'halls',
+                center: 'manfalut',
+                name: 'نادي وقاعة الفيروز - منفلوط',
+                area: 'شارع جمال عبد الناصر - مركز منفلوط',
+                price: 'تبدأ من 10,500 ج.م',
+                capacity: 'حتى 300 فرد',
+                description: 'نادي وقاعة مناسبات متميزة في منفلوط تجمع بين الفخامة والخدمة الراقية وأحدث تجهيزات الصوت والإضاءة.',
+                features: ['موقع متميز وسط منفلوط', 'ديكور كلاسيك', 'نظام صوتي متكامل', 'بوفيه ضيافة'],
+                images: [
+                    'https://images.unsplash.com/photo-1511795409834-ef04bbd61622?auto=format&fit=crop&w=900&q=80'
+                ],
+                videoUrl: '',
+                packages: [
+                    { name: 'الباقة الاقتصادية', price: '10,500 ج.م', capacity: 'حتى 180 فرد', items: ['تجهيز كامل للقاعة', 'كوشة وليزر', 'مشروبات ترحيب'] },
+                    { name: 'الباقة الذهبية', price: '14,500 ج.م', capacity: 'حتى 240 فرد', items: ['بوفيه حلويات', 'زفة دخول القاعة', 'تصوير فيديو'] },
+                    { name: 'الباقة الملكية VIP', price: '19,000 ج.م', capacity: 'حتى 300 فرد', items: ['عشاء وبوفيه مفتوح', 'فاير شو كامل', 'ألبوم صور وفيديو'] }
+                ],
+                bookedDates: getSampleBookedDates([15, 24], [4, 16])
+            },
+            {
+                id: 'srv_8',
+                category: 'halls',
+                center: 'abutig',
+                name: 'قاعة تاج محل النيلية - أبو تيج',
+                area: 'كورنيش النيل - مركز أبو تيج',
+                price: 'تبدأ من 12,000 ج.م',
+                capacity: 'حتى 320 فرد',
+                description: 'قاعة أفراح فاخرة على كورنيش النيل بمدينة أبو تيج مع جناح خاص للعروسين وإطلالة ساحرة.',
+                features: ['إطلالة نيلية', 'غرفة خاصة للعروسين', 'باقات شاملة', 'تكييف مركزي'],
+                images: [
+                    'https://images.unsplash.com/photo-1519167758481-83f550bb49b3?auto=format&fit=crop&w=900&q=80'
+                ],
+                videoUrl: '',
+                packages: [
+                    { name: 'الباقة الاقتصادية', price: '12,000 ج.م', capacity: 'حتى 200 فرد', items: ['قاعة مكيفة', 'كوشة حديثة', 'دي جي وليزر'] },
+                    { name: 'الباقة الذهبية', price: '16,500 ج.م', capacity: 'حتى 260 فرد', items: ['بوفيه حلويات وعصائر', 'زفة دمياطي', 'تصوير فيديو'] },
+                    { name: 'الباقة الملكية VIP', price: '22,000 ج.م', capacity: 'حتى 320 فرد', items: ['عشاء بوفيه متكامل', 'فاير شو وبخار', 'فوتوسيشن وفيديو'] }
+                ],
+                bookedDates: getSampleBookedDates([16, 25], [2, 9])
+            },
+            {
+                id: 'srv_9',
+                category: 'makeup',
+                center: 'assiut_city',
+                name: 'بيوتي سنتر لمسة ملكة',
+                area: 'شارع الجمهورية - حي شرق أسيوط',
+                price: 'باقة العروسة 4,500 ج.م',
+                capacity: 'تجهيز عرائس ومرافقات',
+                description: 'أشهر مراكز التجميل والميك أب السينمائي في شارع الجمهورية بأسيوط باستخدام أرقى الماركات العالمية الأصلية.',
+                features: ['ميك أب سينمائي ثابت', 'تجهيز عروسة كامل', 'لف طرح وتاج', 'مرافقة للقاعة'],
+                images: [
+                    'https://images.unsplash.com/photo-1487412947147-5cebf100ffc2?auto=format&fit=crop&w=900&q=80',
+                    'https://images.unsplash.com/photo-1522337660859-02fbefca4702?auto=format&fit=crop&w=900&q=80'
+                ],
+                videoUrl: '',
+                packages: [
+                    { name: 'الباقة الاقتصادية (خطوبة)', price: '2,500 ج.م', capacity: 'عروسة', items: ['ميك أب سواريه/خطوبة', 'لف طرحة أو هير ستايل', 'رموش وعدسات'] },
+                    { name: 'الباقة الذهبية (زفاف)', price: '4,500 ج.م', capacity: 'عروسة', items: ['ميك أب زفاف سينمائي', 'تنظيف بشرة قبل الفرح', 'تاج وطرحة ملكي'] },
+                    { name: 'الباقة الملكية VIP', price: '6,500 ج.م', capacity: 'عروسة + 2 مرافقة', items: ['تجهيز كامل للعروسة ومرافقتين', 'جلسة عناية متكاملة', 'مرافقة للتصوير والقاعة'] }
+                ],
+                bookedDates: getSampleBookedDates([14, 19, 26], [5, 11])
+            },
+            {
+                id: 'srv_10',
+                category: 'makeup',
+                center: 'assiut_city',
+                name: 'أتيليه وبيوتي سنتر جلامور - فريال',
+                area: 'منطقة فريال - حي شرق أسيوط',
+                price: 'باقة العروسة 3,800 ج.م',
+                capacity: 'تجهيز عرائس وفساتين',
+                description: 'قسم متكامل للميك أب والهير ستايل مع أحدث كوليكشن فساتين زفاف وخطوبة في منطقة فريال بأسيوط.',
+                features: ['ميك أب عرائس', 'فساتين زفاف أول لبسة', 'هير ستايل محترف'],
+                images: [
+                    'https://images.unsplash.com/photo-1522337660859-02fbefca4702?auto=format&fit=crop&w=900&q=80'
+                ],
+                videoUrl: '',
+                packages: [
+                    { name: 'الباقة الاقتصادية', price: '2,200 ج.م', capacity: 'عروسة', items: ['ميك أب خطوبة', 'هير ستايل ولف طرحة'] },
+                    { name: 'الباقة الذهبية', price: '3,800 ج.م', capacity: 'عروسة', items: ['ميك أب زفاف كامل', 'تنظيف بشرة', 'تاج وطرحة'] },
+                    { name: 'الباقة الملكية VIP', price: '7,500 ج.م', capacity: 'عروسة شاملة الفستان', items: ['ميك أب زفاف + فستان زفاف', 'مرافقة سيشن', 'تجهيز مرافقة هدية'] }
+                ],
+                bookedDates: getSampleBookedDates([15, 22], [6, 13])
+            },
+            {
+                id: 'srv_11',
+                category: 'makeup',
+                center: 'abnoub',
+                name: 'أتيليه وبيوتي سنتر فيروز - أبنوب',
+                area: 'شارع بورسعيد - مركز أبنوب',
+                price: 'باقة العروسة 3,200 ج.م',
+                capacity: 'عرائس وسواريه',
+                description: 'خدمات تجميل متكاملة لعرائس مركز أبنوب والقرى المجاورة بأحدث صيحات الميك أب ولفات الطرح.',
+                features: ['ميك أب خطوبة وزفاف', 'إيجار فساتين زفاف', 'عناية بالبشرة'],
+                images: [
+                    'https://images.unsplash.com/photo-1487412947147-5cebf100ffc2?auto=format&fit=crop&w=900&q=80'
+                ],
+                videoUrl: '',
+                packages: [
+                    { name: 'الباقة الاقتصادية', price: '1,800 ج.م', capacity: 'عروسة', items: ['ميك أب خطوبة', 'لف طرحة'] },
+                    { name: 'الباقة الذهبية', price: '3,200 ج.م', capacity: 'عروسة', items: ['ميك أب زفاف', 'هير ستايل', 'تجهيز كامل'] },
+                    { name: 'الباقة الملكية VIP', price: '4,800 ج.م', capacity: 'عروسة + مرافقة', items: ['ميك أب زفاف ملكي', 'تجهيز حنة', 'تجهيز مرافقة'] }
+                ],
+                bookedDates: getSampleBookedDates([18, 25], [3, 12])
+            },
+            {
+                id: 'srv_12',
+                category: 'makeup',
+                center: 'elfath',
+                name: 'مركز تجميل روز - الفتح',
+                area: 'الواسطى - مركز الفتح',
+                price: 'باقة العروسة 3,000 ج.م',
+                capacity: 'عرائس وسواريه',
+                description: 'مركز تجميل متخصص في تجهيز العرائس في مركز الفتح بخامات عالمية وثبات يدوم طوال الحفل.',
+                features: ['أحدث صيحات الميك أب', 'باقات سواريه للمرافقات', 'حجز مسبق'],
+                images: [
+                    'https://images.unsplash.com/photo-1522337660859-02fbefca4702?auto=format&fit=crop&w=900&q=80'
+                ],
+                videoUrl: '',
+                packages: [
+                    { name: 'الباقة الاقتصادية', price: '1,700 ج.م', capacity: 'عروسة', items: ['ميك أب خطوبة', 'رموش وعدسات'] },
+                    { name: 'الباقة الذهبية', price: '3,000 ج.م', capacity: 'عروسة', items: ['ميك أب زفاف كامل', 'لف طرحة', 'عناية بالبشرة'] },
+                    { name: 'الباقة الملكية VIP', price: '4,200 ج.م', capacity: 'عروسة + مرافقة', items: ['ميك أب زفاف + حنة', 'تاج وطرحة', 'مرافقة سواريه'] }
+                ],
+                bookedDates: getSampleBookedDates([16, 27], [8, 17])
+            },
+            {
+                id: 'srv_13',
+                category: 'makeup',
+                center: 'elbadari',
+                name: 'بيوتي سنتر برنسيس - البداري',
+                area: 'شارع المركز - مركز البداري',
+                price: 'باقة العروسة 2,800 ج.م',
+                capacity: 'عرائس وحنة',
+                description: 'تجهيز عرائس البداري وساحل سليم بأجمل إطلالات الزفاف والخطوبة وليلة الحنة.',
+                features: ['ميك أب عرائس', 'تجهيز حنة', 'خامات أصلية'],
+                images: [
+                    'https://images.unsplash.com/photo-1487412947147-5cebf100ffc2?auto=format&fit=crop&w=900&q=80'
+                ],
+                videoUrl: '',
+                packages: [
+                    { name: 'الباقة الاقتصادية', price: '1,600 ج.م', capacity: 'عروسة', items: ['ميك أب خطوبة', 'لف طرحة'] },
+                    { name: 'الباقة الذهبية', price: '2,800 ج.م', capacity: 'عروسة', items: ['ميك أب زفاف', 'تجهيز حنة هدية'] },
+                    { name: 'الباقة الملكية VIP', price: '3,900 ج.م', capacity: 'عروسة + مرافقة', items: ['تجهيز زفاف وحنة كامل', 'مرافقة سواريه'] }
+                ],
+                bookedDates: getSampleBookedDates([14, 21], [5, 14])
+            },
+            {
+                id: 'srv_14',
+                category: 'photo',
+                center: 'assiut_city',
+                name: 'استوديو عدسة النيل للتصوير',
+                area: 'حي غرب / تصوير بحدائق وكورنيش أسيوط',
+                price: 'باقة السيشن 3,500 ج.م',
+                capacity: 'تغطية شاملة 4K',
+                description: 'تصوير فوتوسيشن العروسين في أجمل لوكيشنات أسيوط مع طباعة فوتوبوك فاخر وتصوير فيديو برومو سينمائي.',
+                features: ['فوتوبوك 40 صورة', 'تصوير فيديو برومو 4K', 'ميني ألبوم', 'تغطية القاعة'],
+                images: [
+                    'https://images.unsplash.com/photo-1537633552985-df8429e8048b?auto=format&fit=crop&w=900&q=80',
+                    'https://images.unsplash.com/photo-1511285560929-80b456fea0bc?auto=format&fit=crop&w=900&q=80'
+                ],
+                videoUrl: '',
+                packages: [
+                    { name: 'الباقة الاقتصادية (سيشن فقط)', price: '2,000 ج.م', capacity: 'ساعتين تصوير', items: ['تصوير خارجي مفتوح', 'فوتوبوك 30 صورة', 'تسليم جميع الصور معدلة'] },
+                    { name: 'الباقة الذهبية (فوتو + فيديو)', price: '3,500 ج.م', capacity: 'اليوم كامل', items: ['سيشن خارجي + تغطية القاعة', 'فيديو برومو سينمائي 4K', 'تابلوه خشب كبير'] },
+                    { name: 'الباقة الملكية VIP', price: '5,000 ج.م', capacity: 'طاقم تصوير كامل', items: ['تصوير درون + كاميرات 4K', 'فوتوبوك جلد فاخر + ميني ألبوم', 'تسليم فوري لبعض الصور'] }
+                ],
+                bookedDates: getSampleBookedDates([15, 20, 28], [4, 11])
+            },
+            {
+                id: 'srv_15',
+                category: 'photo',
+                center: 'new_assiut',
+                name: 'كادر ستوديو - أسيوط الجديدة',
+                area: 'الحديقة المركزية - أسيوط الجديدة',
+                price: 'باقة السيشن 2,800 ج.م',
+                capacity: 'فوتوسيشن وفيديو',
+                description: 'جلسات تصوير احترافية في الحدائق المفتوحة والكمبوندات بأسيوط الجديدة بأحدث المعدات والعدسات.',
+                features: ['جلسة تصوير خارجية', 'تعديل احترافي للألوان', 'تسليم فلاشة كاملة'],
+                images: [
+                    'https://images.unsplash.com/photo-1511285560929-80b456fea0bc?auto=format&fit=crop&w=900&q=80'
+                ],
+                videoUrl: '',
+                packages: [
+                    { name: 'الباقة الاقتصادية', price: '1,800 ج.م', capacity: 'ساعتين', items: ['سيشن خارجي', 'فلاشة بالصور المعدلة'] },
+                    { name: 'الباقة الذهبية', price: '2,800 ج.م', capacity: '3 ساعات', items: ['فوتوبوك فاخر', 'برومو فيديو', 'فلاشة كاملة'] },
+                    { name: 'الباقة الملكية VIP', price: '4,200 ج.م', capacity: 'اليوم كامل', items: ['سيشن + تغطية القاعة كاملة', '2 فوتوبوك + تابلوه'] }
+                ],
+                bookedDates: getSampleBookedDates([17, 24], [6, 15])
+            },
+            {
+                id: 'srv_16',
+                category: 'photo',
+                center: 'sidfa',
+                name: 'استوديو المبدع للتصوير - صدفا',
+                area: 'شارع المركز - صدفا والغنايم',
+                price: 'باقة السيشن 2,200 ج.م',
+                capacity: 'تغطية أفراح ومناسبات',
+                description: 'تغطية كاملة لحفلات الزفاف والخطوبة والفوتوسيشن في مركزي صدفا والغنايم وأبو تيج.',
+                features: ['تصوير فوتوسيشن', 'فيديو كامل للفرح', 'تابلوه خشب هدية'],
+                images: [
+                    'https://images.unsplash.com/photo-1537633552985-df8429e8048b?auto=format&fit=crop&w=900&q=80'
+                ],
+                videoUrl: '',
+                packages: [
+                    { name: 'الباقة الاقتصادية', price: '1,500 ج.م', capacity: 'سيشن فقط', items: ['فوتوسيشن خارجي', 'تسليم الصور على فلاشة'] },
+                    { name: 'الباقة الذهبية', price: '2,200 ج.م', capacity: 'اليوم كامل', items: ['فوتوسيشن', 'تصوير فيديو القاعة', 'تابلوه هدية'] },
+                    { name: 'الباقة الملكية VIP', price: '3,200 ج.م', capacity: 'اليوم كامل 4K', items: ['فوتوبوك كبير + ميني', 'فيديو 4K + برومو'] }
+                ],
+                bookedDates: getSampleBookedDates([19, 26], [9, 18])
+            },
+            {
+                id: 'srv_17',
+                category: 'zaffa',
+                center: 'assiut_city',
+                name: 'فرقة ليالي الصعيد للزفة الدمياطي والصعيدي',
+                area: 'تغطية مدينة أسيوط وجميع المراكز',
+                price: 'تبدأ من 2,500 ج.م',
+                capacity: 'فرقة استعراضية كاملة',
+                description: 'أقوى عروض الزفة الدمياطي والإسكندراني وشو العصا الصعيدي ودخلة العروسين بالبخار والفاير شو في أسيوط.',
+                features: ['زفة دمياطي وإسكندراني', 'شو صعيدي بالعصا', 'دخلة عروسة بالبخار'],
+                images: [
+                    'https://images.unsplash.com/photo-1516450360452-9312f5e86fc7?auto=format&fit=crop&w=900&q=80'
+                ],
+                videoUrl: '',
+                packages: [
+                    { name: 'الباقة الاقتصادية', price: '2,500 ج.م', capacity: '12 فرد', items: ['زفة استقبال أمام القاعة', 'دخلة العروسين بالبخار', 'شو طبل ومزمار'] },
+                    { name: 'الباقة الذهبية', price: '3,200 ج.م', capacity: '15 فرد', items: ['زفة دمياطي + شو عصا صعيدي', 'بخار كثيف وليزر', 'تنظيم كامل للدخلات'] },
+                    { name: 'الباقة الملكية VIP', price: '4,200 ج.م', capacity: '20 فرد', items: ['زفة كاملة + شو صعيدي', 'فاير شو وألعاب نارية آمنة', 'موكب استقبال سيارات'] }
+                ],
+                bookedDates: getSampleBookedDates([14, 21, 28], [4, 11])
+            },
+            {
+                id: 'srv_18',
+                category: 'zaffa',
+                center: 'sahel_selim',
+                name: 'فرقة البهجة للزفة الإسلامية والـ DJ',
+                area: 'ساحل سليم والبداري والفتح',
+                price: 'تبدأ من 1,800 ج.م',
+                capacity: 'فرقة دفوف وصوتيات',
+                description: 'فرقة زفة إسلامية بالدفوف وأناشيد الأفراح المبهجة مع أحدث أجهزة الصوت والليزر لساحل سليم والبداري.',
+                features: ['دفوف وأناشيد أفراح', 'أجهزة صوت وليزر', 'تنظيم دخلات القاعة'],
+                images: [
+                    'https://images.unsplash.com/photo-1516450360452-9312f5e86fc7?auto=format&fit=crop&w=900&q=80'
+                ],
+                videoUrl: '',
+                packages: [
+                    { name: 'الباقة الاقتصادية', price: '1,800 ج.م', capacity: 'فرقة دفوف', items: ['زفة دفوف وإنشاد أفراح', 'تنظيم دخلة العروسين'] },
+                    { name: 'الباقة الذهبية', price: '2,500 ج.م', capacity: 'فرقة + DJ', items: ['دفوف وإنشاد أفراح', 'جهاز صوت وليزر', 'بخار للدخلة'] },
+                    { name: 'الباقة الملكية VIP', price: '3,300 ج.م', capacity: 'تغطية شاملة', items: ['زفة إسلامية متكاملة', 'صوتيات وليزر + فاير شو', 'تنظيم كامل للحفل'] }
+                ],
+                bookedDates: getSampleBookedDates([16, 23], [7, 14])
+            },
+            {
+                id: 'srv_19',
+                category: 'zaffa',
+                center: 'elghanayem',
+                name: 'فرقة النجوم للزفة والفاير شو - الغنايم',
+                area: 'الغنايم وصدفا وأبو تيج',
+                price: 'تبدأ من 2,200 ج.م',
+                capacity: 'فرقة زفة وفاير شو',
+                description: 'عروض زفة مميزة وألعاب نارية آمنة (فاير شو) ومزامير وطبول لإحياء ليالي الزفاف في الغنايم وصدفا وأبو تيج.',
+                features: ['ألعاب نارية آمنة (فاير شو)', 'مزامير وطبول', 'التزام تام بالمواعيد'],
+                images: [
+                    'https://images.unsplash.com/photo-1516450360452-9312f5e86fc7?auto=format&fit=crop&w=900&q=80'
+                ],
+                videoUrl: '',
+                packages: [
+                    { name: 'الباقة الاقتصادية', price: '2,200 ج.م', capacity: '10 أفراد', items: ['مزمار وطبول', 'دخلة العروسين'] },
+                    { name: 'الباقة الذهبية', price: '2,900 ج.م', capacity: '14 فرد', items: ['مزمار وطبول', 'فاير شو للدخلة', 'بخار كثيف'] },
+                    { name: 'الباقة الملكية VIP', price: '3,800 ج.م', capacity: '18 فرد', items: ['زفة دمياطي وصعيدي', 'فاير شو كامل + DJ', 'تنسيق كامل'] }
+                ],
+                bookedDates: getSampleBookedDates([18, 25], [8, 16])
+            }
+        ];
+
+        const STORAGE_KEYS = {
+            SERVICES: 'assiut_wedding_services_v4',
+            BOOKINGS: 'assiut_wedding_bookings_v4',
+            WHATSAPP: 'assiut_wedding_whatsapp_v4'
+        };
+
+        // الحالة العامة للتطبيق
+        let state = {
+            selectedCategory: 'all',
+            selectedCenter: 'all',
+            searchQuery: '',
+            services: [],
+            bookings: [],
+            adminWhatsapp: '201020298357',
+            activeServiceId: null,
+            activePhotoIndex: 0,
+            calendarYear: new Date().getFullYear(),
+            calendarMonth: new Date().getMonth(),
+            adminCalendarYear: new Date().getFullYear(),
+            adminCalendarMonth: new Date().getMonth(),
+            activeAdminTab: 'services'
+        };
+
+        // تهيئة التطبيق عند التحميل
+        document.addEventListener('DOMContentLoaded', () => {
+            loadFromLocalStorage();
+            populateCenterSelects();
+            renderQuickCenters();
+            renderServices();
+            setMinBookingDate();
+            handleRouteChange();
+            window.addEventListener('hashchange', handleRouteChange);
+        });
+
+        // تحميل البيانات من التخزين المحلي مع التنظيف التلقائي إذا كانت فارغة أو تالفة
+        function loadFromLocalStorage() {
+            try {
+                const rawServices = localStorage.getItem(STORAGE_KEYS.SERVICES);
+                let parsedServices = null;
+                if (rawServices) {
+                    parsedServices = JSON.parse(rawServices);
+                }
+
+                if (Array.isArray(parsedServices) && parsedServices.length > 0) {
+                    state.services = parsedServices;
+                } else {
+                    state.services = JSON.parse(JSON.stringify(DEFAULT_ITEMS));
+                    localStorage.setItem(STORAGE_KEYS.SERVICES, JSON.stringify(state.services));
+                }
+
+                const rawBookings = localStorage.getItem(STORAGE_KEYS.BOOKINGS);
+                let parsedBookings = null;
+                if (rawBookings) {
+                    parsedBookings = JSON.parse(rawBookings);
+                }
+
+                if (Array.isArray(parsedBookings)) {
+                    state.bookings = parsedBookings;
+                } else {
+                    const sampleDate = formatDateISO(new Date(new Date().getFullYear(), new Date().getMonth(), 18));
+                    state.bookings = [
+                        {
+                            id: 'bk_sample_1',
+                            serviceId: 'srv_1',
+                            serviceName: 'قاعة النيل الملكية',
+                            clientName: 'محمود عبد الرحمن',
+                            clientPhone: '01011223344',
+                            eventDate: sampleDate,
+                            packageType: 'الباقة الذهبية (26,000 ج.م)',
+                            notes: 'حجز مؤكد من الإدارة',
+                            status: 'confirmed',
+                            createdAt: new Date().toISOString()
+                        }
+                    ];
+                    localStorage.setItem(STORAGE_KEYS.BOOKINGS, JSON.stringify(state.bookings));
+                }
+
+                const savedWhatsapp = localStorage.getItem(STORAGE_KEYS.WHATSAPP);
+                if (savedWhatsapp && savedWhatsapp.trim().length >= 10) {
+                    state.adminWhatsapp = savedWhatsapp.trim();
+                } else {
+                    state.adminWhatsapp = '201020298357';
+                    localStorage.setItem(STORAGE_KEYS.WHATSAPP, '201020298357');
+                }
+            } catch (e) {
+                state.services = JSON.parse(JSON.stringify(DEFAULT_ITEMS));
+                state.bookings = [];
+                state.adminWhatsapp = '201020298357';
+                localStorage.setItem(STORAGE_KEYS.SERVICES, JSON.stringify(state.services));
+                localStorage.setItem(STORAGE_KEYS.BOOKINGS, JSON.stringify(state.bookings));
+                localStorage.setItem(STORAGE_KEYS.WHATSAPP, '201020298357');
+            }
+        }
+
+        function saveToLocalStorage() {
+            localStorage.setItem(STORAGE_KEYS.SERVICES, JSON.stringify(state.services));
+            localStorage.setItem(STORAGE_KEYS.BOOKINGS, JSON.stringify(state.bookings));
+        }
+
+        function setMinBookingDate() {
+            const today = formatDateISO(new Date());
+            const vpDate = document.getElementById('vpEventDate');
+            if (vpDate) vpDate.setAttribute('min', today);
+        }
+
+        // ==========================================
+        // نظام التنقل والصفحات المستقلة (Routing)
+        // ==========================================
+        function navigateToVenue(serviceId) {
+            window.location.hash = `venue/${serviceId}`;
+        }
+
+        function navigateToAdmin(tab = 'services') {
+            state.activeAdminTab = tab;
+            if (window.location.hash === '#admin') {
+                renderAdminPage();
+            } else {
+                window.location.hash = 'admin';
+            }
+        }
+
+        function navigateHome(event) {
+            if (event) event.preventDefault();
+            if (window.location.hash.startsWith('#venue/') || window.location.hash === '#admin') {
+                window.location.hash = 'home';
+            } else {
+                showHomeView();
+            }
+        }
+
+        function handleRouteChange() {
+            const hash = window.location.hash;
+            if (hash === '#admin') {
+                renderAdminPage();
+                return;
+            }
+            if (hash.startsWith('#venue/')) {
+                const serviceId = hash.replace('#venue/', '').trim();
+                const exists = state.services.find(s => s.id === serviceId);
+                if (exists) {
+                    renderVenuePage(serviceId);
+                    return;
+                }
+            }
+            showHomeView();
+        }
+
+        function hideAllMainViews() {
+            document.getElementById('homeView').classList.add('hidden');
+            document.getElementById('venuePageView').classList.add('hidden');
+            document.getElementById('adminPageView').classList.add('hidden');
+        }
+
+        function showHomeView() {
+            hideAllMainViews();
+            document.getElementById('homeView').classList.remove('hidden');
+            const vidContainer = document.getElementById('vpVideoPlayerContainer');
+            if (vidContainer) vidContainer.innerHTML = '';
+            renderServices();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // تعبئة قوائم المراكز والمدن
+        function populateCenterSelects() {
+            const mainSelect = document.getElementById('centerSelect');
+            const adminSelect = document.getElementById('newServiceCenter');
+            
+            if (mainSelect) mainSelect.innerHTML = '';
+            if (adminSelect) adminSelect.innerHTML = '';
+
+            ASSIUT_CENTERS.forEach(center => {
+                if (mainSelect) {
+                    const opt1 = document.createElement('option');
+                    opt1.value = center.id;
+                    opt1.textContent = center.name;
+                    mainSelect.appendChild(opt1);
+                }
+
+                if (adminSelect && center.id !== 'all') {
+                    const opt2 = document.createElement('option');
+                    opt2.value = center.id;
+                    opt2.textContent = center.name;
+                    adminSelect.appendChild(opt2);
+                }
+            });
+        }
+
+        // أزرار الوصول السريع للمراكز والمدن (Filter Chips)
+        function renderQuickCenters() {
+            const container = document.getElementById('quickCentersContainer');
+            if (!container) return;
+            container.innerHTML = '';
+
+            ASSIUT_CENTERS.forEach(center => {
+                const isSelected = state.selectedCenter === center.id;
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.textContent = center.shortName;
+                btn.onclick = () => handleCenterChange(center.id);
+                btn.className = `shrink-0 px-3 py-1.5 rounded-xl text-xs font-extrabold transition border ${
+                    isSelected 
+                    ? 'bg-navy-900 text-goldbrand-400 border-navy-900 shadow-sm' 
+                    : 'bg-slate-100 text-navy-800 border-slate-200 hover:bg-goldbrand-50 hover:border-goldbrand-400'
+                }`;
+                container.appendChild(btn);
+            });
+        }
+
+        // اختيار القسم
+        function selectCategory(catId) {
+            state.selectedCategory = catId;
+            document.querySelectorAll('.cat-btn').forEach(btn => {
+                const isBaseExtra = btn.dataset.cat === 'zaffa' ? ' col-span-2 sm:col-span-1' : '';
+                if (btn.dataset.cat === catId) {
+                    btn.className = `cat-btn${isBaseExtra} flex items-center justify-center gap-2 p-3 rounded-xl font-extrabold text-sm border transition shadow-sm bg-navy-900 text-white border-navy-900`;
+                } else {
+                    btn.className = `cat-btn${isBaseExtra} flex items-center justify-center gap-2 p-3 rounded-xl font-extrabold text-sm border transition bg-white text-navy-800 border-slate-200 hover:bg-goldbrand-50`;
+                }
+            });
+            document.getElementById('sectionTitle').textContent = CATEGORY_NAMES[catId];
+            renderServices();
+        }
+
+        function handleCenterChange(centerId) {
+            state.selectedCenter = centerId;
+            const mainSelect = document.getElementById('centerSelect');
+            if (mainSelect) mainSelect.value = centerId;
+            renderQuickCenters();
+            renderServices();
+        }
+
+        function handleSearch(query) {
+            state.searchQuery = query.trim().toLowerCase();
+            renderServices();
+        }
+
+        function resetFilters() {
+            state.selectedCategory = 'all';
+            state.selectedCenter = 'all';
+            state.searchQuery = '';
+            const mainSelect = document.getElementById('centerSelect');
+            const searchInp = document.getElementById('searchInput');
+            if (mainSelect) mainSelect.value = 'all';
+            if (searchInp) searchInp.value = '';
+            selectCategory('all');
+            renderQuickCenters();
+            renderServices();
+        }
+
+        function getCenterLabel(centerId) {
+            const found = ASSIUT_CENTERS.find(c => c.id === centerId);
+            return found ? found.name : 'أسيوط';
+        }
+
+        function getCenterShortLabel(centerId) {
+            const found = ASSIUT_CENTERS.find(c => c.id === centerId);
+            return found ? found.shortName : 'أسيوط';
+        }
+
+        // عرض البطاقات في الصفحة الرئيسية
+        function renderServices() {
+            const grid = document.getElementById('servicesGrid');
+            const emptyState = document.getElementById('emptyState');
+            const resultsCount = document.getElementById('resultsCount');
+            const resetBtn = document.getElementById('resetFilterBtn');
+            const activeCenterBadge = document.getElementById('activeCenterBadge');
+
+            if (!grid) return;
+
+            if (activeCenterBadge) {
+                activeCenterBadge.textContent = `📍 ${getCenterLabel(state.selectedCenter)}`;
+            }
+
+            if (state.selectedCenter !== 'all' || state.searchQuery !== '' || state.selectedCategory !== 'all') {
+                resetBtn.classList.remove('hidden');
+            } else {
+                resetBtn.classList.add('hidden');
+            }
+
+            const filtered = state.services.filter(item => {
+                const matchCat = state.selectedCategory === 'all' || item.category === state.selectedCategory;
+                const matchCenter = state.selectedCenter === 'all' || item.center === state.selectedCenter;
+                const matchQuery = !state.searchQuery || 
+                    item.name.toLowerCase().includes(state.searchQuery) ||
+                    item.area.toLowerCase().includes(state.searchQuery) ||
+                    (item.description && item.description.toLowerCase().includes(state.searchQuery)) ||
+                    getCenterLabel(item.center).toLowerCase().includes(state.searchQuery) ||
+                    (item.features && item.features.some(f => f.toLowerCase().includes(state.searchQuery)));
+
+                return matchCat && matchCenter && matchQuery;
+            });
+
+            resultsCount.textContent = `${filtered.length} ${filtered.length === 1 ? 'نتيجة' : 'نتائج'}`;
+            grid.innerHTML = '';
+
+            if (filtered.length === 0) {
+                emptyState.classList.remove('hidden');
+                return;
+            }
+
+            emptyState.classList.add('hidden');
+
+            filtered.forEach(item => {
+                const centerShort = getCenterShortLabel(item.center);
+                const coverImg = (item.images && item.images.length > 0) 
+                    ? item.images[0] 
+                    : 'https://placehold.co/600x360/0f233c/ffffff?text=فرحة+أسيوط';
+                
+                const photoCount = item.images ? item.images.length : 0;
+                const hasVideo = item.videoUrl && item.videoUrl.trim() !== '';
+
+                const featuresHTML = (item.features || []).slice(0, 3).map(feat => 
+                    `<span class="inline-block bg-slate-100 text-slate-700 text-xs font-semibold px-2.5 py-1 rounded-lg">✓ ${feat}</span>`
+                ).join('');
+
+                const card = document.createElement('div');
+                card.className = 'bg-white rounded-2xl border border-slate-200 overflow-hidden flex flex-col justify-between shadow-sm hover:shadow-lg hover:border-goldbrand-400 transition group cursor-pointer';
+                card.onclick = () => navigateToVenue(item.id);
+                
+                card.innerHTML = `
+                    <div>
+                        <div class="relative h-48 bg-slate-900 overflow-hidden">
+                            <img src="${coverImg}" alt="${item.name}" onerror="this.src='https://placehold.co/600x360/0f233c/ffffff?text=فرحة+أسيوط'" class="w-full h-full object-cover group-hover:scale-105 transition duration-500">
+                            <div class="absolute inset-0 bg-gradient-to-t from-navy-900/85 via-transparent to-transparent"></div>
+                            
+                            <span class="absolute top-3 right-3 inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-extrabold bg-white/95 text-navy-900 shadow-sm">
+                                📍 ${centerShort}
+                            </span>
+
+                            <div class="absolute bottom-2.5 right-3 left-3 flex items-center justify-between text-white text-xs font-extrabold">
+                                <span class="bg-goldbrand-500 text-navy-900 px-2.5 py-1 rounded-lg shadow-sm">${item.price}</span>
+                                <div class="flex items-center gap-1.5">
+                                    ${photoCount > 0 ? `<span class="bg-black/65 px-2 py-1 rounded-lg backdrop-blur-sm">📷 ${photoCount}</span>` : ''}
+                                    ${hasVideo ? `<span class="bg-black/65 px-2 py-1 rounded-lg backdrop-blur-sm">🎬 فيديو</span>` : ''}
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="p-4">
+                            <div class="flex items-center justify-between gap-2 mb-1">
+                                <span class="text-[11px] font-extrabold text-skybrand-700">${CATEGORY_NAMES[item.category]}</span>
+                                ${item.capacity ? `<span class="text-[11px] font-bold text-slate-500">👥 ${item.capacity}</span>` : ''}
+                            </div>
+                            <h4 class="text-base font-extrabold text-navy-900 mb-1 group-hover:text-skybrand-700 transition">${item.name}</h4>
+                            <p class="text-xs text-slate-500 mb-3">📌 ${item.area}</p>
+                            
+                            <div class="flex flex-wrap gap-1.5">
+                                ${featuresHTML}
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="px-4 pb-4 pt-2.5 border-t border-slate-100 flex items-center gap-2" onclick="event.stopPropagation()">
+                        <button type="button" onclick="navigateToVenue('${item.id}')" class="flex-1 py-2.5 px-3 bg-navy-900 hover:bg-goldbrand-500 text-white hover:text-navy-900 font-extrabold text-xs rounded-xl transition flex items-center justify-center gap-1.5 shadow-sm">
+                            <span>عرض الصفحة والأسعار والمواعيد ←</span>
+                        </button>
+                    </div>
+                `;
+                grid.appendChild(card);
+            });
+        }
+
+        // ==========================================
+        // بناء صفحة القاعة أو الخدمة المستقلة (Venue Page)
+        // ==========================================
+        function renderVenuePage(serviceId) {
+            const service = state.services.find(s => s.id === serviceId);
+            if (!service) {
+                showHomeView();
+                return;
+            }
+
+            state.activeServiceId = serviceId;
+            state.activePhotoIndex = 0;
+            state.calendarYear = new Date().getFullYear();
+            state.calendarMonth = new Date().getMonth();
+
+            hideAllMainViews();
+            document.getElementById('venuePageView').classList.remove('hidden');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+
+            const centerName = getCenterLabel(service.center);
+            const coverImg = (service.images && service.images.length > 0) 
+                ? service.images[0] 
+                : 'https://placehold.co/1200x500/0f233c/ffffff?text=فرحة+أسيوط';
+
+            // تحديث مسار التنقل
+            const catEl = document.getElementById('vpBreadcrumbCat');
+            catEl.textContent = CATEGORY_NAMES[service.category];
+            catEl.onclick = () => {
+                selectCategory(service.category);
+                navigateHome();
+            };
+
+            const centerEl = document.getElementById('vpBreadcrumbCenter');
+            centerEl.textContent = getCenterShortLabel(service.center);
+            centerEl.onclick = () => {
+                handleCenterChange(service.center);
+                navigateHome();
+            };
+
+            document.getElementById('vpBreadcrumbName').textContent = service.name;
+
+            // تحديث الترويسة (Hero Header)
+            document.getElementById('vpHeroBg').src = coverImg;
+            document.getElementById('vpCatBadge').textContent = CATEGORY_NAMES[service.category];
+            document.getElementById('vpCenterBadge').textContent = `📍 ${centerName}`;
+            document.getElementById('vpTitle').textContent = service.name;
+            document.getElementById('vpArea').innerHTML = `<span>📌 ${service.area}</span>`;
+            document.getElementById('vpDescription').textContent = service.description || '';
+            document.getElementById('vpHeroPrice').textContent = service.price;
+
+            const maxCap = service.capacity || ((service.packages && service.packages.length > 0 && service.packages[service.packages.length - 1].capacity)
+                ? service.packages[service.packages.length - 1].capacity
+                : 'حسب الباقة المختارة');
+            document.getElementById('vpHeroCapacity').textContent = `السعة / التغطية: ${maxCap}`;
+
+            const heroFeatures = document.getElementById('vpHeroFeatures');
+            heroFeatures.innerHTML = (service.features || []).map(f => 
+                `<span class="px-2.5 py-1 rounded-lg bg-white/10 border border-white/15 text-xs font-semibold text-white">✓ ${f}</span>`
+            ).join('');
+
+            // إعادة ضبط نموذج الحجز وتعبئة الباقات
+            document.getElementById('vpFormVenueName').textContent = `${service.name} (${centerName})`;
+            document.getElementById('vpEventDate').value = '';
+            document.getElementById('vpClientNotes').value = '';
+
+            const pkgSelect = document.getElementById('vpPackageType');
+            pkgSelect.innerHTML = '';
+            if (service.packages && service.packages.length > 0) {
+                service.packages.forEach(p => {
+                    const label = `${p.name} (${p.price})`;
+                    const opt = document.createElement('option');
+                    opt.value = label;
+                    opt.textContent = label;
+                    pkgSelect.appendChild(opt);
+                });
+            } else {
+                const opt = document.createElement('option');
+                opt.value = `الباقة الأساسية (${service.price})`;
+                opt.textContent = `الباقة الأساسية (${service.price})`;
+                pkgSelect.appendChild(opt);
+            }
+
+            renderGalleryAndVideo(service);
+            renderPackagesSection(service);
+            renderAvailabilityCalendar(service);
+            renderSimilarServices(service);
+        }
+
+        function scrollToBookingForm(event) {
+            if (event) event.preventDefault();
+            const el = document.getElementById('venueBookingCard');
+            if (el) {
+                el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                setTimeout(() => {
+                    const nameInput = document.getElementById('vpClientName');
+                    if (nameInput) nameInput.focus();
+                }, 350);
+            }
+        }
+
+        function copyVenueLink() {
+            const url = window.location.href;
+            const tempInput = document.createElement('input');
+            tempInput.value = url;
+            document.body.appendChild(tempInput);
+            tempInput.select();
+            document.execCommand('copy');
+            document.body.removeChild(tempInput);
+            showToast('تم نسخ رابط الصفحة بنجاح 🔗');
+        }
+
+        function shareVenueWhatsApp() {
+            const service = state.services.find(s => s.id === state.activeServiceId);
+            if (!service) return;
+            const url = window.location.href;
+            const text = `شاهد تفاصيل وصور وأسعار *${service.name}* (${getCenterLabel(service.center)}) على منصة *فرحة أسيوط*:\n${url}`;
+            window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, '_blank');
+        }
+
+        // معرض الصور ومشغل الفيديو داخل صفحة القاعة
+        function renderGalleryAndVideo(service) {
+            const images = (service.images && service.images.length > 0) 
+                ? service.images 
+                : ['https://placehold.co/900x500/0f233c/ffffff?text=فرحة+أسيوط'];
+
+            updateMainGalleryImage(images);
+
+            const thumbsContainer = document.getElementById('vpGalleryThumbnails');
+            thumbsContainer.innerHTML = '';
+            images.forEach((imgUrl, idx) => {
+                const thumb = document.createElement('button');
+                thumb.type = 'button';
+                thumb.onclick = () => {
+                    state.activePhotoIndex = idx;
+                    updateMainGalleryImage(images);
+                };
+                thumb.className = `aspect-video rounded-xl overflow-hidden border-2 transition ${
+                    idx === state.activePhotoIndex ? 'border-goldbrand-500 ring-2 ring-goldbrand-200' : 'border-transparent opacity-70 hover:opacity-100'
+                }`;
+                thumb.innerHTML = `<img src="${imgUrl}" onerror="this.src='https://placehold.co/200x120/0f233c/ffffff?text=صورة'" class="w-full h-full object-cover">`;
+                thumbsContainer.appendChild(thumb);
+            });
+
+            const videoSection = document.getElementById('vpVideoSection');
+            const videoContainer = document.getElementById('vpVideoPlayerContainer');
+            if (service.videoUrl && service.videoUrl.trim() !== '') {
+                videoSection.classList.remove('hidden');
+                const url = service.videoUrl.trim();
+                const ytMatch = url.match(/(?:youtube\.com\/(?:[^\/]+\/.+\/|(?:v|e(?:mbed)?)\/|.*[?&]v=)|youtu\.be\/)([^"&?\/\s]{11})/);
+                
+                if (ytMatch && ytMatch[1]) {
+                    videoContainer.innerHTML = `<iframe class="w-full h-full" src="https://www.youtube.com/embed/${ytMatch[1]}" title="فيديو القاعة" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>`;
+                } else {
+                    videoContainer.innerHTML = `<video controls class="w-full h-full object-contain"><source src="${url}" type="video/mp4">متصفحك لا يدعم تشغيل الفيديو.</video>`;
+                }
+            } else {
+                videoSection.classList.add('hidden');
+                videoContainer.innerHTML = '';
+            }
+        }
+
+        function updateMainGalleryImage(images) {
+            const mainImg = document.getElementById('vpMainGalleryImg');
+            mainImg.src = images[state.activePhotoIndex];
+            document.getElementById('vpPhotoCounter').textContent = `${state.activePhotoIndex + 1} / ${images.length}`;
+            
+            const thumbs = document.getElementById('vpGalleryThumbnails').children;
+            Array.from(thumbs).forEach((btn, idx) => {
+                btn.className = `aspect-video rounded-xl overflow-hidden border-2 transition ${
+                    idx === state.activePhotoIndex ? 'border-goldbrand-500 ring-2 ring-goldbrand-200' : 'border-transparent opacity-70 hover:opacity-100'
+                }`;
+            });
+        }
+
+        function nextGalleryPhoto() {
+            const service = state.services.find(s => s.id === state.activeServiceId);
+            if (!service || !service.images || service.images.length === 0) return;
+            state.activePhotoIndex = (state.activePhotoIndex + 1) % service.images.length;
+            updateMainGalleryImage(service.images);
+        }
+
+        function prevGalleryPhoto() {
+            const service = state.services.find(s => s.id === state.activeServiceId);
+            if (!service || !service.images || service.images.length === 0) return;
+            state.activePhotoIndex = (state.activePhotoIndex - 1 + service.images.length) % service.images.length;
+            updateMainGalleryImage(service.images);
+        }
+
+        function openLightbox() {
+            const src = document.getElementById('vpMainGalleryImg').src;
+            document.getElementById('lightboxImg').src = src;
+            const lb = document.getElementById('lightboxModal');
+            lb.classList.remove('hidden');
+            lb.classList.add('flex');
+        }
+
+        function closeLightbox() {
+            const lb = document.getElementById('lightboxModal');
+            lb.classList.add('hidden');
+            lb.classList.remove('flex');
+        }
+
+        // قسم باقات الأسعار داخل صفحة القاعة
+        function renderPackagesSection(service) {
+            const grid = document.getElementById('vpPackagesGrid');
+            grid.innerHTML = '';
+
+            const packages = (service.packages && service.packages.length > 0) 
+                ? service.packages 
+                : [{ name: 'الباقة الأساسية', price: service.price, capacity: service.capacity || 'حسب الاتفاق', items: service.features }];
+
+            packages.forEach((pkg, idx) => {
+                const isFeatured = idx === 1 || (packages.length === 1);
+                const itemsHTML = (pkg.items || []).map(it => `<li class="flex items-start gap-1.5 text-xs text-slate-700"><span class="text-emerald-600 font-bold">✓</span><span>${it}</span></li>`).join('');
+                const pkgLabel = `${pkg.name} (${pkg.price})`;
+
+                const card = document.createElement('div');
+                card.className = `rounded-2xl p-4 flex flex-col justify-between border transition ${
+                    isFeatured 
+                    ? 'bg-gradient-to-b from-goldbrand-50/80 to-white border-goldbrand-400 shadow-md relative' 
+                    : 'bg-white border-slate-200'
+                }`;
+
+                card.innerHTML = `
+                    <div>
+                        ${isFeatured ? '<span class="inline-block px-2.5 py-0.5 text-[10px] font-extrabold bg-goldbrand-500 text-navy-900 rounded-full mb-2">الأكثر طلباً ⭐</span>' : ''}
+                        <h3 class="text-base font-extrabold text-navy-900">${pkg.name}</h3>
+                        <div class="my-2">
+                            <span class="text-lg font-extrabold text-skybrand-700">${pkg.price}</span>
+                            ${pkg.capacity ? `<span class="block text-xs text-slate-500 mt-0.5">السعة / التغطية: ${pkg.capacity}</span>` : ''}
+                        </div>
+                        <ul class="space-y-1.5 my-3 pt-3 border-t border-slate-100">
+                            ${itemsHTML}
+                        </ul>
+                    </div>
+                    <button type="button" onclick="selectPackageInPage('${pkgLabel.replace(/'/g, "\\'")}')" class="w-full py-2.5 px-3 rounded-xl text-xs font-extrabold transition ${
+                        isFeatured 
+                        ? 'bg-navy-900 hover:bg-navy-800 text-white' 
+                        : 'bg-skybrand-50 hover:bg-skybrand-100 text-skybrand-700 border border-skybrand-200'
+                    }">
+                        اختيار الباقة والحجز
+                    </button>
+                `;
+                grid.appendChild(card);
+            });
+        }
+
+        function selectPackageInPage(pkgLabel) {
+            const select = document.getElementById('vpPackageType');
+            select.value = pkgLabel;
+            scrollToBookingForm();
+            showToast(`تم اختيار: ${pkgLabel}`);
+        }
+
+        // تقويم الأيام المتوفرة للحجز داخل صفحة القاعة (مع علامة ✕ حمراء بارزة على المحجوز)
+        function renderAvailabilityCalendar(service) {
+            const titleEl = document.getElementById('vpCalendarMonthTitle');
+            const grid = document.getElementById('vpCalendarDaysGrid');
+            
+            const year = state.calendarYear;
+            const month = state.calendarMonth;
+            titleEl.textContent = `${ARABIC_MONTHS[month]} ${year}`;
+            grid.innerHTML = '';
+
+            // تحويل بداية الأسبوع إلى السبت (السبت = 0، الأحد = 1 ... الجمعة = 6)
+            const firstDayJS = new Date(year, month, 1).getDay();
+            const startOffset = (firstDayJS + 1) % 7;
+            const daysInMonth = new Date(year, month + 1, 0).getDate();
+            const todayStr = formatDateISO(new Date());
+            const bookedList = service.bookedDates || [];
+            const selectedDateInForm = document.getElementById('vpEventDate').value;
+
+            for (let i = 0; i < startOffset; i++) {
+                const emptyCell = document.createElement('div');
+                emptyCell.className = 'h-14 sm:h-16 rounded-xl bg-slate-50/50';
+                grid.appendChild(emptyCell);
+            }
+
+            for (let day = 1; day <= daysInMonth; day++) {
+                const dateObj = new Date(year, month, day);
+                const dateStr = formatDateISO(dateObj);
+                const dayOfWeek = dateObj.getDay(); // 0=الأحد, 1=الاثنين, 2=الثلاثاء
+                const isPast = dateStr < todayStr;
+                const isBooked = bookedList.includes(dateStr);
+                const isMidweekOffer = !isPast && !isBooked && (dayOfWeek === 0 || dayOfWeek === 1 || dayOfWeek === 2);
+                const isSelected = selectedDateInForm === dateStr;
+
+                const cell = document.createElement('button');
+                cell.type = 'button';
+
+                if (isPast) {
+                    cell.disabled = true;
+                    cell.className = 'h-14 sm:h-16 rounded-xl bg-slate-100 text-slate-400 flex flex-col items-center justify-center cursor-not-allowed text-xs';
+                    cell.innerHTML = `<span class="font-bold">${day}</span><span class="text-[10px]">منتهي</span>`;
+                } else if (isBooked) {
+                    cell.disabled = true;
+                    cell.className = 'h-14 sm:h-16 rounded-xl bg-red-50 border-2 border-red-500 text-red-700 flex flex-col items-center justify-center cursor-not-allowed shadow-inner';
+                    cell.innerHTML = `<span class="text-sm font-extrabold leading-none">${day}</span><span class="mt-1 px-1.5 py-0.5 rounded bg-red-600 text-white text-[11px] font-extrabold leading-none">✕ محجوز</span>`;
+                } else if (isMidweekOffer) {
+                    cell.onclick = () => selectDateInPage(dateStr, true);
+                    cell.className = `h-14 sm:h-16 rounded-xl flex flex-col items-center justify-center transition border ${
+                        isSelected 
+                        ? 'bg-navy-900 text-white border-navy-900 ring-2 ring-goldbrand-400 shadow-md' 
+                        : 'bg-goldbrand-50 hover:bg-goldbrand-100 border-goldbrand-400 text-amber-900'
+                    }`;
+                    cell.innerHTML = `<span class="text-sm font-extrabold">${day}</span><span class="text-[10px] font-extrabold ${isSelected ? 'text-goldbrand-400' : 'text-goldbrand-600'}">خصم 15%</span>`;
+                } else {
+                    cell.onclick = () => selectDateInPage(dateStr, false);
+                    cell.className = `h-14 sm:h-16 rounded-xl flex flex-col items-center justify-center transition border ${
+                        isSelected 
+                        ? 'bg-navy-900 text-white border-navy-900 ring-2 ring-emerald-400 shadow-md' 
+                        : 'bg-emerald-50 hover:bg-emerald-100 border-emerald-300 text-emerald-900'
+                    }`;
+                    cell.innerHTML = `<span class="text-sm font-extrabold">${day}</span><span class="text-[10px] font-bold ${isSelected ? 'text-emerald-300' : 'text-emerald-700'}">متاح</span>`;
+                }
+
+                grid.appendChild(cell);
+            }
+        }
+
+        function changeCalendarMonth(delta) {
+            state.calendarMonth += delta;
+            if (state.calendarMonth > 11) {
+                state.calendarMonth = 0;
+                state.calendarYear++;
+            } else if (state.calendarMonth < 0) {
+                state.calendarMonth = 11;
+                state.calendarYear--;
+            }
+            const service = state.services.find(s => s.id === state.activeServiceId);
+            if (service) renderAvailabilityCalendar(service);
+        }
+
+        function selectDateInPage(dateStr, isMidweekOffer) {
+            const dateInput = document.getElementById('vpEventDate');
+            const notesInput = document.getElementById('vpClientNotes');
+            dateInput.value = dateStr;
+
+            if (isMidweekOffer && !notesInput.value.includes('خصم 15%')) {
+                notesInput.value = notesInput.value 
+                    ? `${notesInput.value} - عرض منتصف الأسبوع (خصم 15%)` 
+                    : 'العميل اختار موعد عرض منتصف الأسبوع (خصم 15%)';
+            }
+
+            const service = state.services.find(s => s.id === state.activeServiceId);
+            if (service) renderAvailabilityCalendar(service);
+            scrollToBookingForm();
+            showToast(`تم تحديد تاريخ المناسبة: ${dateStr}`);
+        }
+
+        function onManualDateChange() {
+            const dateStr = document.getElementById('vpEventDate').value;
+            const service = state.services.find(s => s.id === state.activeServiceId);
+            if (!service || !dateStr) return;
+
+            const bookedList = service.bookedDates || [];
+            if (bookedList.includes(dateStr)) {
+                showToast('تنبيه: هذا التاريخ مسجل كمحجوز مسبقاً (✕) في التقويم', '⚠️');
+            }
+            renderAvailabilityCalendar(service);
+        }
+
+        // إرسال طلب الحجز من صفحة القاعة إلى واتساب الإدارة + تسجيله في سجل الحجوزات
+        function submitVenuePageBooking(event) {
+            event.preventDefault();
+            const service = state.services.find(s => s.id === state.activeServiceId);
+            if (!service) return;
+
+            const clientName = document.getElementById('vpClientName').value.trim();
+            const clientPhone = document.getElementById('vpClientPhone').value.trim();
+            const eventDate = document.getElementById('vpEventDate').value;
+            const packageType = document.getElementById('vpPackageType').value;
+            const clientNotes = document.getElementById('vpClientNotes').value.trim();
+            const pageUrl = window.location.href;
+
+            const newBooking = {
+                id: 'bk_' + Date.now(),
+                serviceId: service.id,
+                serviceName: service.name,
+                clientName,
+                clientPhone,
+                eventDate,
+                packageType,
+                notes: clientNotes,
+                status: 'pending',
+                createdAt: new Date().toISOString()
+            };
+            state.bookings.unshift(newBooking);
+            saveToLocalStorage();
+
+            const message = 
+`السلام عليكم أستاذ محمد الطيب، أرغب في حجز خدمة عبر منصة *فرحة أسيوط* ✨
+
+*الخدمة:* ${service.name}
+*القسم:* ${CATEGORY_NAMES[service.category]}
+*المركز / المنطقة:* ${getCenterLabel(service.center)} (${service.area})
+*رابط الصفحة:* ${pageUrl}
+
+*بيانات العميل:*
+• الاسم: ${clientName}
+• رقم الهاتف: ${clientPhone}
+• تاريخ المناسبة: ${eventDate}
+• الباقة المطلوبة: ${packageType}
+${clientNotes ? `• ملاحظات: ${clientNotes}` : ''}
+
+يرجى تأكيد التوفر وتفاصيل الحجز.`;
+
+            const cleanPhone = state.adminWhatsapp.replace(/[^0-9]/g, '');
+            const whatsappUrl = `https://wa.me/${cleanPhone}?text=${encodeURIComponent(message)}`;
+            
+            window.open(whatsappUrl, '_blank');
+            showToast('تم تسجيل الطلب وتحويلك إلى واتساب...');
+        }
+
+        // عرض قاعات أو خدمات مشابهة
+        function renderSimilarServices(currentService) {
+            const grid = document.getElementById('vpSimilarGrid');
+            grid.innerHTML = '';
+
+            let similar = state.services.filter(s => s.id !== currentService.id && s.category === currentService.category && s.center === currentService.center);
+            if (similar.length < 3) {
+                const moreSameCat = state.services.filter(s => s.id !== currentService.id && s.category === currentService.category && !similar.includes(s));
+                similar = [...similar, ...moreSameCat];
+            }
+            if (similar.length < 3) {
+                const others = state.services.filter(s => s.id !== currentService.id && !similar.includes(s));
+                similar = [...similar, ...others];
+            }
+
+            similar.slice(0, 3).forEach(item => {
+                const centerShort = getCenterShortLabel(item.center);
+                const coverImg = (item.images && item.images.length > 0) 
+                    ? item.images[0] 
+                    : 'https://placehold.co/600x360/0f233c/ffffff?text=فرحة+أسيوط';
+
+                const card = document.createElement('div');
+                card.className = 'bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-sm hover:shadow-md hover:border-goldbrand-400 transition cursor-pointer group';
+                card.onclick = () => navigateToVenue(item.id);
+                card.innerHTML = `
+                    <div class="relative h-36 bg-slate-900 overflow-hidden">
+                        <img src="${coverImg}" alt="${item.name}" onerror="this.src='https://placehold.co/600x360/0f233c/ffffff?text=فرحة+أسيوط'" class="w-full h-full object-cover group-hover:scale-105 transition duration-500">
+                        <span class="absolute top-2.5 right-2.5 px-2 py-0.5 rounded-lg text-[11px] font-extrabold bg-white/95 text-navy-900">📍 ${centerShort}</span>
+                    </div>
+                    <div class="p-3.5">
+                        <h4 class="text-sm font-extrabold text-navy-900 group-hover:text-skybrand-700 transition truncate">${item.name}</h4>
+                        <p class="text-xs text-slate-500 truncate mt-0.5">${item.area}</p>
+                        <div class="mt-2.5 pt-2 border-t border-slate-100 flex items-center justify-between">
+                            <span class="text-xs font-extrabold text-skybrand-700">${item.price}</span>
+                            <span class="text-xs font-extrabold text-navy-900 group-hover:translate-x-[-2px] transition">عرض الصفحة ←</span>
+                        </div>
+                    </div>
+                `;
+                grid.appendChild(card);
+            });
+        }
+
+        // ==========================================
+        // صفحة الإدارة المتكاملة (#admin)
+        // ==========================================
+        function renderAdminPage() {
+            hideAllMainViews();
+            document.getElementById('adminPageView').classList.remove('hidden');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+
+            document.getElementById('adminWhatsappInput').value = state.adminWhatsapp;
+            resetAdminForm();
+            populateAdminCalendarSelect();
+            populateManualBookingServiceSelect();
+            renderAdminServicesList();
+            renderAdminBookingsList();
+            updateBookingsBadge();
+            switchAdminTab(state.activeAdminTab || 'services');
+        }
+
+        function switchAdminTab(tabName) {
+            state.activeAdminTab = tabName;
+
+            document.querySelectorAll('.admin-tab-btn').forEach(btn => {
+                if (btn.dataset.admintab === tabName) {
+                    btn.className = 'admin-tab-btn shrink-0 px-4 py-3 text-xs sm:text-sm font-extrabold rounded-t-xl bg-slate-50 text-navy-900 border-t border-x border-slate-200 transition flex items-center gap-2';
+                } else {
+                    btn.className = 'admin-tab-btn shrink-0 px-4 py-3 text-xs sm:text-sm font-extrabold rounded-t-xl bg-navy-800/80 hover:bg-navy-800 text-skybrand-100 transition flex items-center gap-2';
+                }
+            });
+
+            document.getElementById('adminTabServices').classList.toggle('hidden', tabName !== 'services');
+            document.getElementById('adminTabBookings').classList.toggle('hidden', tabName !== 'bookings');
+            document.getElementById('adminTabSettings').classList.toggle('hidden', tabName !== 'settings');
+
+            if (tabName === 'services') {
+                renderAdminCalendarGrid();
+                renderAdminBookedDates();
+            } else if (tabName === 'bookings') {
+                populateManualBookingServiceSelect();
+                renderAdminBookingsList();
+            }
+        }
+
+        function saveAdminWhatsapp() {
+            const val = document.getElementById('adminWhatsappInput').value.trim();
+            if (!val) return;
+            state.adminWhatsapp = val;
+            localStorage.setItem(STORAGE_KEYS.WHATSAPP, val);
+            showToast('تم حفظ رقم الواتساب بنجاح');
+        }
+
+        // إدارة صفوف الباقات في نموذج الإدارة
+        function addPackageInputRow(pkgData = { name: '', price: '', capacity: '', items: [] }) {
+            const container = document.getElementById('adminPackagesContainer');
+            const row = document.createElement('div');
+            row.className = 'pkg-input-row grid grid-cols-1 sm:grid-cols-12 gap-2 bg-slate-50 p-2.5 rounded-xl border border-slate-200';
+            row.innerHTML = `
+                <input type="text" placeholder="اسم الباقة (مثال: الذهبية)" value="${pkgData.name || ''}" class="pkg-name sm:col-span-3 bg-white border border-slate-200 rounded-lg px-2.5 py-1.5 text-xs">
+                <input type="text" placeholder="السعر (مثال: 20,000 ج.م)" value="${pkgData.price || ''}" class="pkg-price sm:col-span-3 bg-white border border-slate-200 rounded-lg px-2.5 py-1.5 text-xs">
+                <input type="text" placeholder="السعة (مثال: 300 فرد)" value="${pkgData.capacity || ''}" class="pkg-cap sm:col-span-2 bg-white border border-slate-200 rounded-lg px-2.5 py-1.5 text-xs">
+                <input type="text" placeholder="محتويات الباقة مفصولة بفاصلة ،" value="${(pkgData.items || []).join('، ')}" class="pkg-items sm:col-span-3 bg-white border border-slate-200 rounded-lg px-2.5 py-1.5 text-xs">
+                <button type="button" onclick="this.parentElement.remove()" class="sm:col-span-1 bg-red-50 hover:bg-red-100 text-red-600 rounded-lg text-xs font-bold py-1.5">✕</button>
+            `;
+            container.appendChild(row);
+        }
+
+        function resetAdminForm() {
+            document.getElementById('addServiceForm').reset();
+            document.getElementById('editServiceId').value = '';
+            document.getElementById('adminFormTitle').textContent = 'إضافة قاعة أو خدمة جديدة';
+            document.getElementById('adminSubmitBtn').textContent = '+ حفظ وإضافة الخدمة';
+            document.getElementById('cancelEditBtn').classList.add('hidden');
+            
+            const pkgContainer = document.getElementById('adminPackagesContainer');
+            pkgContainer.innerHTML = '';
+            addPackageInputRow({ name: 'الباقة الاقتصادية', price: '', capacity: '', items: [] });
+            addPackageInputRow({ name: 'الباقة الذهبية', price: '', capacity: '', items: [] });
+            addPackageInputRow({ name: 'الباقة الملكية VIP', price: '', capacity: '', items: [] });
+        }
+
+        function editServiceInAdmin(serviceId) {
+            const service = state.services.find(s => s.id === serviceId);
+            if (!service) return;
+
+            document.getElementById('editServiceId').value = service.id;
+            document.getElementById('newServiceCat').value = service.category;
+            document.getElementById('newServiceCenter').value = service.center;
+            document.getElementById('newServiceName').value = service.name;
+            document.getElementById('newServiceArea').value = service.area;
+            document.getElementById('newServicePrice').value = service.price;
+            document.getElementById('newServiceCapacity').value = service.capacity || '';
+            document.getElementById('newServiceFeatures').value = (service.features || []).join('، ');
+            document.getElementById('newServiceDescription').value = service.description || '';
+            document.getElementById('newServiceImages').value = (service.images || []).join('\n');
+            document.getElementById('newServiceVideo').value = service.videoUrl || '';
+
+            const pkgContainer = document.getElementById('adminPackagesContainer');
+            pkgContainer.innerHTML = '';
+            if (service.packages && service.packages.length > 0) {
+                service.packages.forEach(p => addPackageInputRow(p));
+            } else {
+                addPackageInputRow();
+            }
+
+            document.getElementById('adminFormTitle').textContent = `تعديل: ${service.name}`;
+            document.getElementById('adminSubmitBtn').textContent = '✓ حفظ التعديلات';
+            document.getElementById('cancelEditBtn').classList.remove('hidden');
+            
+            document.getElementById('addServiceForm').scrollIntoView({ behavior: 'smooth' });
+        }
+
+        function handleSaveService(event) {
+            event.preventDefault();
+            const editId = document.getElementById('editServiceId').value;
+            const cat = document.getElementById('newServiceCat').value;
+            const center = document.getElementById('newServiceCenter').value;
+            const name = document.getElementById('newServiceName').value.trim();
+            const area = document.getElementById('newServiceArea').value.trim();
+            const price = document.getElementById('newServicePrice').value.trim();
+            const capacity = document.getElementById('newServiceCapacity').value.trim();
+            const featuresRaw = document.getElementById('newServiceFeatures').value.trim();
+            const description = document.getElementById('newServiceDescription').value.trim();
+            const imagesRaw = document.getElementById('newServiceImages').value.trim();
+            const videoUrl = document.getElementById('newServiceVideo').value.trim();
+
+            const features = featuresRaw.split(/[,،]/).map(f => f.trim()).filter(Boolean);
+            const images = imagesRaw.split(/\n/).map(u => u.trim()).filter(Boolean);
+
+            const packages = [];
+            document.querySelectorAll('.pkg-input-row').forEach(row => {
+                const pName = row.querySelector('.pkg-name').value.trim();
+                const pPrice = row.querySelector('.pkg-price').value.trim();
+                const pCap = row.querySelector('.pkg-cap').value.trim();
+                const pItems = row.querySelector('.pkg-items').value.split(/[,،]/).map(i => i.trim()).filter(Boolean);
+                if (pName && pPrice) {
+                    packages.push({ name: pName, price: pPrice, capacity: pCap, items: pItems });
+                }
+            });
+
+            if (editId) {
+                const idx = state.services.findIndex(s => s.id === editId);
+                if (idx !== -1) {
+                    state.services[idx] = {
+                        ...state.services[idx],
+                        category: cat,
+                        center,
+                        name,
+                        area,
+                        price,
+                        capacity,
+                        description,
+                        features,
+                        images,
+                        videoUrl,
+                        packages
+                    };
+                    showToast('تم حفظ التعديلات بنجاح');
+                }
+            } else {
+                const newService = {
+                    id: 'srv_' + Date.now(),
+                    category: cat,
+                    center,
+                    name,
+                    area,
+                    price,
+                    capacity,
+                    description,
+                    features,
+                    images,
+                    videoUrl,
+                    packages,
+                    bookedDates: []
+                };
+                state.services.unshift(newService);
+                showToast('تمت إضافة الخدمة الجديدة بنجاح');
+            }
+
+            saveToLocalStorage();
+            resetAdminForm();
+            populateAdminCalendarSelect();
+            populateManualBookingServiceSelect();
+            renderAdminServicesList();
+            renderServices();
+        }
+
+        // إدارة الأيام المحجوزة والمتاحة (علامة ✕) في صفحة الإدارة
+        function populateAdminCalendarSelect() {
+            const select = document.getElementById('adminCalendarServiceSelect');
+            if (!select) return;
+            const currentVal = select.value;
+            select.innerHTML = '';
+            state.services.forEach(s => {
+                const opt = document.createElement('option');
+                opt.value = s.id;
+                opt.textContent = `${s.name} (${getCenterShortLabel(s.center)})`;
+                select.appendChild(opt);
+            });
+            if (currentVal && state.services.some(s => s.id === currentVal)) {
+                select.value = currentVal;
+            }
+            renderAdminCalendarGrid();
+            renderAdminBookedDates();
+        }
+
+        function handleAdminCalendarServiceChange() {
+            state.adminCalendarYear = new Date().getFullYear();
+            state.adminCalendarMonth = new Date().getMonth();
+            renderAdminCalendarGrid();
+            renderAdminBookedDates();
+        }
+
+        function changeAdminCalendarMonth(delta) {
+            state.adminCalendarMonth += delta;
+            if (state.adminCalendarMonth > 11) {
+                state.adminCalendarMonth = 0;
+                state.adminCalendarYear++;
+            } else if (state.adminCalendarMonth < 0) {
+                state.adminCalendarMonth = 11;
+                state.adminCalendarYear--;
+            }
+            renderAdminCalendarGrid();
+        }
+
+        function renderAdminCalendarGrid() {
+            const serviceId = document.getElementById('adminCalendarServiceSelect').value;
+            const service = state.services.find(s => s.id === serviceId);
+            const titleEl = document.getElementById('adminCalendarMonthTitle');
+            const grid = document.getElementById('adminCalendarDaysGrid');
+
+            if (!titleEl || !grid) return;
+
+            const year = state.adminCalendarYear;
+            const month = state.adminCalendarMonth;
+            titleEl.textContent = `${ARABIC_MONTHS[month]} ${year}`;
+            grid.innerHTML = '';
+
+            if (!service) return;
+
+            const firstDayJS = new Date(year, month, 1).getDay();
+            const startOffset = (firstDayJS + 1) % 7;
+            const daysInMonth = new Date(year, month + 1, 0).getDate();
+            const bookedList = service.bookedDates || [];
+
+            for (let i = 0; i < startOffset; i++) {
+                const emptyCell = document.createElement('div');
+                emptyCell.className = 'h-14 rounded-xl bg-slate-50/50';
+                grid.appendChild(emptyCell);
+            }
+
+            for (let day = 1; day <= daysInMonth; day++) {
+                const dateObj = new Date(year, month, day);
+                const dateStr = formatDateISO(dateObj);
+                const dayOfWeek = dateObj.getDay();
+                const isBooked = bookedList.includes(dateStr);
+                const isMidweekOffer = !isBooked && (dayOfWeek === 0 || dayOfWeek === 1 || dayOfWeek === 2);
+
+                const cell = document.createElement('button');
+                cell.type = 'button';
+                cell.onclick = () => toggleDateForService(service.id, dateStr);
+
+                if (isBooked) {
+                    cell.className = 'h-14 rounded-xl bg-red-50 hover:bg-red-100 border-2 border-red-500 text-red-800 flex flex-col items-center justify-center transition shadow-sm';
+                    cell.innerHTML = `<span class="text-xs font-extrabold leading-none">${day}</span><span class="mt-1 px-1.5 py-0.5 rounded bg-red-600 text-white text-[11px] font-extrabold leading-none">✕ محجوز</span>`;
+                } else if (isMidweekOffer) {
+                    cell.className = 'h-14 rounded-xl bg-goldbrand-50 hover:bg-goldbrand-100 border border-goldbrand-400 text-amber-900 flex flex-col items-center justify-center transition';
+                    cell.innerHTML = `<span class="text-xs font-extrabold">${day}</span><span class="text-[10px] font-bold text-goldbrand-600">عرض 15%</span>`;
+                } else {
+                    cell.className = 'h-14 rounded-xl bg-emerald-50 hover:bg-emerald-100 border border-emerald-300 text-emerald-900 flex flex-col items-center justify-center transition';
+                    cell.innerHTML = `<span class="text-xs font-extrabold">${day}</span><span class="text-[10px] font-bold text-emerald-700">متاح</span>`;
+                }
+
+                grid.appendChild(cell);
+            }
+        }
+
+        function toggleDateForService(serviceId, dateStr) {
+            const service = state.services.find(s => s.id === serviceId);
+            if (!service) return;
+
+            if (!service.bookedDates) service.bookedDates = [];
+            const existsIdx = service.bookedDates.indexOf(dateStr);
+
+            if (existsIdx !== -1) {
+                service.bookedDates.splice(existsIdx, 1);
+                showToast(`تمت إزالة علامة (✕) وإتاحة يوم ${dateStr}`);
+            } else {
+                service.bookedDates.push(dateStr);
+                showToast(`تمت إضافة علامة (✕) وتسجيل يوم ${dateStr} كمحجوز`);
+            }
+
+            saveToLocalStorage();
+            renderAdminCalendarGrid();
+            renderAdminBookedDates();
+            if (state.activeServiceId === serviceId && !document.getElementById('venuePageView').classList.contains('hidden')) {
+                renderAvailabilityCalendar(service);
+            }
+        }
+
+        function renderAdminBookedDates() {
+            const serviceId = document.getElementById('adminCalendarServiceSelect').value;
+            const service = state.services.find(s => s.id === serviceId);
+            const container = document.getElementById('adminBookedDatesChips');
+            if (!container) return;
+            container.innerHTML = '';
+
+            if (!service || !service.bookedDates || service.bookedDates.length === 0) {
+                container.innerHTML = '<span class="text-xs text-slate-500">لا توجد أيام محجوزة حالياً لهذه الخدمة (كل الأيام متاحة).</span>';
+                return;
+            }
+
+            service.bookedDates.sort().forEach(dateStr => {
+                const chip = document.createElement('span');
+                chip.className = 'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-red-100 border border-red-300 text-red-800 text-xs font-extrabold';
+                chip.innerHTML = `
+                    <span>✕ ${dateStr}</span>
+                    <button type="button" onclick="removeBookedDate('${service.id}', '${dateStr}')" title="إزالة الحجز" class="hover:text-red-950 font-extrabold">✕</button>
+                `;
+                container.appendChild(chip);
+            });
+        }
+
+        function toggleAdminBookedDate() {
+            const serviceId = document.getElementById('adminCalendarServiceSelect').value;
+            const dateStr = document.getElementById('adminToggleDateInput').value;
+            if (!dateStr) {
+                showToast('اختر تاريخاً أولاً', '⚠️');
+                return;
+            }
+            toggleDateForService(serviceId, dateStr);
+        }
+
+        function removeBookedDate(serviceId, dateStr) {
+            const service = state.services.find(s => s.id === serviceId);
+            if (!service || !service.bookedDates) return;
+            service.bookedDates = service.bookedDates.filter(d => d !== dateStr);
+            saveToLocalStorage();
+            renderAdminCalendarGrid();
+            renderAdminBookedDates();
+            if (state.activeServiceId === serviceId && !document.getElementById('venuePageView').classList.contains('hidden')) {
+                renderAvailabilityCalendar(service);
+            }
+            showToast(`تمت إزالة حجز يوم ${dateStr}`);
+        }
+
+        // ==========================================
+        // إدارة ومتابعة الحجوزات في صفحة الإدارة
+        // ==========================================
+        function updateBookingsBadge() {
+            const badge = document.getElementById('adminBookingsBadge');
+            if (badge) badge.textContent = state.bookings.length;
+        }
+
+        function populateManualBookingServiceSelect() {
+            const select = document.getElementById('manualBookingServiceId');
+            if (!select) return;
+            const currentVal = select.value;
+            select.innerHTML = '';
+            state.services.forEach(s => {
+                const opt = document.createElement('option');
+                opt.value = s.id;
+                opt.textContent = `${s.name} (${getCenterShortLabel(s.center)})`;
+                select.appendChild(opt);
+            });
+            if (currentVal && state.services.some(s => s.id === currentVal)) {
+                select.value = currentVal;
+            }
+        }
+
+        function handleAddManualBooking(event) {
+            event.preventDefault();
+            const serviceId = document.getElementById('manualBookingServiceId').value;
+            const service = state.services.find(s => s.id === serviceId);
+            if (!service) return;
+
+            const clientName = document.getElementById('manualClientName').value.trim();
+            const clientPhone = document.getElementById('manualClientPhone').value.trim();
+            const eventDate = document.getElementById('manualEventDate').value;
+            const status = document.getElementById('manualBookingStatus').value;
+            const notes = document.getElementById('manualPackageNotes').value.trim();
+
+            const newBooking = {
+                id: 'bk_' + Date.now(),
+                serviceId: service.id,
+                serviceName: service.name,
+                clientName,
+                clientPhone,
+                eventDate,
+                packageType: notes || service.price,
+                notes,
+                status,
+                createdAt: new Date().toISOString()
+            };
+
+            state.bookings.unshift(newBooking);
+
+            if (status === 'confirmed') {
+                markServiceDateBooked(service.id, eventDate);
+            }
+
+            saveToLocalStorage();
+            document.getElementById('manualBookingForm').reset();
+            renderAdminBookingsList();
+            renderAdminCalendarGrid();
+            renderAdminBookedDates();
+            updateBookingsBadge();
+            showToast(status === 'confirmed' ? `تم تأكيد الحجز وإضافة علامة (✕) ليوم ${eventDate}` : 'تم تسجيل الحجز كقيد الانتظار');
+        }
+
+        function markServiceDateBooked(serviceId, dateStr) {
+            const service = state.services.find(s => s.id === serviceId);
+            if (!service || !dateStr) return;
+            if (!service.bookedDates) service.bookedDates = [];
+            if (!service.bookedDates.includes(dateStr)) {
+                service.bookedDates.push(dateStr);
+            }
+        }
+
+        function syncDateBookingStatus(serviceId, dateStr) {
+            const service = state.services.find(s => s.id === serviceId);
+            if (!service || !dateStr) return;
+            const hasAnotherConfirmed = state.bookings.some(b => 
+                b.serviceId === serviceId && b.eventDate === dateStr && b.status === 'confirmed'
+            );
+            if (!hasAnotherConfirmed && service.bookedDates) {
+                service.bookedDates = service.bookedDates.filter(d => d !== dateStr);
+            }
+        }
+
+        function updateBookingStatus(bookingId, newStatus) {
+            const booking = state.bookings.find(b => b.id === bookingId);
+            if (!booking) return;
+
+            booking.status = newStatus;
+            if (newStatus === 'confirmed') {
+                markServiceDateBooked(booking.serviceId, booking.eventDate);
+                showToast(`تم اعتماد الحجز وإظهار علامة (✕) ليوم ${booking.eventDate}`);
+            } else {
+                syncDateBookingStatus(booking.serviceId, booking.eventDate);
+                showToast(`تم تحديث حالة الحجز إلى: ${newStatus === 'cancelled' ? 'ملغي' : 'قيد الانتظار'}`);
+            }
+
+            saveToLocalStorage();
+            renderAdminBookingsList();
+            renderAdminCalendarGrid();
+            renderAdminBookedDates();
+            if (state.activeServiceId === booking.serviceId) {
+                const srv = state.services.find(s => s.id === booking.serviceId);
+                if (srv) renderAvailabilityCalendar(srv);
+            }
+        }
+
+        function deleteBooking(bookingId) {
+            const booking = state.bookings.find(b => b.id === bookingId);
+            if (!booking) return;
+
+            state.bookings = state.bookings.filter(b => b.id !== bookingId);
+            syncDateBookingStatus(booking.serviceId, booking.eventDate);
+            saveToLocalStorage();
+            renderAdminBookingsList();
+            renderAdminCalendarGrid();
+            renderAdminBookedDates();
+            updateBookingsBadge();
+            showToast('تم حذف الحجز');
+        }
+
+        function sendBookingWhatsAppFollowup(bookingId) {
+            const booking = state.bookings.find(b => b.id === bookingId);
+            if (!booking) return;
+            const statusText = booking.status === 'confirmed' ? 'مؤكد ✅' : (booking.status === 'cancelled' ? 'ملغي ❌' : 'قيد الانتظار ⏳');
+            const msg = `مرحباً أستاذ/ة *${booking.clientName}*، بخصوص حجزكم في *${booking.serviceName}* بتاريخ *${booking.eventDate}* (${booking.packageType}) — الحالة الحالية: *${statusText}* (إدارة فرحة أسيوط - محمد الطيب).`;
+            const cleanPhone = booking.clientPhone.replace(/[^0-9]/g, '');
+            const formattedPhone = cleanPhone.startsWith('0') ? '2' + cleanPhone : cleanPhone;
+            window.open(`https://wa.me/${formattedPhone}?text=${encodeURIComponent(msg)}`, '_blank');
+        }
+
+        function renderAdminBookingsList() {
+            const container = document.getElementById('adminBookingsList');
+            const countLabel = document.getElementById('bookingsCountLabel');
+            if (!container) return;
+
+            countLabel.textContent = state.bookings.length;
+            container.innerHTML = '';
+
+            if (state.bookings.length === 0) {
+                container.innerHTML = '<div class="text-center py-8 text-xs sm:text-sm text-slate-500 bg-slate-50 rounded-xl border border-dashed border-slate-200">لا توجد حجوزات مسجلة حالياً. يمكنك إضافة حجز يدوي من النموذج بالأعلى أو استقبال طلبات من صفحات القاعات.</div>';
+                return;
+            }
+
+            state.bookings.forEach(bk => {
+                const statusBadge = bk.status === 'confirmed'
+                    ? '<span class="px-2.5 py-1 rounded-lg bg-emerald-100 text-emerald-800 text-xs font-extrabold">مؤكد (✕ في التقويم)</span>'
+                    : (bk.status === 'cancelled'
+                        ? '<span class="px-2.5 py-1 rounded-lg bg-red-100 text-red-800 text-xs font-extrabold">ملغي</span>'
+                        : '<span class="px-2.5 py-1 rounded-lg bg-amber-100 text-amber-800 text-xs font-extrabold">قيد الانتظار</span>');
+
+                const card = document.createElement('div');
+                card.className = 'p-4 rounded-xl border border-slate-200 bg-slate-50/50 flex flex-col lg:flex-row lg:items-center justify-between gap-4';
+                card.innerHTML = `
+                    <div class="space-y-1">
+                        <div class="flex flex-wrap items-center gap-2">
+                            <span class="text-sm font-extrabold text-navy-900">${bk.serviceName}</span>
+                            ${statusBadge}
+                            <span class="px-2.5 py-0.5 rounded-lg bg-skybrand-100 text-skybrand-800 text-xs font-extrabold">📅 ${bk.eventDate}</span>
+                        </div>
+                        <p class="text-xs text-slate-700 font-bold">العميل: ${bk.clientName} • <span class="dir-ltr inline-block">${bk.clientPhone}</span></p>
+                        <p class="text-xs text-slate-500">الباقة / التفاصيل: ${bk.packageType || '—'}</p>
+                    </div>
+
+                    <div class="flex flex-wrap items-center gap-2 shrink-0">
+                        <select onchange="updateBookingStatus('${bk.id}', this.value)" class="bg-white border border-slate-300 rounded-xl px-2.5 py-1.5 text-xs font-extrabold text-navy-900">
+                            <option value="pending" ${bk.status === 'pending' ? 'selected' : ''}>قيد الانتظار</option>
+                            <option value="confirmed" ${bk.status === 'confirmed' ? 'selected' : ''}>مؤكد (علامة ✕)</option>
+                            <option value="cancelled" ${bk.status === 'cancelled' ? 'selected' : ''}>ملغي</option>
+                        </select>
+                        <button type="button" onclick="sendBookingWhatsAppFollowup('${bk.id}')" class="px-3 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold rounded-xl transition">💬 واتساب العميل</button>
+                        <button type="button" onclick="deleteBooking('${bk.id}')" class="px-3 py-1.5 bg-red-50 hover:bg-red-100 text-red-700 text-xs font-bold rounded-xl transition">حذف</button>
+                    </div>
+                `;
+                container.appendChild(card);
+            });
+        }
+
+        function deleteService(id) {
+            state.services = state.services.filter(s => s.id !== id);
+            saveToLocalStorage();
+            populateAdminCalendarSelect();
+            populateManualBookingServiceSelect();
+            renderAdminServicesList();
+            renderServices();
+            showToast('تم حذف الخدمة');
+        }
+
+        function renderAdminServicesList() {
+            const list = document.getElementById('adminServicesList');
+            if (!list) return;
+            document.getElementById('adminTotalCount').textContent = state.services.length;
+            list.innerHTML = '';
+
+            state.services.forEach(item => {
+                const row = document.createElement('div');
+                row.className = 'p-3 flex items-center justify-between gap-2 text-xs hover:bg-slate-50';
+                row.innerHTML = `
+                    <div>
+                        <span class="font-bold text-navy-900 block">${item.name}</span>
+                        <span class="text-slate-500">${CATEGORY_NAMES[item.category]} • ${getCenterLabel(item.center)} • ${item.price}</span>
+                    </div>
+                    <div class="flex items-center gap-1.5 shrink-0">
+                        <button type="button" onclick="navigateToVenue('${item.id}')" class="px-2.5 py-1.5 bg-slate-100 hover:bg-slate-200 text-navy-900 font-bold rounded-lg">معاينة</button>
+                        <button type="button" onclick="editServiceInAdmin('${item.id}')" class="px-2.5 py-1.5 bg-skybrand-50 hover:bg-skybrand-100 text-skybrand-700 font-bold rounded-lg">تعديل</button>
+                        <button type="button" onclick="deleteService('${item.id}')" class="px-2.5 py-1.5 bg-red-50 hover:bg-red-100 text-red-600 font-bold rounded-lg">حذف</button>
+                    </div>
+                `;
+                list.appendChild(row);
+            });
+        }
+
+        // تصدير واستيراد نسخة احتياطية JSON واستعادة البيانات الافتراضية
+        function exportDataJSON() {
+            const dataStr = JSON.stringify({
+                whatsapp: state.adminWhatsapp,
+                services: state.services,
+                bookings: state.bookings
+            }, null, 2);
+            
+            const blob = new Blob([dataStr], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `assiut_wedding_backup_${new Date().toISOString().slice(0,10)}.json`;
+            a.click();
+            URL.revokeObjectURL(url);
+            showToast('تم تصدير ملف البيانات بنجاح');
+        }
+
+        function importDataJSON(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                try {
+                    const parsed = JSON.parse(e.target.result);
+                    if (Array.isArray(parsed.services) && parsed.services.length > 0) {
+                        state.services = parsed.services;
+                    }
+                    if (Array.isArray(parsed.bookings)) {
+                        state.bookings = parsed.bookings;
+                    }
+                    saveToLocalStorage();
+                    if (parsed.whatsapp) {
+                        state.adminWhatsapp = parsed.whatsapp;
+                        localStorage.setItem(STORAGE_KEYS.WHATSAPP, parsed.whatsapp);
+                        document.getElementById('adminWhatsappInput').value = parsed.whatsapp;
+                    }
+                    populateAdminCalendarSelect();
+                    populateManualBookingServiceSelect();
+                    renderAdminServicesList();
+                    renderAdminBookingsList();
+                    updateBookingsBadge();
+                    renderServices();
+                    showToast('تم استيراد البيانات بنجاح');
+                } catch (err) {
+                    showToast('ملف JSON غير صالح', '⚠️');
+                }
+            };
+            reader.readAsText(file);
+        }
+
+        function resetDefaultData() {
+            state.services = JSON.parse(JSON.stringify(DEFAULT_ITEMS));
+            saveToLocalStorage();
+            populateAdminCalendarSelect();
+            populateManualBookingServiceSelect();
+            renderAdminServicesList();
+            renderServices();
+            showToast('تمت إعادة ضبط واستعادة جميع البيانات والمراكز الافتراضية بنجاح 🔄');
+        }
+
+        // إظهار رسائل التنبيه المخصصة
+        let toastTimer;
+        function showToast(msg, icon = '✓') {
+            const box = document.getElementById('toastBox');
+            document.getElementById('toastMessage').textContent = msg;
+            document.getElementById('toastIcon').textContent = icon;
+            
+            box.classList.remove('hidden');
+            box.classList.add('flex');
+            
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => {
+                box.classList.add('hidden');
+                box.classList.remove('flex');
+            }, 3200);
+        }
+    </script>
+</body>
+</html>
