@@ -74,8 +74,7 @@
             <div class="flex items-center gap-2">
                 <button type="button" onclick="navigateToAdmin()" class="inline-flex items-center gap-1.5 px-3 py-2 text-xs sm:text-sm font-bold text-navy-800 bg-skybrand-50 hover:bg-skybrand-100 border border-skybrand-100 rounded-xl transition">
                     <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-skybrand-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
                     </svg>
                     <span>صفحة الإدارة (#admin)</span>
                 </button>
@@ -391,9 +390,14 @@
                     </div>
                     <p class="text-xs sm:text-sm text-skybrand-100 mt-1">رفع صور وفيديوهات للسحابة، إدارة القاعات والخدمات، علامة (✕) للأيام المحجوزة، ومزامنة أونلاين</p>
                 </div>
-                <button type="button" onclick="navigateHome()" class="self-start sm:self-auto inline-flex items-center gap-1.5 px-4 py-2.5 bg-white hover:bg-slate-100 text-navy-900 text-xs sm:text-sm font-extrabold rounded-xl shadow-sm transition">
-                    <span>→ العودة للمنصة الرئيسية</span>
-                </button>
+                <div class="flex flex-wrap items-center gap-2 self-start sm:self-auto">
+                    <button type="button" onclick="logoutAdmin()" class="inline-flex items-center gap-1.5 px-3.5 py-2.5 bg-red-500/20 hover:bg-red-500/30 text-red-200 border border-red-400/30 text-xs sm:text-sm font-extrabold rounded-xl transition">
+                        <span>🔒 قفل الإدارة</span>
+                    </button>
+                    <button type="button" onclick="navigateHome()" class="inline-flex items-center gap-1.5 px-4 py-2.5 bg-white hover:bg-slate-100 text-navy-900 text-xs sm:text-sm font-extrabold rounded-xl shadow-sm transition">
+                        <span>→ العودة للمنصة الرئيسية</span>
+                    </button>
+                </div>
             </div>
 
             <div class="max-w-6xl mx-auto px-4">
@@ -616,6 +620,15 @@
             <div id="adminTabSettings" class="hidden space-y-6">
                 <section class="bg-white p-4 sm:p-6 rounded-2xl border border-slate-200 shadow-sm space-y-5">
                     <div class="bg-skybrand-50/70 p-4 rounded-xl border border-skybrand-100">
+                        <h3 class="text-sm font-extrabold text-navy-900 mb-2">كلمة مرور دخول صفحة الإدارة (#admin)</h3>
+                        <p class="text-xs text-slate-600 mb-2.5">الافتراضية: <span class="font-bold text-navy-900">assiut2026</span> — يمكنك تغييرها وحفظها في هذا المتصفح</p>
+                        <div class="flex flex-col sm:flex-row gap-2">
+                            <input type="password" id="adminNewPasswordInput" placeholder="أدخل كلمة المرور الجديدة" class="flex-1 bg-white border border-slate-200 rounded-xl px-3.5 py-2 text-sm text-left focus:outline-none focus:ring-2 focus:ring-skybrand-500">
+                            <button type="button" onclick="saveAdminPassword()" class="px-5 py-2 bg-navy-900 hover:bg-navy-800 text-white text-sm font-bold rounded-xl transition">تحديث كلمة المرور</button>
+                        </div>
+                    </div>
+
+                    <div class="bg-skybrand-50/70 p-4 rounded-xl border border-skybrand-100">
                         <h3 class="text-sm font-extrabold text-navy-900 mb-2">رقم واتساب استقبال الحجوزات (إدارة: محمد الطيب)</h3>
                         <div class="flex flex-col sm:flex-row gap-2">
                             <input type="text" id="adminWhatsappInput" placeholder="201020298357" class="flex-1 bg-white border border-slate-200 rounded-xl px-3.5 py-2 text-sm text-left focus:outline-none focus:ring-2 focus:ring-skybrand-500">
@@ -639,6 +652,35 @@
                     </div>
                 </section>
             </div>
+        </div>
+    </div>
+
+    <div id="adminLoginModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-navy-900/75 backdrop-blur-sm">
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-2xl max-w-sm w-full overflow-hidden" onclick="event.stopPropagation()">
+            <div class="bg-navy-900 text-white px-5 py-4 flex items-center justify-between">
+                <div>
+                    <span class="text-[11px] font-bold text-goldbrand-400 block">منطقة محمية</span>
+                    <h2 class="text-base font-extrabold">دخول صفحة الإدارة (#admin)</h2>
+                </div>
+                <button type="button" onclick="closeAdminLoginModal()" class="w-8 h-8 rounded-lg bg-white/10 hover:bg-white/20 text-white font-bold flex items-center justify-center">✕</button>
+            </div>
+
+            <form id="adminLoginForm" onsubmit="verifyAdminLogin(event)" class="p-5 space-y-4">
+                <div>
+                    <label for="adminPasswordInput" class="block text-xs font-bold text-navy-800 mb-1.5">أدخل كلمة المرور</label>
+                    <input type="password" id="adminPasswordInput" required autocomplete="current-password" placeholder="كلمة المرور..." class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm text-left focus:outline-none focus:ring-2 focus:ring-skybrand-500">
+                    <p id="adminLoginError" class="hidden text-xs font-bold text-red-600 mt-1.5">كلمة المرور غير صحيحة، حاول مرة أخرى.</p>
+                </div>
+
+                <div class="flex items-center gap-2">
+                    <button type="submit" class="flex-1 py-2.5 px-4 bg-navy-900 hover:bg-navy-800 text-white text-sm font-extrabold rounded-xl transition">
+                        🔓 دخول الإدارة
+                    </button>
+                    <button type="button" onclick="closeAdminLoginModal()" class="py-2.5 px-3.5 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold rounded-xl transition">
+                        إلغاء
+                    </button>
+                </div>
+            </form>
         </div>
     </div>
 
@@ -679,6 +721,10 @@
     <script>
         const SUPABASE_URL = 'https://xoitchhqkpvrpltgxlai.supabase.co';
         const SUPABASE_KEY = 'sb_publishable_iopDRCzjw3fh4MZwbpKNmA_zXPs7m-G';
+        const DEFAULT_ADMIN_PASSWORD = 'assiut2026';
+        const ADMIN_AUTH_SESSION_KEY = 'farhet_assiut_admin_authed_v1';
+        const ADMIN_CUSTOM_PASS_KEY = 'farhet_assiut_admin_pass_v1';
+
         const sb = (window.supabase && window.supabase.createClient)
             ? window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY)
             : null;
@@ -891,6 +937,100 @@
             activeAdminTab: 'services'
         };
 
+        function getAdminPassword() {
+            try {
+                const stored = localStorage.getItem(ADMIN_CUSTOM_PASS_KEY);
+                return (stored && stored.length > 0) ? stored : DEFAULT_ADMIN_PASSWORD;
+            } catch (e) {
+                return DEFAULT_ADMIN_PASSWORD;
+            }
+        }
+
+        function isAdminAuthenticated() {
+            try {
+                return sessionStorage.getItem(ADMIN_AUTH_SESSION_KEY) === '1';
+            } catch (e) {
+                return false;
+            }
+        }
+
+        function setAdminAuthenticated(authed) {
+            try {
+                if (authed) {
+                    sessionStorage.setItem(ADMIN_AUTH_SESSION_KEY, '1');
+                } else {
+                    sessionStorage.removeItem(ADMIN_AUTH_SESSION_KEY);
+                }
+            } catch (e) {}
+        }
+
+        function openAdminLoginModal() {
+            const modal = document.getElementById('adminLoginModal');
+            const input = document.getElementById('adminPasswordInput');
+            const err = document.getElementById('adminLoginError');
+            if (!modal || !input) return;
+            err.classList.add('hidden');
+            input.value = '';
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            setTimeout(() => input.focus(), 100);
+        }
+
+        function closeAdminLoginModal() {
+            const modal = document.getElementById('adminLoginModal');
+            if (!modal) return;
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+            if (window.location.hash === '#admin' && !isAdminAuthenticated()) {
+                window.location.hash = 'home';
+            }
+        }
+
+        function verifyAdminLogin(event) {
+            event.preventDefault();
+            const input = document.getElementById('adminPasswordInput');
+            const err = document.getElementById('adminLoginError');
+            const entered = (input.value || '').trim();
+
+            if (entered === getAdminPassword()) {
+                setAdminAuthenticated(true);
+                err.classList.add('hidden');
+                const modal = document.getElementById('adminLoginModal');
+                modal.classList.add('hidden');
+                modal.classList.remove('flex');
+                if (window.location.hash !== '#admin') {
+                    window.location.hash = 'admin';
+                } else {
+                    renderAdminPage();
+                }
+                showToast('تم تسجيل الدخول إلى لوحة الإدارة بنجاح 🔓');
+            } else {
+                err.classList.remove('hidden');
+                input.focus();
+                input.select();
+            }
+        }
+
+        function logoutAdmin() {
+            setAdminAuthenticated(false);
+            showToast('تم قفل لوحة الإدارة 🔒');
+            navigateHome();
+        }
+
+        function saveAdminPassword() {
+            const input = document.getElementById('adminNewPasswordInput');
+            const newPass = (input.value || '').trim();
+            if (newPass.length < 4) {
+                showToast('أدخل كلمة مرور من 4 أحرف أو أرقام على الأقل', '⚠️');
+                return;
+            }
+            try {
+                localStorage.setItem(ADMIN_CUSTOM_PASS_KEY, newPass);
+            } catch (e) {}
+            input.value = '';
+            showToast('تم تحديث كلمة مرور الإدارة بنجاح ✅');
+        }
+
         document.addEventListener('DOMContentLoaded', async () => {
             loadFromLocalStorage();
             populateCenterSelects();
@@ -944,7 +1084,7 @@
                         state.services = cloudServices;
                         saveToLocalStorage();
                         renderServices();
-                        if (!document.getElementById('adminPageView').classList.contains('hidden')) {
+                        if (isAdminAuthenticated() && !document.getElementById('adminPageView').classList.contains('hidden')) {
                             populateAdminCalendarSelect();
                             populateManualBookingServiceSelect();
                             renderAdminServicesList();
@@ -1023,6 +1163,10 @@
 
         function navigateToAdmin(tab = 'services') {
             state.activeAdminTab = tab;
+            if (!isAdminAuthenticated()) {
+                openAdminLoginModal();
+                return;
+            }
             if (window.location.hash === '#admin') {
                 renderAdminPage();
             } else {
@@ -1042,7 +1186,12 @@
         function handleRouteChange() {
             const hash = window.location.hash;
             if (hash === '#admin') {
-                renderAdminPage();
+                if (isAdminAuthenticated()) {
+                    renderAdminPage();
+                } else {
+                    showHomeView();
+                    openAdminLoginModal();
+                }
                 return;
             }
             if (hash.startsWith('#venue/')) {
@@ -1667,6 +1816,11 @@ ${clientNotes ? `• ملاحظات: ${clientNotes}` : ''}
         }
 
         function renderAdminPage() {
+            if (!isAdminAuthenticated()) {
+                showHomeView();
+                openAdminLoginModal();
+                return;
+            }
             hideAllMainViews();
             document.getElementById('adminPageView').classList.remove('hidden');
             window.scrollTo({ top: 0, behavior: 'smooth' });
