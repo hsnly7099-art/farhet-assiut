@@ -606,17 +606,23 @@
                             </div>
                         </div>
 
-                        <!-- الصور والفيديو -->
+                        <!-- رفع الصور والفيديو للزوار -->
                         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5 pt-3 border-t border-slate-100">
-                            <div>
-                                <label class="block text-xs font-bold text-navy-800 mb-1">روابط الصور (رابط في كل سطر)</label>
-                                <textarea id="newServiceImages" rows="3" placeholder="https://example.com/img1.jpg&#10;https://example.com/img2.jpg" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs text-left dir-ltr"></textarea>
+                            <div class="rounded-xl border border-slate-200 bg-slate-50 p-3">
+                                <label class="block text-xs font-extrabold text-navy-800 mb-2">📷 رفع صور من الجهاز</label>
+                                <input type="file" id="newServiceImageFiles" accept="image/jpeg,image/png,image/webp,image/gif" multiple class="block w-full text-xs text-slate-700 file:ml-2 file:rounded-lg file:border-0 file:bg-navy-900 file:px-3 file:py-2 file:text-white">
+                                <p class="mt-2 text-[11px] text-slate-500">اختَر الصور مباشرة من جهازك (يمكن اختيار عدة صور). الحد الأقصى 12 ميجابايت للصورة، ثم اضغط «حفظ ونشر» لتظهر للزوار.</p>
+                                <label class="block text-xs font-bold text-navy-800 mt-3 mb-1">روابط صور إضافية (اختياري)</label>
+                                <textarea id="newServiceImages" rows="2" placeholder="https://example.com/img1.jpg" class="w-full bg-white border border-slate-200 rounded-xl px-3 py-2 text-xs text-left dir-ltr"></textarea>
                             </div>
-                            <div>
-                                <label class="block text-xs font-bold text-navy-800 mb-1">رابط فيديو (YouTube أو MP4 مباشر)</label>
-                                <input type="url" id="newServiceVideo" placeholder="https://www.youtube.com/watch?v=..." class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 text-xs text-left dir-ltr mb-2">
-                                <p class="text-[11px] text-slate-500">يدعم روابط يوتيوب العادية أو روابط الفيديو المباشرة بصيغة MP4.</p>
+                            <div class="rounded-xl border border-slate-200 bg-slate-50 p-3">
+                                <label class="block text-xs font-extrabold text-navy-800 mb-2">🎥 رفع فيديو من الجهاز</label>
+                                <input type="file" id="newServiceVideoFile" accept="video/mp4,video/webm,video/quicktime" class="block w-full text-xs text-slate-700 file:ml-2 file:rounded-lg file:border-0 file:bg-navy-900 file:px-3 file:py-2 file:text-white">
+                                <p class="mt-2 text-[11px] text-slate-500">اختَر الفيديو مباشرة من جهازك (MP4 أو WebM أو MOV، بحد أقصى 100 ميجابايت)، ثم اضغط «حفظ ونشر».</p>
+                                <label class="block text-xs font-bold text-navy-800 mt-3 mb-1">رابط فيديو إضافي (اختياري)</label>
+                                <input type="url" id="newServiceVideo" placeholder="https://www.youtube.com/watch?v=..." class="w-full bg-white border border-slate-200 rounded-xl px-3 py-2.5 text-xs text-left dir-ltr">
                             </div>
+                            <p id="mediaUploadStatus" class="hidden sm:col-span-2 text-xs font-bold text-sky-700" aria-live="polite"></p>
                         </div>
 
                         <!-- باقات الأسعار التفصيلية -->
@@ -773,6 +779,11 @@
                 <label class="block text-xs font-bold text-navy-800">كلمة المرور</label>
                 <input id="authPassword" type="password" required autocomplete="current-password" placeholder="كلمة المرور" class="w-full rounded-xl border border-slate-300 bg-slate-50 px-3 py-3 text-sm text-left" dir="ltr">
                 <button type="submit" class="w-full rounded-xl bg-navy-900 px-4 py-3 font-extrabold text-white hover:bg-navy-800">تسجيل الدخول</button>
+                <div class="flex items-center gap-3 py-1 text-xs text-slate-400"><span class="h-px flex-1 bg-slate-200"></span><span>أو</span><span class="h-px flex-1 bg-slate-200"></span></div>
+                <button type="button" onclick="signInWithGoogle()" class="w-full rounded-xl border border-slate-300 bg-white px-4 py-3 font-extrabold text-slate-800 hover:bg-slate-50 flex items-center justify-center gap-2">
+                    <svg aria-hidden="true" viewBox="0 0 48 48" class="h-5 w-5"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.76 7.18l7.73 6C44.42 37.98 46.98 31.86 46.98 24.55z"/><path fill="#FBBC05" d="M10.53 28.59A14.4 14.4 0 0 1 9.75 24c0-1.59.27-3.13.76-4.59l-7.98-6.19A23.9 23.9 0 0 0 0 24c0 3.87.93 7.52 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.91-5.8l-7.73-6c-2.15 1.45-4.9 2.3-8.18 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>
+                    الدخول باستخدام Google
+                </button>
                 <button type="button" onclick="showForgotPasswordForm()" class="w-full py-2 text-sm font-bold text-skybrand-700 hover:underline">هل نسيت كلمة السر؟</button>
             </form>
             <form id="forgotPasswordForm" class="hidden space-y-3">
@@ -1368,7 +1379,7 @@
             }
         }
 
-        function saveToLocalStorage() {
+        function saveToLocalStorage(skipCloudSync = false) {
             try {
                 localStorage.setItem(STORAGE_KEYS.SERVICES, JSON.stringify(state.services));
                 localStorage.setItem(STORAGE_KEYS.BOOKINGS, JSON.stringify(state.bookings));
@@ -1376,7 +1387,7 @@
                 console.warn('تعذر الحفظ المحلي:', error);
             }
             // لا يُسمح بمزامنة التعديلات الإدارية إلا بعد التحقق من حساب المدير.
-            if (isAuthorizedAdmin() && supabaseClient && !cloudSyncInProgress) {
+            if (!skipCloudSync && isAuthorizedAdmin() && supabaseClient && !cloudSyncInProgress) {
                 syncAdminDataToCloud();
             }
         }
@@ -1494,12 +1505,14 @@
         }
 
         async function syncAdminDataToCloud() {
-            if (!isAuthorizedAdmin() || !supabaseClient) return;
-            if (cloudSyncInProgress) { cloudSyncPending = true; return; }
+            if (!isAuthorizedAdmin() || !supabaseClient) return false;
+            if (cloudSyncInProgress) { cloudSyncPending = true; return false; }
             cloudSyncInProgress = true;
+            let succeeded = false;
             try {
                 await syncServicesToCloud();
                 await syncBookingsToCloud();
+                succeeded = true;
             } catch (error) {
                 console.error('فشلت مزامنة البيانات:', error);
                 showToast('تعذر مزامنة البيانات مع السحابة: ' + (error.message || 'تحقق من إعدادات Supabase'), '⚠️');
@@ -1510,6 +1523,7 @@
                     syncAdminDataToCloud();
                 }
             }
+            return succeeded;
         }
 
         async function insertPublicBookingToCloud(booking) {
@@ -1545,6 +1559,10 @@
                 const { data, error } = await supabaseClient.auth.getSession();
                 if (error) throw error;
                 currentAdminUser = data.session?.user || null;
+                if (currentAdminUser && !isAuthorizedAdmin()) {
+                    await supabaseClient.auth.signOut();
+                    currentAdminUser = null;
+                }
                 await loadServicesFromCloud();
                 await loadSettingsFromCloud();
                 if (isAuthorizedAdmin()) {
@@ -1557,6 +1575,13 @@
 
                 supabaseClient.auth.onAuthStateChange((event, session) => {
                     currentAdminUser = session?.user || null;
+                    if (currentAdminUser && !isAuthorizedAdmin()) {
+                        currentAdminUser = null;
+                        supabaseClient.auth.signOut().then(() => {
+                            if (window.location.hash === '#admin') openAdminAuth('login', 'هذا الحساب غير مصرح له بدخول لوحة الإدارة.');
+                        });
+                        return;
+                    }
                     if (event === 'PASSWORD_RECOVERY') {
                         openAdminAuth('reset');
                     }
@@ -1592,6 +1617,22 @@
         function isAuthorizedAdmin() {
             return !!(currentAdminUser && currentAdminUser.email &&
                 currentAdminUser.email.toLowerCase() === 'hsnly7099@gmail.com');
+        }
+
+        // تسجيل دخول المدير باستخدام Google عبر Supabase OAuth.
+        // لا يتم منح صلاحية الإدارة إلا للبريد المحدد أعلاه.
+        async function signInWithGoogle() {
+            if (!supabaseClient) {
+                setAuthMessage('خدمة تسجيل الدخول غير متاحة حاليًا. أعد تحميل الصفحة.', true);
+                return;
+            }
+            setAuthMessage('جاري تحويلك إلى Google لتسجيل الدخول...');
+            const redirectTo = window.location.origin + window.location.pathname + '#admin';
+            const { error } = await supabaseClient.auth.signInWithOAuth({
+                provider: 'google',
+                options: { redirectTo }
+            });
+            if (error) setAuthMessage('تعذر بدء تسجيل الدخول باستخدام Google: ' + error.message, true);
         }
 
         function openAdminAuth(mode = 'login', message = '') {
@@ -2547,8 +2588,48 @@ ${clientNotes ? `• ملاحظات: ${clientNotes}` : ''}
             document.getElementById('addServiceForm').scrollIntoView({ behavior: 'smooth' });
         }
 
-        function handleSaveService(event) {
+        async function uploadServiceMedia(files, serviceId, mediaKind) {
+            if (!files || !files.length) return [];
+            if (!supabaseClient || !isAuthorizedAdmin()) throw new Error('يجب تسجيل الدخول بحساب المدير قبل رفع الصور أو الفيديو.');
+            const bucket = 'farhet-media';
+            const uploadedUrls = [];
+            for (const file of files) {
+                const isImage = mediaKind === 'image';
+                const allowed = isImage
+                    ? ['image/jpeg', 'image/png', 'image/webp', 'image/gif']
+                    : ['video/mp4', 'video/webm', 'video/quicktime'];
+                const maxBytes = isImage ? 12 * 1024 * 1024 : 100 * 1024 * 1024;
+                if (!allowed.includes(file.type)) throw new Error(`نوع الملف غير مدعوم: ${file.name}`);
+                if (file.size > maxBytes) throw new Error(`حجم الملف أكبر من المسموح: ${file.name}`);
+                const cleanName = file.name.normalize('NFKD').replace(/[^a-zA-Z0-9._-]/g, '_').slice(-90) || (isImage ? 'image' : 'video');
+                const unique = (window.crypto && crypto.randomUUID) ? crypto.randomUUID() : `${Date.now()}_${Math.random().toString(36).slice(2)}`;
+                const path = `${serviceId}/${unique}_${cleanName}`;
+                const { error } = await supabaseClient.storage.from(bucket).upload(path, file, {
+                    cacheControl: '3600', upsert: false, contentType: file.type
+                });
+                if (error) {
+                    const hint = /bucket.*not found/i.test(error.message || '') ? ' أنشئ مساحة التخزين farhet-media في Supabase أولاً.' : '';
+                    throw new Error(`فشل رفع ${file.name}: ${error.message}.${hint}`);
+                }
+                const { data } = supabaseClient.storage.from(bucket).getPublicUrl(path);
+                if (!data?.publicUrl) throw new Error('تم رفع الملف لكن تعذر إنشاء رابط عرضه.');
+                uploadedUrls.push(data.publicUrl);
+            }
+            return uploadedUrls;
+        }
+
+        async function handleSaveService(event) {
             event.preventDefault();
+            if (!isAuthorizedAdmin()) {
+                showToast('سجّل الدخول بحساب المدير أولاً', '⚠️');
+                return;
+            }
+            const submitButton = document.getElementById('adminSubmitBtn');
+            const status = document.getElementById('mediaUploadStatus');
+            submitButton.disabled = true;
+            submitButton.classList.add('opacity-60');
+            const originalButtonText = submitButton.textContent;
+            try {
             const editId = document.getElementById('editServiceId').value;
             const cat = document.getElementById('newServiceCat').value;
             const center = document.getElementById('newServiceCenter').value;
@@ -2559,10 +2640,29 @@ ${clientNotes ? `• ملاحظات: ${clientNotes}` : ''}
             const featuresRaw = document.getElementById('newServiceFeatures').value.trim();
             const description = document.getElementById('newServiceDescription').value.trim();
             const imagesRaw = document.getElementById('newServiceImages').value.trim();
-            const videoUrl = document.getElementById('newServiceVideo').value.trim();
+            let videoUrl = document.getElementById('newServiceVideo').value.trim();
+            const imageFiles = Array.from(document.getElementById('newServiceImageFiles').files || []);
+            const videoFile = document.getElementById('newServiceVideoFile').files?.[0] || null;
+            const serviceId = editId || ('srv_' + Date.now());
 
             const features = featuresRaw.split(/[,،]/).map(f => f.trim()).filter(Boolean);
-            const images = imagesRaw.split(/\n/).map(u => u.trim()).filter(Boolean);
+            let images = imagesRaw.split(/\n/).map(u => u.trim()).filter(Boolean);
+            const oldService = editId ? state.services.find(s => s.id === editId) : null;
+            if (oldService) {
+                const typedUrls = new Set(images);
+                images = [...(oldService.images || []).filter(url => !typedUrls.has(url)), ...images];
+                if (!videoUrl) videoUrl = oldService.videoUrl || '';
+            }
+            if (imageFiles.length || videoFile) {
+                if (!supabaseClient) throw new Error('الاتصال بالتخزين غير جاهز. أعد تحميل الصفحة بعد تسجيل الدخول.');
+                status.textContent = 'جارٍ رفع الوسائط... اترك الصفحة مفتوحة حتى يكتمل الرفع.';
+                status.classList.remove('hidden');
+                if (imageFiles.length) images = [...images, ...await uploadServiceMedia(imageFiles, serviceId, 'image')];
+                if (videoFile) {
+                    const uploadedVideo = await uploadServiceMedia([videoFile], serviceId, 'video');
+                    videoUrl = uploadedVideo[0];
+                }
+            }
 
             const packages = [];
             document.querySelectorAll('.pkg-input-row').forEach(row => {
@@ -2596,7 +2696,7 @@ ${clientNotes ? `• ملاحظات: ${clientNotes}` : ''}
                 }
             } else {
                 const newService = {
-                    id: 'srv_' + Date.now(),
+                    id: serviceId,
                     category: cat,
                     center,
                     name,
@@ -2614,12 +2714,30 @@ ${clientNotes ? `• ملاحظات: ${clientNotes}` : ''}
                 showToast('تمت إضافة الخدمة الجديدة بنجاح');
             }
 
-            saveToLocalStorage();
+            saveToLocalStorage(true);
+            if (!supabaseClient) throw new Error('تعذر الاتصال بـ Supabase؛ لم يتم نشر الخدمة للزوار.');
+            status.textContent = 'تم رفع الملفات. جارٍ نشر بيانات الخدمة للزوار...';
+            status.classList.remove('hidden');
+            const published = await syncAdminDataToCloud();
+            if (!published) throw new Error('تم حفظ البيانات على الجهاز، لكن تعذر نشرها على الإنترنت. راجع صلاحيات جدول app_services في Supabase.');
             resetAdminForm();
             populateAdminCalendarSelect();
             populateManualBookingServiceSelect();
             renderAdminServicesList();
             renderServices();
+            if (status) { status.textContent = ''; status.classList.add('hidden'); }
+            } catch (error) {
+                console.error('Media upload/save error:', error);
+                showToast(error.message || 'تعذر حفظ الخدمة أو رفع الوسائط', '⚠️');
+                if (status) {
+                    status.textContent = error.message || 'تعذر رفع الملفات. راجع إعدادات التخزين في Supabase.';
+                    status.classList.remove('hidden');
+                }
+            } finally {
+                submitButton.disabled = false;
+                submitButton.classList.remove('opacity-60');
+                submitButton.textContent = originalButtonText;
+            }
         }
 
         // إدارة الأيام المحجوزة والمتاحة (علامة ✕) في صفحة الإدارة
