@@ -1,0 +1,534 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>لوحة إدارة فرحة أسيوط | Admin Panel</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Cairo', 'sans-serif'] },
+          colors: {
+            navy: { 800: '#163254', 900: '#0f233c' },
+            goldbrand: { 400: '#fbbf24', 500: '#f59e0b' }
+          }
+        }
+      }
+    };
+  </script>
+</head>
+<body class="bg-slate-100 text-navy-900 font-sans min-h-screen">
+
+  <!-- شريط علوي -->
+  <header class="bg-navy-900 text-white shadow-md sticky top-0 z-40">
+    <div class="max-w-7xl mx-auto px-4 py-3.5 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <span class="bg-goldbrand-400 text-navy-900 font-black px-3 py-1 rounded-xl text-sm">ADMIN</span>
+        <div>
+          <h1 class="font-extrabold text-lg leading-tight">لوحة إدارة فرحة أسيوط</h1>
+          <p class="text-xs text-slate-300" id="connectionStatus">جاري التحقق من الاتصال...</p>
+        </div>
+      </div>
+      <div class="flex items-center gap-2">
+        <a href="index.html" class="bg-white/10 hover:bg-white/20 text-white text-xs font-bold px-3.5 py-2 rounded-xl transition">عرض الموقع</a>
+        <button id="logoutBtn" onclick="logoutAdmin()" class="hidden bg-red-600 hover:bg-red-700 text-white text-xs font-bold px-3.5 py-2 rounded-xl transition">تسجيل الخروج</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- شاشة تسجيل الدخول -->
+  <section id="loginSection" class="max-w-md mx-auto mt-12 px-4">
+    <div class="bg-white rounded-2xl shadow-xl border border-slate-200 p-6">
+      <h2 class="text-xl font-extrabold text-navy-900 mb-1">تسجيل دخول المدير</h2>
+      <p class="text-xs text-slate-500 mb-5">ادخل بحساب الإدارة المعتمد لإدارة القاعات والخدمات والحجوزات</p>
+
+      <div id="protocolWarning" class="hidden mb-4 p-3 rounded-xl bg-amber-50 border border-amber-300 text-amber-900 text-xs leading-relaxed">
+        <strong>تنبيه:</strong> أنت تفتح الملف مباشرة من الجهاز (<code>file://</code>). تسجيل الدخول عبر <strong>Google</strong> يتطلب فتح الملف عبر خادم محلي (<code>http://localhost</code>) أو رابط استضافة (<code>https://</code>)، بينما يمكنك الدخول بالبريد وكلمة المرور مباشرة.
+      </div>
+
+      <div id="authAlert" class="hidden mb-4 p-3 rounded-xl text-xs font-bold"></div>
+
+      <form id="loginForm" class="space-y-3.5">
+        <div>
+          <label class="block text-xs font-extrabold mb-1">البريد الإلكتروني</label>
+          <input type="email" id="adminEmail" required placeholder="hsnly7099@gmail.com"
+            class="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-navy-800" />
+        </div>
+        <div>
+          <label class="block text-xs font-extrabold mb-1">كلمة المرور</label>
+          <input type="password" id="adminPassword" required placeholder="••••••••"
+            class="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-navy-800" />
+        </div>
+        <button type="submit" class="w-full bg-navy-900 hover:bg-navy-800 text-white font-extrabold py-2.5 rounded-xl text-sm transition">
+          تسجيل الدخول
+        </button>
+      </form>
+
+      <div class="my-4 flex items-center gap-2 text-xs text-slate-400">
+        <div class="h-px bg-slate-200 flex-1"></div>
+        <span>أو</span>
+        <div class="h-px bg-slate-200 flex-1"></div>
+      </div>
+
+      <button type="button" onclick="loginWithGoogle()"
+        class="w-full border border-slate-300 hover:bg-slate-50 text-navy-900 font-extrabold py-2.5 rounded-xl text-sm flex items-center justify-center gap-2 transition">
+        <span>الدخول باستخدام Google</span>
+      </button>
+    </div>
+  </section>
+
+  <!-- لوحة التحكم الرئيسية -->
+  <main id="dashboardSection" class="hidden max-w-7xl mx-auto px-4 py-6 space-y-6">
+
+    <!-- إحصائيات سريعة -->
+    <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+      <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
+        <span class="text-xs text-slate-500 font-bold">إجمالي الخدمات</span>
+        <p id="statServices" class="text-2xl font-black text-navy-900 mt-1">0</p>
+      </div>
+      <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
+        <span class="text-xs text-slate-500 font-bold">إجمالي الحجوزات</span>
+        <p id="statBookings" class="text-2xl font-black text-navy-900 mt-1">0</p>
+      </div>
+      <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
+        <span class="text-xs text-slate-500 font-bold">حجوزات قيد الانتظار</span>
+        <p id="statPending" class="text-2xl font-black text-amber-600 mt-1">0</p>
+      </div>
+      <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
+        <span class="text-xs text-slate-500 font-bold">حساب المدير</span>
+        <p id="statAdminEmail" class="text-xs font-extrabold text-emerald-700 mt-2 truncate">-</p>
+      </div>
+    </div>
+
+    <!-- التبويبات -->
+    <div class="flex flex-wrap gap-2 border-b border-slate-200 pb-3">
+      <button onclick="switchTab('services')" id="tabBtn-services" class="tab-btn bg-navy-900 text-white px-4 py-2 rounded-xl text-xs font-extrabold">🏛️ إدارة القاعات والخدمات</button>
+      <button onclick="switchTab('bookings')" id="tabBtn-bookings" class="tab-btn bg-white text-navy-900 border border-slate-300 px-4 py-2 rounded-xl text-xs font-extrabold">📅 طلبات الحجز</button>
+      <button onclick="switchTab('settings')" id="tabBtn-settings" class="tab-btn bg-white text-navy-900 border border-slate-300 px-4 py-2 rounded-xl text-xs font-extrabold">⚙️ إعدادات المنصة</button>
+    </div>
+
+    <!-- تبويب الخدمات -->
+    <div id="tab-services" class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+      <!-- نموذج إضافة / تعديل -->
+      <div class="lg:col-span-5 bg-white p-5 rounded-2xl border border-slate-200 shadow-sm h-fit">
+        <h3 id="serviceFormTitle" class="font-extrabold text-base mb-4">➕ إضافة قاعة أو خدمة جديدة</h3>
+        <form id="serviceForm" class="space-y-3">
+          <input type="hidden" id="editServiceId" />
+          <div>
+            <label class="block text-xs font-bold mb-1">اسم القاعة / الخدمة *</label>
+            <input type="text" id="srvName" required class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm" placeholder="مثال: قاعة النيل الملكية" />
+          </div>
+          <div class="grid grid-cols-2 gap-2">
+            <div>
+              <label class="block text-xs font-bold mb-1">القسم *</label>
+              <select id="srvCategory" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm">
+                <option value="halls">القاعات والأندية</option>
+                <option value="beauty">الكوافيرات والتجميل</option>
+                <option value="photo">الفوتوسيشن والتصوير</option>
+                <option value="zaffa">فرق الزفة والدجي</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-bold mb-1">المركز / المدينة *</label>
+              <select id="srvCenter" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm">
+                <option value="assiut">مدينة أسيوط</option>
+                <option value="new-assiut">أسيوط الجديدة</option>
+                <option value="dairut">ديروط</option>
+                <option value="qusiya">القوصية</option>
+                <option value="manfalut">منفلوط</option>
+                <option value="abnoub">أبنوب</option>
+                <option value="el-fath">الفتح</option>
+                <option value="abu-tig">أبو تيج</option>
+                <option value="sidfa">صدفا</option>
+                <option value="el-ghanayem">الغنايم</option>
+                <option value="sahel-selim">ساحل سليم</option>
+                <option value="el-badari">البداري</option>
+              </select>
+            </div>
+          </div>
+          <div class="grid grid-cols-2 gap-2">
+            <div>
+              <label class="block text-xs font-bold mb-1">السعر / الباقة *</label>
+              <input type="text" id="srvPrice" required class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm" placeholder="تبدأ من 15,000 ج.م" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold mb-1">السعة / الوصف المختصر</label>
+              <input type="text" id="srvCapacity" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm" placeholder="حتى 350 فرد" />
+            </div>
+          </div>
+          <div>
+            <label class="block text-xs font-bold mb-1">العنوان التفصيلي *</label>
+            <input type="text" id="srvLocation" required class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm" placeholder="كورنيش النيل - حي شرق أسيوط" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold mb-1">رقم واتساب الحجز الخاص بالخدمة</label>
+            <input type="text" id="srvWhatsapp" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm" placeholder="201020298357" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold mb-1">المميزات (ميزة في كل سطر)</label>
+            <textarea id="srvFeatures" rows="3" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm" placeholder="إطلالة مباشرة على النيل&#10;تكييف مركزي&#10;كوشة حديثة"></textarea>
+          </div>
+          <div>
+            <label class="block text-xs font-bold mb-1">روابط الصور (رابط في كل سطر) أو ارفع من جهازك</label>
+            <textarea id="srvImages" rows="2" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm" placeholder="https://..."></textarea>
+            <input type="file" id="srvImageUpload" accept="image/*" multiple class="mt-1.5 text-xs" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold mb-1">رابط الفيديو (اختياري)</label>
+            <input type="url" id="srvVideo" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm" placeholder="https://..." />
+          </div>
+          <div class="flex gap-2 pt-2">
+            <button type="submit" id="saveServiceBtn" class="flex-1 bg-navy-900 hover:bg-navy-800 text-white font-extrabold py-2.5 rounded-xl text-sm">حفظ الخدمة</button>
+            <button type="button" onclick="resetServiceForm()" class="bg-slate-200 hover:bg-slate-300 text-navy-900 font-bold px-4 py-2.5 rounded-xl text-sm">إلغاء</button>
+          </div>
+        </form>
+      </div>
+
+      <!-- قائمة الخدمات -->
+      <div class="lg:col-span-7 bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+          <h3 class="font-extrabold text-base">الخدمات المسجلة في قاعدة البيانات</h3>
+          <input type="text" id="adminSearchInput" oninput="renderServicesTable()" placeholder="بحث بالاسم أو المركز..." class="border border-slate-300 rounded-xl px-3 py-1.5 text-xs" />
+        </div>
+        <div id="servicesListContainer" class="space-y-2.5 max-h-[680px] overflow-y-auto"></div>
+      </div>
+    </div>
+
+    <!-- تبويب الحجوزات -->
+    <div id="tab-bookings" class="hidden bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+      <div class="flex items-center justify-between mb-4">
+        <h3 class="font-extrabold text-base">طلبات الحجز الواردة</h3>
+        <button onclick="loadBookings()" class="bg-slate-100 hover:bg-slate-200 px-3 py-1.5 rounded-xl text-xs font-bold">🔄 تحديث</button>
+      </div>
+      <div class="overflow-x-auto">
+        <table class="w-full text-right text-xs border-collapse">
+          <thead>
+            <tr class="bg-slate-100 text-navy-900 border-b border-slate-200">
+              <th class="p-3">العميل</th>
+              <th class="p-3">الهاتف</th>
+              <th class="p-3">الخدمة / القاعة</th>
+              <th class="p-3">التاريخ</th>
+              <th class="p-3">الحالة</th>
+              <th class="p-3">إجراءات</th>
+            </tr>
+          </thead>
+          <tbody id="bookingsTableBody" class="divide-y divide-slate-100"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- تبويب الإعدادات -->
+    <div id="tab-settings" class="hidden bg-white p-5 rounded-2xl border border-slate-200 shadow-sm max-w-xl">
+      <h3 class="font-extrabold text-base mb-4">إعدادات التواصل العامة للمنصة</h3>
+      <form id="settingsForm" class="space-y-3">
+        <div>
+          <label class="block text-xs font-bold mb-1">رقم واتساب الإدارة الرئيسي (بصيغة دولية مثل 201020298357)</label>
+          <input type="text" id="settingWhatsapp" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold mb-1">نص إعلان الشريط العلوي (اختياري)</label>
+          <input type="text" id="settingBanner" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm" />
+        </div>
+        <button type="submit" class="bg-navy-900 text-white font-extrabold px-5 py-2.5 rounded-xl text-sm">حفظ الإعدادات</button>
+      </form>
+    </div>
+
+  </main>
+
+  <script>
+    const SUPABASE_URL = 'https://xoitchhqkpvrpltgxlai.supabase.co';
+    const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_iopDRCzjw3fh4MZwbpKNmA_zXPs7m-G';
+    const AUTHORIZED_ADMINS = ['hsnly7099@gmail.com'];
+
+    let db = null;
+    let servicesData = [];
+    let bookingsData = [];
+
+    function showAlert(msg, isError = false) {
+      const el = document.getElementById('authAlert');
+      el.textContent = msg;
+      el.className = `mb-4 p-3 rounded-xl text-xs font-bold ${isError ? 'bg-red-50 text-red-700 border border-red-200' : 'bg-emerald-50 text-emerald-700 border border-emerald-200'}`;
+      el.classList.remove('hidden');
+    }
+
+    function isAuthorized(user) {
+      return !!(user && user.email && AUTHORIZED_ADMINS.includes(user.email.toLowerCase()));
+    }
+
+    async function initApp() {
+      const statusEl = document.getElementById('connectionStatus');
+      if (window.location.protocol === 'file:') {
+        document.getElementById('protocolWarning').classList.remove('hidden');
+      }
+
+      if (!window.supabase || !window.supabase.createClient) {
+        statusEl.textContent = '❌ فشل تحميل مكتبة Supabase (تحقق من الإنترنت)';
+        showAlert('تعذر تحميل مكتبة الاتصال من CDN. تأكد من اتصال الإنترنت ثم أعد تحميل الصفحة.', true);
+        return;
+      }
+
+      db = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
+      statusEl.textContent = '🟢 متصل بقاعدة بيانات فرحة أسيوط';
+
+      const { data: { session }, error } = await db.auth.getSession();
+      if (error) {
+        showAlert('خطأ في جلسة المصادقة: ' + error.message, true);
+        return;
+      }
+
+      if (session?.user) {
+        await handleAuthenticatedUser(session.user);
+      }
+
+      db.auth.onAuthStateChange(async (_event, session) => {
+        if (session?.user) {
+          await handleAuthenticatedUser(session.user);
+        } else {
+          document.getElementById('loginSection').classList.remove('hidden');
+          document.getElementById('dashboardSection').classList.add('hidden');
+          document.getElementById('logoutBtn').classList.add('hidden');
+        }
+      });
+    }
+
+    async function handleAuthenticatedUser(user) {
+      if (!isAuthorized(user)) {
+        await db.auth.signOut();
+        showAlert(`الحساب (${user.email}) غير مصرح له بدخول لوحة الإدارة.`, true);
+        return;
+      }
+      document.getElementById('loginSection').classList.add('hidden');
+      document.getElementById('dashboardSection').classList.remove('hidden');
+      document.getElementById('logoutBtn').classList.remove('hidden');
+      document.getElementById('statAdminEmail').textContent = user.email;
+      await Promise.all([loadServices(), loadBookings(), loadSettings()]);
+    }
+
+    document.getElementById('loginForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if (!db) return showAlert('العميل غير جاهز، أعد تحميل الصفحة.', true);
+      const email = document.getElementById('adminEmail').value.trim();
+      const password = document.getElementById('adminPassword').value;
+      const { data, error } = await db.auth.signInWithPassword({ email, password });
+      if (error) return showAlert('فشل تسجيل الدخول: ' + error.message, true);
+      await handleAuthenticatedUser(data.user);
+    });
+
+    async function loginWithGoogle() {
+      if (!db) return showAlert('العميل غير جاهز، أعد تحميل الصفحة.', true);
+      if (window.location.protocol === 'file:') {
+        return showAlert('لا يمكن استخدام تسجيل الدخول عبر Google عند فتح الملف مباشرة (file://). ارفعه على استضافة أو شغّله عبر localhost.', true);
+      }
+      const redirectTo = window.location.origin + window.location.pathname;
+      const { error } = await db.auth.signInWithOAuth({
+        provider: 'google',
+        options: { redirectTo }
+      });
+      if (error) showAlert('خطأ في Google OAuth: ' + error.message, true);
+    }
+
+    async function logoutAdmin() {
+      if (db) await db.auth.signOut();
+    }
+
+    function switchTab(tab) {
+      ['services', 'bookings', 'settings'].forEach(t => {
+        document.getElementById(`tab-${t}`).classList.toggle('hidden', t !== tab);
+        const btn = document.getElementById(`tabBtn-${t}`);
+        btn.className = t === tab
+          ? 'tab-btn bg-navy-900 text-white px-4 py-2 rounded-xl text-xs font-extrabold'
+          : 'tab-btn bg-white text-navy-900 border border-slate-300 px-4 py-2 rounded-xl text-xs font-extrabold';
+      });
+    }
+
+    async function loadServices() {
+      const { data, error } = await db.from('app_services').select('*').order('created_at', { ascending: false });
+      if (!error && data) {
+        servicesData = data;
+        document.getElementById('statServices').textContent = servicesData.length;
+        renderServicesTable();
+      }
+    }
+
+    function renderServicesTable() {
+      const q = (document.getElementById('adminSearchInput').value || '').toLowerCase();
+      const container = document.getElementById('servicesListContainer');
+      const filtered = servicesData.filter(s =>
+        (s.name || '').toLowerCase().includes(q) || (s.location || '').toLowerCase().includes(q)
+      );
+      if (!filtered.length) {
+        container.innerHTML = '<p class="text-xs text-slate-400 text-center py-6">لا توجد خدمات مطابقة.</p>';
+        return;
+      }
+      container.innerHTML = filtered.map(item => `
+        <div class="flex items-center justify-between gap-3 p-3 rounded-xl border border-slate-200 hover:bg-slate-50">
+          <div class="min-w-0">
+            <h4 class="font-extrabold text-sm truncate">${item.name || ''}</h4>
+            <p class="text-xs text-slate-500">${item.location || ''} • <span class="font-bold text-navy-800">${item.price || ''}</span></p>
+          </div>
+          <div class="flex items-center gap-1.5 shrink-0">
+            <button onclick='editService(${JSON.stringify(item).replace(/'/g, "&#39;")})' class="bg-amber-100 text-amber-900 px-2.5 py-1.5 rounded-lg text-xs font-bold">تعديل</button>
+            <button onclick="deleteService('${item.id}')" class="bg-red-100 text-red-700 px-2.5 py-1.5 rounded-lg text-xs font-bold">حذف</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    document.getElementById('serviceForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const btn = document.getElementById('saveServiceBtn');
+      btn.disabled = true;
+      btn.textContent = 'جاري الحفظ...';
+
+      try {
+        const id = document.getElementById('editServiceId').value;
+        let images = document.getElementById('srvImages').value.split('\n').map(s => s.trim()).filter(Boolean);
+
+        // رفع الصور المختارة إلى Supabase Storage (farhet-media)
+        const files = document.getElementById('srvImageUpload').files;
+        for (const file of files) {
+          const filePath = `services/${Date.now()}-${file.name.replace(/\s+/g, '_')}`;
+          const { error: upErr } = await db.storage.from('farhet-media').upload(filePath, file);
+          if (!upErr) {
+            const { data: pub } = db.storage.from('farhet-media').getPublicUrl(filePath);
+            if (pub?.publicUrl) images.push(pub.publicUrl);
+          }
+        }
+
+        const payload = {
+          name: document.getElementById('srvName').value.trim(),
+          category: document.getElementById('srvCategory').value,
+          center: document.getElementById('srvCenter').value,
+          price: document.getElementById('srvPrice').value.trim(),
+          capacity: document.getElementById('srvCapacity').value.trim(),
+          location: document.getElementById('srvLocation').value.trim(),
+          whatsapp: document.getElementById('srvWhatsapp').value.trim(),
+          features: document.getElementById('srvFeatures').value.split('\n').map(s => s.trim()).filter(Boolean),
+          images,
+          video_url: document.getElementById('srvVideo').value.trim()
+        };
+
+        const query = id
+          ? db.from('app_services').update(payload).eq('id', id)
+          : db.from('app_services').insert([{ ...payload, id: 'srv-' + Date.now() }]);
+
+        const { error } = await query;
+        if (error) throw error;
+
+        resetServiceForm();
+        await loadServices();
+        alert('تم حفظ الخدمة بنجاح');
+      } catch (err) {
+        alert('حدث خطأ أثناء الحفظ: ' + err.message);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'حفظ الخدمة';
+      }
+    });
+
+    function editService(item) {
+      document.getElementById('serviceFormTitle').textContent = '✏️ تعديل: ' + item.name;
+      document.getElementById('editServiceId').value = item.id;
+      document.getElementById('srvName').value = item.name || '';
+      document.getElementById('srvCategory').value = item.category || 'halls';
+      document.getElementById('srvCenter').value = item.center || 'assiut';
+      document.getElementById('srvPrice').value = item.price || '';
+      document.getElementById('srvCapacity').value = item.capacity || '';
+      document.getElementById('srvLocation').value = item.location || '';
+      document.getElementById('srvWhatsapp').value = item.whatsapp || '';
+      document.getElementById('srvFeatures').value = Array.isArray(item.features) ? item.features.join('\n') : '';
+      document.getElementById('srvImages').value = Array.isArray(item.images) ? item.images.join('\n') : '';
+      document.getElementById('srvVideo').value = item.video_url || '';
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function resetServiceForm() {
+      document.getElementById('serviceForm').reset();
+      document.getElementById('editServiceId').value = '';
+      document.getElementById('serviceFormTitle').textContent = '➕ إضافة قاعة أو خدمة جديدة';
+    }
+
+    async function deleteService(id) {
+      if (!confirm('هل أنت متأكد من حذف هذه الخدمة نهائياً؟')) return;
+      const { error } = await db.from('app_services').delete().eq('id', id);
+      if (error) return alert('تعذر الحذف: ' + error.message);
+      await loadServices();
+    }
+
+    async function loadBookings() {
+      const { data, error } = await db.from('app_bookings').select('*').order('created_at', { ascending: false });
+      if (!error && data) {
+        bookingsData = data;
+        document.getElementById('statBookings').textContent = bookingsData.length;
+        document.getElementById('statPending').textContent = bookingsData.filter(b => (b.status || 'pending') === 'pending').length;
+        renderBookingsTable();
+      }
+    }
+
+    function renderBookingsTable() {
+      const tbody = document.getElementById('bookingsTableBody');
+      if (!bookingsData.length) {
+        tbody.innerHTML = '<tr><td colspan="6" class="p-4 text-center text-slate-400">لا توجد حجوزات مسجلة حالياً.</td></tr>';
+        return;
+      }
+      tbody.innerHTML = bookingsData.map(b => `
+        <tr>
+          <td class="p-3 font-bold">${b.customer_name || b.name || '-'}</td>
+          <td class="p-3">${b.phone || '-'}</td>
+          <td class="p-3">${b.service_name || '-'}</td>
+          <td class="p-3">${b.event_date || '-'}</td>
+          <td class="p-3">
+            <select onchange="updateBookingStatus('${b.id}', this.value)" class="border border-slate-300 rounded-lg px-2 py-1">
+              <option value="pending" ${b.status === 'pending' ? 'selected' : ''}>قيد المراجعة</option>
+              <option value="confirmed" ${b.status === 'confirmed' ? 'selected' : ''}>مؤكد</option>
+              <option value="cancelled" ${b.status === 'cancelled' ? 'selected' : ''}>ملغي</option>
+            </select>
+          </td>
+          <td class="p-3">
+            <button onclick="deleteBooking('${b.id}')" class="text-red-600 font-bold">حذف</button>
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    async function updateBookingStatus(id, status) {
+      await db.from('app_bookings').update({ status }).eq('id', id);
+      await loadBookings();
+    }
+
+    async function deleteBooking(id) {
+      if (!confirm('حذف سجل الحجز؟')) return;
+      await db.from('app_bookings').delete().eq('id', id);
+      await loadBookings();
+    }
+
+    async function loadSettings() {
+      const { data } = await db.from('app_settings').select('*').limit(1).maybeSingle();
+      if (data) {
+        document.getElementById('settingWhatsapp').value = data.whatsapp || '';
+        document.getElementById('settingBanner').value = data.banner_text || '';
+      }
+    }
+
+    document.getElementById('settingsForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const payload = {
+        id: 1,
+        whatsapp: document.getElementById('settingWhatsapp').value.trim(),
+        banner_text: document.getElementById('settingBanner').value.trim()
+      };
+      const { error } = await db.from('app_settings').upsert(payload);
+      if (error) return alert('خطأ في حفظ الإعدادات: ' + error.message);
+      alert('تم تحديث الإعدادات بنجاح');
+    });
+
+    initApp();
+  </script>
+</body>
+</html>
