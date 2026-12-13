@@ -1573,7 +1573,6 @@
     <!-- ========================================== -->
     <!-- المنطق البرمجي والبيانات (JavaScript)       -->
     <!-- ========================================== -->
-    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
     <script>
         // إعداد اتصال Supabase (المفتاح Publishable عام ومناسب للمتصفح)
         const SUPABASE_URL = 'https://xoitchhqkpvrpltgxlai.supabase.co';
@@ -2309,10 +2308,41 @@
         // ==========================================
         // تسجيل دخول الإدارة واستعادة كلمة المرور عبر Supabase Auth
         // ==========================================
+        // تحميل مكتبة Supabase مع بديل تلقائي إذا تعذر الوصول إلى CDN الأول.
+        let supabaseLibraryPromise = null;
+        function ensureSupabaseLibrary() {
+            if (window.supabase && typeof window.supabase.createClient === 'function') return Promise.resolve(true);
+            if (supabaseLibraryPromise) return supabaseLibraryPromise;
+            supabaseLibraryPromise = new Promise((resolve) => {
+                const sources = [
+                    'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2',
+                    'https://unpkg.com/@supabase/supabase-js@2'
+                ];
+                let index = 0;
+                const tryNext = () => {
+                    if (window.supabase && typeof window.supabase.createClient === 'function') return resolve(true);
+                    if (index >= sources.length) return resolve(false);
+                    const script = document.createElement('script');
+                    script.src = sources[index++];
+                    script.async = true;
+                    script.onload = () => {
+                        if (window.supabase && typeof window.supabase.createClient === 'function') resolve(true);
+                        else tryNext();
+                    };
+                    script.onerror = tryNext;
+                    document.head.appendChild(script);
+                };
+                tryNext();
+            });
+            return supabaseLibraryPromise;
+        }
+
         async function initializeSupabaseAuth() {
             try {
-                if (!window.supabase || !window.supabase.createClient) {
-                    console.error('Supabase JS library did not load');
+                const libraryReady = await ensureSupabaseLibrary();
+                if (!libraryReady) {
+                    console.error('Supabase JS library failed to load from both CDNs.');
+                    if (window.location.hash === '#admin') openAdminAuth('login', 'تعذر تحميل مكتبة تسجيل الدخول. تأكد من اتصال الإنترنت أو جرّب تعطيل مانع الإعلانات.');
                     return;
                 }
                 supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
@@ -2382,17 +2412,26 @@
         // تسجيل دخول المدير باستخدام Google عبر Supabase OAuth.
         // لا يتم منح صلاحية الإدارة إلا للبريد المحدد أعلاه.
         async function signInWithGoogle() {
-            if (!supabaseClient) {
-                setAuthMessage('خدمة تسجيل الدخول غير متاحة حاليًا. أعد تحميل الصفحة.', true);
-                return;
+            try {
+                if (!supabaseClient) {
+                    const ready = await ensureSupabaseLibrary();
+                    if (ready) supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
+                }
+                if (!supabaseClient) {
+                    setAuthMessage('لم يتم تحميل خدمة تسجيل الدخول. حدّث الصفحة وتأكد من اتصال الإنترنت.', true);
+                    return;
+                }
+                setAuthMessage('جاري تحويلك إلى Google لتسجيل الدخول...');
+                const redirectTo = window.location.origin + window.location.pathname + '#admin';
+                const { error } = await supabaseClient.auth.signInWithOAuth({
+                    provider: 'google',
+                    options: { redirectTo }
+                });
+                if (error) setAuthMessage('تعذر بدء تسجيل الدخول باستخدام Google: ' + error.message, true);
+            } catch (error) {
+                console.error('Google sign-in failed:', error);
+                setAuthMessage('تعذر بدء تسجيل الدخول: ' + (error?.message || 'خطأ غير معروف'), true);
             }
-            setAuthMessage('جاري تحويلك إلى Google لتسجيل الدخول...');
-            const redirectTo = window.location.origin + window.location.pathname + '#admin';
-            const { error } = await supabaseClient.auth.signInWithOAuth({
-                provider: 'google',
-                options: { redirectTo }
-            });
-            if (error) setAuthMessage('تعذر بدء تسجيل الدخول باستخدام Google: ' + error.message, true);
         }
 
         function openAdminAuth(mode = 'login', message = '') {
