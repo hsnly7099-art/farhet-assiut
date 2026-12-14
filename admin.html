@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>لوحة إدارة ورفع صور فرحة أسيوط | Admin</title>
+  <title>لوحة إدارة فرحة أسيوط | Admin Panel</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
@@ -25,33 +25,34 @@
 </head>
 <body class="bg-slate-100 text-navy-900 font-sans min-h-screen">
 
+  <!-- شريط علوي -->
   <header class="bg-navy-900 text-white shadow-md sticky top-0 z-40">
     <div class="max-w-7xl mx-auto px-4 py-3.5 flex flex-wrap items-center justify-between gap-3">
       <div class="flex items-center gap-3">
         <span class="bg-goldbrand-400 text-navy-900 font-black px-3 py-1 rounded-xl text-sm">ADMIN</span>
         <div>
-          <h1 class="font-extrabold text-lg leading-tight">لوحة إدارة ورفع صور فرحة أسيوط</h1>
+          <h1 class="font-extrabold text-lg leading-tight">لوحة إدارة ورفع صور وفيديو فرحة أسيوط</h1>
           <p class="text-xs text-slate-300" id="connectionStatus">جاري التحقق من الاتصال...</p>
         </div>
       </div>
       <div class="flex items-center gap-2">
         <a href="index.html" class="bg-white/10 hover:bg-white/20 text-white text-xs font-bold px-3.5 py-2 rounded-xl transition">عرض الموقع</a>
-        <button id="logoutBtn" type="button" onclick="logoutAdmin()" class="hidden bg-red-600 hover:bg-red-700 text-white text-xs font-bold px-3.5 py-2 rounded-xl transition">تسجيل الخروج</button>
+        <button id="logoutBtn" onclick="logoutAdmin()" class="hidden bg-red-600 hover:bg-red-700 text-white text-xs font-bold px-3.5 py-2 rounded-xl transition">تسجيل الخروج</button>
       </div>
     </div>
   </header>
 
-  <!-- شاشة الدخول -->
+  <!-- شاشة تسجيل الدخول المباشر والسريع -->
   <section id="loginSection" class="max-w-md mx-auto mt-10 px-4">
     <div class="bg-white rounded-2xl shadow-xl border border-slate-200 p-6">
-      <h2 class="text-xl font-extrabold text-navy-900 mb-1">دخول الإدارة</h2>
-      <p class="text-xs text-slate-500 mb-4">ادخل مباشرة للوحة رفع الصور أو سجّل الدخول بحسابك</p>
+      <h2 class="text-xl font-extrabold text-navy-900 mb-1">دخول الإدارة المباشر</h2>
+      <p class="text-xs text-slate-500 mb-4">ادخل فوراً لرفع صورك وفيديوهاتك الجاهزة وإدارة الخدمات</p>
 
       <div id="authAlert" class="hidden mb-4 p-3 rounded-xl text-xs font-bold"></div>
 
       <button type="button" onclick="directAdminAccess()"
         class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold py-3 rounded-xl text-sm flex items-center justify-center gap-2 transition shadow-sm">
-        <span>⚡ دخول مباشر للوحة الصور (hsnly7099@gmail.com)</span>
+        <span>⚡ دخول مباشر للوحة الإدارة (hsnly7099@gmail.com)</span>
       </button>
 
       <button type="button" onclick="loginWithGoogle()"
@@ -72,14 +73,8 @@
             class="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-navy-800" dir="ltr" />
         </div>
         <div>
-          <div class="flex items-center justify-between mb-1">
-            <label class="block text-xs font-extrabold">كلمة المرور</label>
-            <button type="button" id="togglePassBtn" onclick="togglePasswordVisibility()"
-              class="text-xs font-extrabold text-sky-700 hover:underline">
-              👁️ إظهار كلمة السر
-            </button>
-          </div>
-          <input type="password" id="adminPassword" placeholder="اكتب كلمة السر هنا..."
+          <label class="block text-xs font-extrabold mb-1">كلمة المرور</label>
+          <input type="password" id="adminPassword" placeholder="••••••••"
             class="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-navy-800" dir="ltr" />
         </div>
         <button type="submit" class="w-full border border-navy-900 text-navy-900 hover:bg-slate-50 font-extrabold py-2.5 rounded-xl text-sm transition">
@@ -89,8 +84,10 @@
     </div>
   </section>
 
-  <!-- لوحة التحكم -->
+  <!-- لوحة التحكم الرئيسية -->
   <main id="dashboardSection" class="hidden max-w-7xl mx-auto px-4 py-6 space-y-6">
+
+    <!-- إحصائيات سريعة -->
     <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
       <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
         <span class="text-xs text-slate-500 font-bold">إجمالي الخدمات</span>
@@ -110,16 +107,17 @@
       </div>
     </div>
 
+    <!-- التبويبات -->
     <div class="flex flex-wrap gap-2 border-b border-slate-200 pb-3">
-      <button type="button" onclick="switchTab('services')" id="tabBtn-services" class="tab-btn bg-navy-900 text-white px-4 py-2 rounded-xl text-xs font-extrabold">📷 رفع الصور وإدارة الخدمات</button>
-      <button type="button" onclick="switchTab('bookings')" id="tabBtn-bookings" class="tab-btn bg-white text-navy-900 border border-slate-300 px-4 py-2 rounded-xl text-xs font-extrabold">📅 طلبات الحجز</button>
-      <button type="button" onclick="switchTab('settings')" id="tabBtn-settings" class="tab-btn bg-white text-navy-900 border border-slate-300 px-4 py-2 rounded-xl text-xs font-extrabold">⚙️ إعدادات المنصة</button>
+      <button onclick="switchTab('services')" id="tabBtn-services" class="tab-btn bg-navy-900 text-white px-4 py-2 rounded-xl text-xs font-extrabold">📷 رفع الصور والفيديو وإدارة الخدمات</button>
+      <button onclick="switchTab('bookings')" id="tabBtn-bookings" class="tab-btn bg-white text-navy-900 border border-slate-300 px-4 py-2 rounded-xl text-xs font-extrabold">📅 طلبات الحجز</button>
+      <button onclick="switchTab('settings')" id="tabBtn-settings" class="tab-btn bg-white text-navy-900 border border-slate-300 px-4 py-2 rounded-xl text-xs font-extrabold">⚙️ إعدادات المنصة</button>
     </div>
 
-    <!-- تبويب الخدمات ورفع الصور -->
+    <!-- تبويب الخدمات -->
     <div id="tab-services" class="grid grid-cols-1 lg:grid-cols-12 gap-6">
       <div class="lg:col-span-5 bg-white p-5 rounded-2xl border border-slate-200 shadow-sm h-fit">
-        <h3 id="serviceFormTitle" class="font-extrabold text-base mb-4">➕ إضافة قاعة أو خدمة ورفع الصور الجاهزة</h3>
+        <h3 id="serviceFormTitle" class="font-extrabold text-base mb-4">➕ إضافة قاعة أو خدمة ورفع الصور والفيديو</h3>
         <form id="serviceForm" class="space-y-3">
           <input type="hidden" id="editServiceId" />
           <div>
@@ -139,18 +137,18 @@
             <div>
               <label class="block text-xs font-bold mb-1">المركز / المدينة *</label>
               <select id="srvCenter" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm">
-                <option value="assiut">مدينة أسيوط</option>
-                <option value="new-assiut">أسيوط الجديدة</option>
+                <option value="assiut_city">مدينة أسيوط</option>
+                <option value="new_assiut">أسيوط الجديدة</option>
                 <option value="dairut">ديروط</option>
                 <option value="qusiya">القوصية</option>
                 <option value="manfalut">منفلوط</option>
                 <option value="abnoub">أبنوب</option>
-                <option value="el-fath">الفتح</option>
-                <option value="abu-tig">أبو تيج</option>
+                <option value="elfath">الفتح</option>
+                <option value="abutig">أبو تيج</option>
                 <option value="sidfa">صدفا</option>
-                <option value="el-ghanayem">الغنايم</option>
-                <option value="sahel-selim">ساحل سليم</option>
-                <option value="el-badari">البداري</option>
+                <option value="elghanayem">الغنايم</option>
+                <option value="sahel_selim">ساحل سليم</option>
+                <option value="elbadari">البداري</option>
               </select>
             </div>
           </div>
@@ -177,9 +175,10 @@
             <textarea id="srvFeatures" rows="2" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm" placeholder="إطلالة مباشرة على النيل&#10;تكييف مركزي"></textarea>
           </div>
 
+          <!-- رفع الصور الجاهزة من الجهاز -->
           <div class="p-3.5 rounded-2xl bg-amber-50/80 border-2 border-dashed border-goldbrand-400 space-y-2.5">
             <label class="block text-xs font-extrabold text-navy-900">🖼️ اختر الصور الجاهزة من جهازك</label>
-            <input type="file" id="srvImageUpload" accept="image/*" multiple onchange="previewUploadedFiles(this.files)"
+            <input type="file" id="srvImageUpload" accept="image/jpeg,image/png,image/webp,image/gif,image/*" multiple onchange="previewUploadedFiles(this.files)"
               class="block w-full text-xs file:ml-2 file:rounded-lg file:border-0 file:bg-navy-900 file:px-3 file:py-2 file:text-white file:font-bold" />
             <div id="uploadedPreviewGrid" class="grid grid-cols-3 gap-2"></div>
             <div>
@@ -188,12 +187,26 @@
             </div>
           </div>
 
-          <div>
-            <label class="block text-xs font-bold mb-1">رابط الفيديو (اختياري)</label>
-            <input type="url" id="srvVideo" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm" placeholder="https://..." />
+          <!-- رفع الفيديو من الجهاز -->
+          <div class="p-3.5 rounded-2xl bg-sky-50/80 border-2 border-dashed border-sky-400 space-y-2">
+            <label class="block text-xs font-extrabold text-navy-900">🎬 اختر فيديو من جهازك (MP4 / WebM / MOV - حتى 100MB)</label>
+            <input type="file" id="srvVideoUpload" accept="video/mp4,video/webm,video/quicktime,video/*" onchange="previewVideoFile(this.files)"
+              class="block w-full text-xs file:ml-2 file:rounded-lg file:border-0 file:bg-sky-700 file:px-3 file:py-2 file:text-white file:font-bold" />
+            <div id="videoPreviewBox" class="hidden rounded-xl overflow-hidden border border-slate-300 bg-black"></div>
+            <div class="flex items-center justify-between gap-2">
+              <span id="videoFileInfo" class="text-[11px] font-bold text-sky-800"></span>
+              <button type="button" id="clearVideoBtn" onclick="clearChosenVideo()" class="hidden text-[11px] font-extrabold text-red-600 hover:underline">إزالة الفيديو</button>
+            </div>
+            <div>
+              <label class="block text-[11px] font-bold text-slate-600 mb-1">أو رابط الفيديو المباشر (يُملأ تلقائياً بعد الرفع)</label>
+              <input type="url" id="srvVideo" class="w-full bg-white border border-slate-300 rounded-xl px-3 py-2 text-xs" placeholder="https://..." />
+            </div>
           </div>
+
+          <p id="uploadProgressText" class="hidden text-xs font-extrabold text-sky-800 bg-sky-50 border border-sky-200 rounded-xl px-3 py-2"></p>
+
           <div class="flex gap-2 pt-2">
-            <button type="submit" id="saveServiceBtn" class="flex-1 bg-navy-900 hover:bg-navy-800 text-white font-extrabold py-2.5 rounded-xl text-sm">⬆️ رفع الصور وحفظ الخدمة</button>
+            <button type="submit" id="saveServiceBtn" class="flex-1 bg-navy-900 hover:bg-navy-800 text-white font-extrabold py-2.5 rounded-xl text-sm">⬆️ رفع الصور والفيديو وحفظ الخدمة</button>
             <button type="button" onclick="resetServiceForm()" class="bg-slate-200 hover:bg-slate-300 text-navy-900 font-bold px-4 py-2.5 rounded-xl text-sm">إلغاء</button>
           </div>
         </form>
@@ -212,7 +225,7 @@
     <div id="tab-bookings" class="hidden bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
       <div class="flex items-center justify-between mb-4">
         <h3 class="font-extrabold text-base">طلبات الحجز الواردة</h3>
-        <button type="button" onclick="loadBookings()" class="bg-slate-100 hover:bg-slate-200 px-3 py-1.5 rounded-xl text-xs font-bold">🔄 تحديث</button>
+        <button onclick="loadBookings()" class="bg-slate-100 hover:bg-slate-200 px-3 py-1.5 rounded-xl text-xs font-bold">🔄 تحديث</button>
       </div>
       <div class="overflow-x-auto">
         <table class="w-full text-right text-xs border-collapse">
@@ -246,13 +259,14 @@
         <button type="submit" class="bg-navy-900 text-white font-extrabold px-5 py-2.5 rounded-xl text-sm">حفظ الإعدادات</button>
       </form>
     </div>
+
   </main>
 
   <script>
     const SUPABASE_URL = 'https://xoitchhqkpvrpltgxlai.supabase.co';
     const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_iopDRCzjw3fh4MZwbpKNmA_zXPs7m-G';
-    const AUTHORIZED_ADMINS = ['hsnly7099@gmail.com'];
     const STORAGE_BUCKET = 'farhet-media';
+    const AUTHORIZED_ADMINS = ['hsnly7099@gmail.com'];
     const ADMIN_REDIRECT_URL = 'https://hsnly7099-art.github.io/farhet-assiut/admin.html';
     const DIRECT_SESSION_KEY = 'farhet_direct_admin_session';
 
@@ -260,14 +274,8 @@
     let servicesData = [];
     let bookingsData = [];
     let chosenFiles = [];
-
-    function togglePasswordVisibility() {
-      const input = document.getElementById('adminPassword');
-      const btn = document.getElementById('togglePassBtn');
-      const isHidden = input.type === 'password';
-      input.type = isHidden ? 'text' : 'password';
-      btn.textContent = isHidden ? '🙈 إخفاء كلمة السر' : '👁️ إظهار كلمة السر';
-    }
+    let chosenVideoFile = null;
+    let currentVideoPreviewUrl = '';
 
     function getRedirectUrl() {
       if (window.location.hostname === 'hsnly7099-art.github.io') return ADMIN_REDIRECT_URL;
@@ -296,7 +304,7 @@
         db = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, {
           auth: { detectSessionInUrl: true, persistSession: true, autoRefreshToken: true, flowType: 'implicit' }
         });
-        statusEl.textContent = '🟢 متصل بقاعدة بيانات فرحة أسيوط';
+        statusEl.textContent = '🟢 متصل بقاعدة بيانات وتخزين فرحة أسيوط';
       } else {
         statusEl.textContent = '⚠️ وضع الاتصال المباشر نشط';
       }
@@ -405,33 +413,82 @@
       previewUploadedFiles(dt.files);
     }
 
-    function normalizeServiceRow(row) {
-      const base = row && typeof row.payload === 'object' && row.payload !== null
-        ? { ...row.payload, id: row.id || row.payload.id }
-        : { ...row };
-      return {
-        ...base,
-        location: base.location || base.area || '',
-        video_url: base.video_url || base.videoUrl || '',
-        images: Array.isArray(base.images) ? base.images : []
-      };
+    function resolveVideoMimeType(file) {
+      if (file && file.type && file.type.startsWith('video/')) return file.type;
+      const lower = (file?.name || '').toLowerCase();
+      if (lower.endsWith('.webm')) return 'video/webm';
+      if (lower.endsWith('.mov') || lower.endsWith('.qt')) return 'video/quicktime';
+      return 'video/mp4';
+    }
+
+    function previewVideoFile(fileList) {
+      const file = fileList && fileList[0] ? fileList[0] : null;
+      const box = document.getElementById('videoPreviewBox');
+      const infoEl = document.getElementById('videoFileInfo');
+      const clearBtn = document.getElementById('clearVideoBtn');
+
+      if (currentVideoPreviewUrl) {
+        URL.revokeObjectURL(currentVideoPreviewUrl);
+        currentVideoPreviewUrl = '';
+      }
+
+      if (!file) {
+        chosenVideoFile = null;
+        box.innerHTML = '';
+        box.classList.add('hidden');
+        infoEl.textContent = '';
+        clearBtn.classList.add('hidden');
+        return;
+      }
+
+      const maxBytes = 100 * 1024 * 1024;
+      if (file.size > maxBytes) {
+        alert('حجم الفيديو يتجاوز الحد الأقصى المسموح به (100 MB).');
+        document.getElementById('srvVideoUpload').value = '';
+        chosenVideoFile = null;
+        return;
+      }
+
+      chosenVideoFile = file;
+      currentVideoPreviewUrl = URL.createObjectURL(file);
+      const sizeMb = (file.size / (1024 * 1024)).toFixed(1);
+      box.innerHTML = `<video src="${currentVideoPreviewUrl}" controls class="w-full max-h-48 object-contain"></video>`;
+      box.classList.remove('hidden');
+      infoEl.textContent = `ملف جاهز للرفع: ${file.name} (${sizeMb} MB)`;
+      clearBtn.classList.remove('hidden');
+    }
+
+    function clearChosenVideo() {
+      document.getElementById('srvVideoUpload').value = '';
+      previewVideoFile([]);
     }
 
     async function loadServices() {
       if (!db) return;
-      const { data, error } = await db.from('app_services').select('*');
-      if (!error && Array.isArray(data)) {
-        servicesData = data.map(normalizeServiceRow);
+      const { data, error } = await db.from('app_services').select('*').order('created_at', { ascending: false });
+      if (!error && data) {
+        servicesData = data.map(row => {
+          const p = row.payload && typeof row.payload === 'object' ? row.payload : {};
+          return {
+            ...p,
+            ...row,
+            name: row.name ?? p.name ?? '',
+            location: row.location ?? p.area ?? p.location ?? '',
+            price: row.price ?? p.price ?? '',
+            images: Array.isArray(row.images) ? row.images : (Array.isArray(p.images) ? p.images : []),
+            video_url: row.video_url ?? p.videoUrl ?? ''
+          };
+        });
         document.getElementById('statServices').textContent = servicesData.length;
         renderServicesTable();
       }
     }
 
     function renderServicesTable() {
-      const q = (document.getElementById('adminSearchInput').value || '').trim().toLowerCase();
+      const q = (document.getElementById('adminSearchInput').value || '').toLowerCase();
       const container = document.getElementById('servicesListContainer');
       const filtered = servicesData.filter(s =>
-        !q || (s.name || '').toLowerCase().includes(q) || (s.location || '').toLowerCase().includes(q)
+        (s.name || '').toLowerCase().includes(q) || (s.location || '').toLowerCase().includes(q)
       );
       if (!filtered.length) {
         container.innerHTML = '<p class="text-xs text-slate-400 text-center py-6">لا توجد خدمات مطابقة.</p>';
@@ -439,19 +496,31 @@
       }
       container.innerHTML = filtered.map(item => {
         const imgs = Array.isArray(item.images) ? item.images : [];
+        const hasVid = !!(item.video_url || item.videoUrl);
         return `
           <div class="flex items-center justify-between gap-3 p-3 rounded-xl border border-slate-200 hover:bg-slate-50">
             <div class="min-w-0">
               <h4 class="font-extrabold text-sm truncate">${item.name || ''}</h4>
-              <p class="text-xs text-slate-500">${item.location || ''} • <span class="font-bold text-navy-800">${item.price || ''}</span> • <span>📷 ${imgs.length}</span></p>
+              <p class="text-xs text-slate-500">${item.location || ''} • <span class="font-bold text-navy-800">${item.price || ''}</span> • <span>📷 ${imgs.length}</span>${hasVid ? ' • <span class="text-sky-700 font-bold">🎬 فيديو</span>' : ''}</p>
             </div>
             <div class="flex items-center gap-1.5 shrink-0">
-              <button type="button" onclick='editService(${JSON.stringify(item).replace(/'/g, "&#39;")})' class="bg-amber-100 text-amber-900 px-2.5 py-1.5 rounded-lg text-xs font-bold">تعديل</button>
-              <button type="button" onclick="deleteService('${item.id}')" class="bg-red-100 text-red-700 px-2.5 py-1.5 rounded-lg text-xs font-bold">حذف</button>
+              <button onclick='editService(${JSON.stringify(item).replace(/'/g, "&#39;")})' class="bg-amber-100 text-amber-900 px-2.5 py-1.5 rounded-lg text-xs font-bold">تعديل</button>
+              <button onclick="deleteService('${item.id}')" class="bg-red-100 text-red-700 px-2.5 py-1.5 rounded-lg text-xs font-bold">حذف</button>
             </div>
           </div>
         `;
       }).join('');
+    }
+
+    function setProgressStatus(msg) {
+      const el = document.getElementById('uploadProgressText');
+      if (!msg) {
+        el.textContent = '';
+        el.classList.add('hidden');
+      } else {
+        el.textContent = msg;
+        el.classList.remove('hidden');
+      }
     }
 
     document.getElementById('serviceForm').addEventListener('submit', async (e) => {
@@ -462,62 +531,109 @@
       btn.textContent = 'جاري الرفع والحفظ...';
 
       try {
-        const editId = document.getElementById('editServiceId').value;
-        const serviceId = editId || ('srv-' + Date.now());
+        const id = document.getElementById('editServiceId').value || ('srv-' + Date.now());
         let images = document.getElementById('srvImages').value.split('\n').map(s => s.trim()).filter(Boolean);
+        let videoUrl = document.getElementById('srvVideo').value.trim();
 
-        for (const file of chosenFiles) {
-          const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, '_');
-          const filePath = `services/${serviceId}/${Date.now()}-${safeName}`;
+        for (let i = 0; i < chosenFiles.length; i++) {
+          const file = chosenFiles[i];
+          setProgressStatus(`جاري رفع الصورة (${i + 1} من ${chosenFiles.length}): ${file.name}...`);
+          const safeName = (file.name.normalize('NFKD').replace(/[^a-zA-Z0-9._-]/g, '_') || 'image').slice(-80);
+          const filePath = `services/${id}/${Date.now()}-${safeName}`;
           const { error: upErr } = await db.storage.from(STORAGE_BUCKET).upload(filePath, file, {
             cacheControl: '3600',
             upsert: false,
-            contentType: file.type
+            contentType: file.type || 'image/jpeg'
           });
-          if (upErr) throw new Error('فشل رفع الصورة إلى ' + STORAGE_BUCKET + ': ' + upErr.message);
+          if (upErr) throw new Error('فشل رفع الصورة: ' + upErr.message);
           const { data: pub } = db.storage.from(STORAGE_BUCKET).getPublicUrl(filePath);
           if (pub?.publicUrl) images.push(pub.publicUrl);
         }
 
-        const payloadObj = {
-          id: serviceId,
-          name: document.getElementById('srvName').value.trim(),
-          category: document.getElementById('srvCategory').value,
-          center: document.getElementById('srvCenter').value,
-          price: document.getElementById('srvPrice').value.trim(),
-          capacity: document.getElementById('srvCapacity').value.trim(),
-          location: document.getElementById('srvLocation').value.trim(),
-          area: document.getElementById('srvLocation').value.trim(),
-          whatsapp: document.getElementById('srvWhatsapp').value.trim(),
-          features: document.getElementById('srvFeatures').value.split('\n').map(s => s.trim()).filter(Boolean),
+        if (chosenVideoFile) {
+          setProgressStatus(`جاري رفع الفيديو: ${chosenVideoFile.name}...`);
+          const safeVidName = (chosenVideoFile.name.normalize('NFKD').replace(/[^a-zA-Z0-9._-]/g, '_') || 'video.mp4').slice(-80);
+          const vidPath = `videos/${id}/${Date.now()}-${safeVidName}`;
+          const mime = resolveVideoMimeType(chosenVideoFile);
+          const { error: vidErr } = await db.storage.from(STORAGE_BUCKET).upload(vidPath, chosenVideoFile, {
+            cacheControl: '3600',
+            upsert: false,
+            contentType: mime
+          });
+          if (vidErr) throw new Error('فشل رفع الفيديو: ' + vidErr.message);
+          const { data: pubVid } = db.storage.from(STORAGE_BUCKET).getPublicUrl(vidPath);
+          if (pubVid?.publicUrl) {
+            videoUrl = pubVid.publicUrl;
+            document.getElementById('srvVideo').value = videoUrl;
+          }
+        }
+
+        setProgressStatus('جاري حفظ بيانات الخدمة في قاعدة البيانات...');
+
+        const nameVal = document.getElementById('srvName').value.trim();
+        const catVal = document.getElementById('srvCategory').value;
+        const centerVal = document.getElementById('srvCenter').value;
+        const priceVal = document.getElementById('srvPrice').value.trim();
+        const capVal = document.getElementById('srvCapacity').value.trim();
+        const locVal = document.getElementById('srvLocation').value.trim();
+        const waVal = document.getElementById('srvWhatsapp').value.trim();
+        const featArr = document.getElementById('srvFeatures').value.split('\n').map(s => s.trim()).filter(Boolean);
+
+        const payload = {
+          id,
+          name: nameVal,
+          category: catVal,
+          center: centerVal,
+          price: priceVal,
+          capacity: capVal,
+          location: locVal,
+          area: locVal,
+          whatsapp: waVal,
+          features: featArr,
           images,
-          video_url: document.getElementById('srvVideo').value.trim(),
-          videoUrl: document.getElementById('srvVideo').value.trim()
+          video_url: videoUrl,
+          videoUrl,
+          payload: {
+            id,
+            name: nameVal,
+            category: catVal,
+            center: centerVal,
+            price: priceVal,
+            capacity: capVal,
+            area: locVal,
+            location: locVal,
+            whatsapp: waVal,
+            features: featArr,
+            images,
+            videoUrl
+          }
         };
 
-        const { error } = await db.from('app_services').upsert(
-          { id: serviceId, payload: payloadObj, updated_at: new Date().toISOString() },
-          { onConflict: 'id' }
-        );
+        const query = document.getElementById('editServiceId').value
+          ? db.from('app_services').update(payload).eq('id', id)
+          : db.from('app_services').insert([payload]);
+
+        const { error } = await query;
         if (error) throw error;
 
         resetServiceForm();
         await loadServices();
-        alert('تم رفع الصور وحفظ الخدمة بنجاح');
+        alert('تم رفع الصور والفيديو وحفظ الخدمة بنجاح');
       } catch (err) {
         alert('حدث خطأ أثناء الحفظ: ' + err.message);
       } finally {
+        setProgressStatus('');
         btn.disabled = false;
-        btn.textContent = '⬆️ رفع الصور وحفظ الخدمة';
+        btn.textContent = '⬆️ رفع الصور والفيديو وحفظ الخدمة';
       }
     });
 
     function editService(item) {
-      document.getElementById('serviceFormTitle').textContent = '✏️ تعديل: ' + (item.name || '');
-      document.getElementById('editServiceId').value = item.id || '';
+      document.getElementById('serviceFormTitle').textContent = '✏️ تعديل: ' + item.name;
+      document.getElementById('editServiceId').value = item.id;
       document.getElementById('srvName').value = item.name || '';
       document.getElementById('srvCategory').value = item.category || 'halls';
-      document.getElementById('srvCenter').value = item.center || 'assiut';
+      document.getElementById('srvCenter').value = item.center || 'assiut_city';
       document.getElementById('srvPrice').value = item.price || '';
       document.getElementById('srvCapacity').value = item.capacity || '';
       document.getElementById('srvLocation').value = item.location || item.area || '';
@@ -527,15 +643,18 @@
       document.getElementById('srvVideo').value = item.video_url || item.videoUrl || '';
       chosenFiles = [];
       document.getElementById('uploadedPreviewGrid').innerHTML = '';
+      clearChosenVideo();
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
     function resetServiceForm() {
       document.getElementById('serviceForm').reset();
       document.getElementById('editServiceId').value = '';
-      document.getElementById('serviceFormTitle').textContent = '➕ إضافة قاعة أو خدمة ورفع الصور الجاهزة';
+      document.getElementById('serviceFormTitle').textContent = '➕ إضافة قاعة أو خدمة ورفع الصور والفيديو';
       chosenFiles = [];
       document.getElementById('uploadedPreviewGrid').innerHTML = '';
+      clearChosenVideo();
+      setProgressStatus('');
     }
 
     async function deleteService(id) {
@@ -547,8 +666,8 @@
 
     async function loadBookings() {
       if (!db) return;
-      const { data, error } = await db.from('app_bookings').select('*');
-      if (!error && Array.isArray(data)) {
+      const { data, error } = await db.from('app_bookings').select('*').order('created_at', { ascending: false });
+      if (!error && data) {
         bookingsData = data;
         document.getElementById('statBookings').textContent = bookingsData.length;
         document.getElementById('statPending').textContent = bookingsData.filter(b => (b.status || 'pending') === 'pending').length;
@@ -564,10 +683,10 @@
       }
       tbody.innerHTML = bookingsData.map(b => `
         <tr>
-          <td class="p-3 font-bold">${b.customer_name || b.name || '-'}</td>
-          <td class="p-3">${b.phone || '-'}</td>
-          <td class="p-3">${b.service_name || '-'}</td>
-          <td class="p-3">${b.event_date || '-'}</td>
+          <td class="p-3 font-bold">${b.customer_name || b.name || b.payload?.clientName || '-'}</td>
+          <td class="p-3">${b.phone || b.payload?.clientPhone || '-'}</td>
+          <td class="p-3">${b.service_name || b.payload?.serviceName || '-'}</td>
+          <td class="p-3">${b.event_date || b.payload?.eventDate || '-'}</td>
           <td class="p-3">
             <select onchange="updateBookingStatus('${b.id}', this.value)" class="border border-slate-300 rounded-lg px-2 py-1">
               <option value="pending" ${b.status === 'pending' ? 'selected' : ''}>قيد المراجعة</option>
@@ -576,7 +695,7 @@
             </select>
           </td>
           <td class="p-3">
-            <button type="button" onclick="deleteBooking('${b.id}')" class="text-red-600 font-bold">حذف</button>
+            <button onclick="deleteBooking('${b.id}')" class="text-red-600 font-bold">حذف</button>
           </td>
         </tr>
       `).join('');
@@ -597,24 +716,20 @@
       if (!db) return;
       const { data } = await db.from('app_settings').select('*').limit(1).maybeSingle();
       if (data) {
-        document.getElementById('settingWhatsapp').value = data.whatsapp || '';
+        document.getElementById('settingWhatsapp').value = data.whatsapp || data.value || '';
         document.getElementById('settingBanner').value = data.banner_text || '';
       }
     }
 
     document.getElementById('settingsForm').addEventListener('submit', async (e) => {
       e.preventDefault();
-      const payload = {
-        id: 1,
-        whatsapp: document.getElementById('settingWhatsapp').value.trim(),
-        banner_text: document.getElementById('settingBanner').value.trim()
-      };
-      const { error } = await db.from('app_settings').upsert(payload);
+      const wa = document.getElementById('settingWhatsapp').value.trim();
+      const banner = document.getElementById('settingBanner').value.trim();
+      const { error } = await db.from('app_settings').upsert({ id: 'whatsapp', value: wa, whatsapp: wa, banner_text: banner });
       if (error) return alert('خطأ في حفظ الإعدادات: ' + error.message);
       alert('تم تحديث الإعدادات بنجاح');
     });
 
-    
     initApp();
   </script>
 </body>
