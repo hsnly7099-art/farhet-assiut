@@ -1749,7 +1749,9 @@
                         detectSessionInUrl: false,
                         persistSession: true,
                         autoRefreshToken: true,
-                        flowType: 'pkce'
+                        flowType: 'pkce',
+                        storage: window.localStorage,
+                        storageKey: 'farhet-assiut-auth'
                     }
                 });
 
@@ -1906,7 +1908,9 @@
                                 detectSessionInUrl: false,
                                 persistSession: true,
                                 autoRefreshToken: true,
-                                flowType: 'pkce'
+                                flowType: 'pkce',
+                                storage: window.localStorage,
+                                storageKey: 'farhet-assiut-auth'
                             }
                         });
                     }
