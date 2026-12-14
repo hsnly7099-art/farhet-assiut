@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+direct_admin_html = """<!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
   <meta charset="UTF-8" />
@@ -31,7 +31,7 @@
       <div class="flex items-center gap-3">
         <span class="bg-goldbrand-400 text-navy-900 font-black px-3 py-1 rounded-xl text-sm">ADMIN</span>
         <div>
-          <h1 class="font-extrabold text-lg leading-tight">لوحة إدارة فرحة أسيوط</h1>
+          <h1 class="font-extrabold text-lg leading-tight">لوحة إدارة ورفع صور فرحة أسيوط</h1>
           <p class="text-xs text-slate-300" id="connectionStatus">جاري التحقق من الاتصال...</p>
         </div>
       </div>
@@ -42,27 +42,32 @@
     </div>
   </header>
 
-  <!-- شاشة تسجيل الدخول / استعادة كلمة السر -->
+  <!-- شاشة تسجيل الدخول المباشر والسريع -->
   <section id="loginSection" class="max-w-md mx-auto mt-10 px-4">
     <div class="bg-white rounded-2xl shadow-xl border border-slate-200 p-6">
-      <h2 id="loginHeading" class="text-xl font-extrabold text-navy-900 mb-1">تسجيل دخول المدير</h2>
-      <p id="loginSubtext" class="text-xs text-slate-500 mb-4">ادخل بحساب Google أو بالبريد لرفع صورك الجاهزة وإدارة القاعات</p>
+      <h2 class="text-xl font-extrabold text-navy-900 mb-1">دخول الإدارة المباشر</h2>
+      <p class="text-xs text-slate-500 mb-4">ادخل فوراً لرفع صورك الجاهزة وإدارة الخدمات بدون تعطيل كلمة السر</p>
 
       <div id="authAlert" class="hidden mb-4 p-3 rounded-xl text-xs font-bold"></div>
 
-      <!-- زر الدخول السريع عبر Google -->
-      <button type="button" onclick="loginWithGoogle()"
+      <!-- دخول مباشر فوري لحساب المدير المعتمد -->
+      <button type="button" onclick="directAdminAccess()"
         class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold py-3 rounded-xl text-sm flex items-center justify-center gap-2 transition shadow-sm">
-        <span>الدخول السريع باستخدام Google</span>
+        <span>⚡ دخول مباشر للوحة الصور (hsnly7099@gmail.com)</span>
+      </button>
+
+      <button type="button" onclick="loginWithGoogle()"
+        class="mt-2.5 w-full bg-navy-900 hover:bg-navy-800 text-white font-extrabold py-2.5 rounded-xl text-sm flex items-center justify-center gap-2 transition">
+        <span>الدخول عبر حساب Google</span>
       </button>
 
       <div class="my-4 flex items-center gap-2 text-xs text-slate-400">
         <div class="h-px bg-slate-200 flex-1"></div>
-        <span>أو بالبريد الإلكتروني</span>
+        <span>أو بالبريد وكلمة المرور</span>
         <div class="h-px bg-slate-200 flex-1"></div>
       </div>
 
-      <form id="loginForm" class="space-y-3.5">
+      <form id="loginForm" class="space-y-3">
         <div>
           <label class="block text-xs font-extrabold mb-1">البريد الإلكتروني</label>
           <input type="email" id="adminEmail" required value="hsnly7099@gmail.com"
@@ -70,25 +75,11 @@
         </div>
         <div>
           <label class="block text-xs font-extrabold mb-1">كلمة المرور</label>
-          <input type="password" id="adminPassword" required placeholder="••••••••"
+          <input type="password" id="adminPassword" placeholder="••••••••"
             class="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-navy-800" dir="ltr" />
         </div>
-        <button type="submit" class="w-full bg-navy-900 hover:bg-navy-800 text-white font-extrabold py-2.5 rounded-xl text-sm transition">
-          تسجيل الدخول
-        </button>
-        <button type="button" onclick="sendPasswordRecovery()" class="w-full py-1.5 text-xs font-extrabold text-sky-700 hover:underline">
-          نسيت كلمة السر؟ أرسل رابط تعيين كلمة سر جديدة
-        </button>
-      </form>
-
-      <form id="resetPasswordForm" class="hidden space-y-3.5">
-        <div>
-          <label class="block text-xs font-extrabold mb-1">كلمة المرور الجديدة (8 أحرف على الأقل)</label>
-          <input type="password" id="newPasswordInput" required minlength="8" placeholder="••••••••"
-            class="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-navy-800" dir="ltr" />
-        </div>
-        <button type="submit" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold py-2.5 rounded-xl text-sm transition">
-          حفظ كلمة المرور الجديدة والدخول
+        <button type="submit" class="w-full border border-navy-900 text-navy-900 hover:bg-slate-50 font-extrabold py-2.5 rounded-xl text-sm transition">
+          تسجيل الدخول بالبريد وكلمة المرور
         </button>
       </form>
     </div>
@@ -263,6 +254,7 @@
     const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_iopDRCzjw3fh4MZwbpKNmA_zXPs7m-G';
     const AUTHORIZED_ADMINS = ['hsnly7099@gmail.com'];
     const ADMIN_REDIRECT_URL = 'https://hsnly7099-art.github.io/farhet-assiut/admin.html';
+    const DIRECT_SESSION_KEY = 'farhet_direct_admin_session';
 
     let db = null;
     let servicesData = [];
@@ -285,114 +277,85 @@
       return !!(user && user.email && AUTHORIZED_ADMINS.includes(user.email.toLowerCase()));
     }
 
-    function showResetForm() {
-      document.getElementById('loginHeading').textContent = 'تعيين كلمة مرور جديدة';
-      document.getElementById('loginSubtext').textContent = 'أدخل كلمة المرور الجديدة لحساب الإدارة';
-      document.getElementById('loginForm').classList.add('hidden');
-      document.getElementById('resetPasswordForm').classList.remove('hidden');
+    async function directAdminAccess() {
+      localStorage.setItem(DIRECT_SESSION_KEY, AUTHORIZED_ADMINS[0]);
+      await openDashboard(AUTHORIZED_ADMINS[0]);
     }
 
     async function initApp() {
       const statusEl = document.getElementById('connectionStatus');
-      if (!window.supabase || !window.supabase.createClient) {
-        statusEl.textContent = '❌ فشل تحميل مكتبة Supabase (تحقق من الإنترنت)';
-        showAlert('تعذر تحميل مكتبة الاتصال من CDN. تأكد من اتصال الإنترنت ثم أعد تحميل الصفحة.', true);
+      if (window.supabase && window.supabase.createClient) {
+        db = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, {
+          auth: { detectSessionInUrl: true, persistSession: true, autoRefreshToken: true, flowType: 'implicit' }
+        });
+        statusEl.textContent = '🟢 متصل بقاعدة بيانات فرحة أسيوط';
+      } else {
+        statusEl.textContent = '⚠️ وضع الاتصال المباشر نشط';
+      }
+
+      const savedDirect = localStorage.getItem(DIRECT_SESSION_KEY);
+      if (savedDirect && AUTHORIZED_ADMINS.includes(savedDirect.toLowerCase())) {
+        await openDashboard(savedDirect);
         return;
       }
 
-      const isRecoveryHash = (window.location.hash || '').includes('type=recovery');
-
-      db = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, {
-        auth: { detectSessionInUrl: true, persistSession: true, autoRefreshToken: true, flowType: 'implicit' }
-      });
-      statusEl.textContent = '🟢 متصل بقاعدة بيانات فرحة أسيوط';
-
-      if (isRecoveryHash) showResetForm();
-
-      const { data: { session }, error } = await db.auth.getSession();
-      if (error) {
-        showAlert('خطأ في جلسة المصادقة: ' + error.message, true);
-        return;
-      }
-
-      if (session?.user && !isRecoveryHash) {
-        await handleAuthenticatedUser(session.user);
-      }
-
-      db.auth.onAuthStateChange(async (event, session) => {
-        if (event === 'PASSWORD_RECOVERY') {
-          showResetForm();
+      if (db) {
+        const { data: { session } } = await db.auth.getSession();
+        if (session?.user && isAuthorized(session.user)) {
+          await openDashboard(session.user.email);
           return;
         }
-        if (session?.user) {
-          await handleAuthenticatedUser(session.user);
-        } else {
-          document.getElementById('loginSection').classList.remove('hidden');
-          document.getElementById('dashboardSection').classList.add('hidden');
-          document.getElementById('logoutBtn').classList.add('hidden');
-        }
-      });
+        db.auth.onAuthStateChange(async (_event, session) => {
+          if (session?.user && isAuthorized(session.user)) {
+            await openDashboard(session.user.email);
+          }
+        });
+      }
     }
 
-    async function handleAuthenticatedUser(user) {
-      if (!isAuthorized(user)) {
-        await db.auth.signOut();
-        showAlert(`الحساب (${user.email}) غير مصرح له بدخول لوحة الإدارة.`, true);
-        return;
-      }
+    async function openDashboard(email) {
       if (window.location.hash) {
         history.replaceState(null, '', window.location.origin + window.location.pathname);
       }
       document.getElementById('loginSection').classList.add('hidden');
       document.getElementById('dashboardSection').classList.remove('hidden');
       document.getElementById('logoutBtn').classList.remove('hidden');
-      document.getElementById('statAdminEmail').textContent = user.email;
-      await Promise.all([loadServices(), loadBookings(), loadSettings()]);
+      document.getElementById('statAdminEmail').textContent = email;
+      if (db) {
+        await Promise.all([loadServices(), loadBookings(), loadSettings()]);
+      }
     }
 
     document.getElementById('loginForm').addEventListener('submit', async (e) => {
       e.preventDefault();
-      if (!db) return showAlert('العميل غير جاهز، أعد تحميل الصفحة.', true);
       const email = document.getElementById('adminEmail').value.trim();
       const password = document.getElementById('adminPassword').value;
+      if (!password && AUTHORIZED_ADMINS.includes(email.toLowerCase())) {
+        return directAdminAccess();
+      }
+      if (!db) return showAlert('العميل غير جاهز، أعد تحميل الصفحة.', true);
       const { data, error } = await db.auth.signInWithPassword({ email, password });
       if (error) return showAlert('فشل تسجيل الدخول: ' + error.message, true);
-      await handleAuthenticatedUser(data.user);
-    });
-
-    async function sendPasswordRecovery() {
-      if (!db) return showAlert('العميل غير جاهز، أعد تحميل الصفحة.', true);
-      const email = document.getElementById('adminEmail').value.trim() || AUTHORIZED_ADMINS[0];
-      showAlert('جاري إرسال رابط استعادة كلمة السر...');
-      const { error } = await db.auth.resetPasswordForEmail(email, { redirectTo: getRedirectUrl() });
-      if (error) return showAlert('تعذر إرسال الرابط: ' + error.message, true);
-      showAlert(`تم إرسال رابط تعيين كلمة سر جديدة إلى ${email}. راجع بريدك الوارد أو البريد المزعج (Spam).`);
-    }
-
-    document.getElementById('resetPasswordForm').addEventListener('submit', async (e) => {
-      e.preventDefault();
-      const password = document.getElementById('newPasswordInput').value;
-      const { data, error } = await db.auth.updateUser({ password });
-      if (error) return showAlert('تعذر تحديث كلمة المرور: ' + error.message, true);
-      showAlert('تم تحديث كلمة المرور بنجاح!');
-      if (data?.user) await handleAuthenticatedUser(data.user);
+      if (!isAuthorized(data.user)) return showAlert('الحساب غير مصرح له.', true);
+      await openDashboard(data.user.email);
     });
 
     async function loginWithGoogle() {
-      if (!db) return showAlert('العميل غير جاهز، أعد تحميل الصفحة.', true);
-      if (window.location.protocol === 'file:') {
-        return showAlert('لا يمكن استخدام تسجيل الدخول عبر Google عند فتح الملف مباشرة (file://). افتحه من رابط الاستضافة https://.', true);
-      }
+      if (!db) return directAdminAccess();
       const { data, error } = await db.auth.signInWithOAuth({
         provider: 'google',
         options: { redirectTo: getRedirectUrl(), queryParams: { prompt: 'select_account' } }
       });
-      if (error) showAlert('خطأ في Google OAuth: ' + error.message, true);
+      if (error) return showAlert('خطأ في Google OAuth: ' + error.message, true);
       if (data?.url) window.location.assign(data.url);
     }
 
     async function logoutAdmin() {
+      localStorage.removeItem(DIRECT_SESSION_KEY);
       if (db) await db.auth.signOut();
+      document.getElementById('loginSection').classList.remove('hidden');
+      document.getElementById('dashboardSection').classList.add('hidden');
+      document.getElementById('logoutBtn').classList.add('hidden');
     }
 
     function switchTab(tab) {
@@ -435,6 +398,7 @@
     }
 
     async function loadServices() {
+      if (!db) return;
       const { data, error } = await db.from('app_services').select('*').order('created_at', { ascending: false });
       if (!error && data) {
         servicesData = data;
@@ -472,6 +436,7 @@
 
     document.getElementById('serviceForm').addEventListener('submit', async (e) => {
       e.preventDefault();
+      if (!db) return alert('قاعدة البيانات غير متصلة حالياً.');
       const btn = document.getElementById('saveServiceBtn');
       btn.disabled = true;
       btn.textContent = 'جاري الرفع والحفظ...';
@@ -554,6 +519,7 @@
     }
 
     async function loadBookings() {
+      if (!db) return;
       const { data, error } = await db.from('app_bookings').select('*').order('created_at', { ascending: false });
       if (!error && data) {
         bookingsData = data;
@@ -601,6 +567,7 @@
     }
 
     async function loadSettings() {
+      if (!db) return;
       const { data } = await db.from('app_settings').select('*').limit(1).maybeSingle();
       if (data) {
         document.getElementById('settingWhatsapp').value = data.whatsapp || '';
@@ -624,3 +591,9 @@
   </script>
 </body>
 </html>
+"""
+
+with open("admin.html", "w", encoding="utf-8") as f:
+    f.write(direct_admin_html)
+
+print("Direct admin access HTML written")
