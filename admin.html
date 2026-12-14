@@ -42,44 +42,55 @@
     </div>
   </header>
 
-  <!-- شاشة تسجيل الدخول -->
-  <section id="loginSection" class="max-w-md mx-auto mt-12 px-4">
+  <!-- شاشة تسجيل الدخول / استعادة كلمة السر -->
+  <section id="loginSection" class="max-w-md mx-auto mt-10 px-4">
     <div class="bg-white rounded-2xl shadow-xl border border-slate-200 p-6">
-      <h2 class="text-xl font-extrabold text-navy-900 mb-1">تسجيل دخول المدير</h2>
-      <p class="text-xs text-slate-500 mb-5">ادخل بحساب الإدارة المعتمد لإدارة القاعات والخدمات والحجوزات</p>
-
-      <div id="protocolWarning" class="hidden mb-4 p-3 rounded-xl bg-amber-50 border border-amber-300 text-amber-900 text-xs leading-relaxed">
-        <strong>تنبيه:</strong> أنت تفتح الملف مباشرة من الجهاز (<code>file://</code>). تسجيل الدخول عبر <strong>Google</strong> يتطلب فتح الملف عبر خادم محلي (<code>http://localhost</code>) أو رابط استضافة (<code>https://</code>)، بينما يمكنك الدخول بالبريد وكلمة المرور مباشرة.
-      </div>
+      <h2 id="loginHeading" class="text-xl font-extrabold text-navy-900 mb-1">تسجيل دخول المدير</h2>
+      <p id="loginSubtext" class="text-xs text-slate-500 mb-4">ادخل بحساب Google أو بالبريد لرفع صورك الجاهزة وإدارة القاعات</p>
 
       <div id="authAlert" class="hidden mb-4 p-3 rounded-xl text-xs font-bold"></div>
+
+      <!-- زر الدخول السريع عبر Google -->
+      <button type="button" onclick="loginWithGoogle()"
+        class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold py-3 rounded-xl text-sm flex items-center justify-center gap-2 transition shadow-sm">
+        <span>الدخول السريع باستخدام Google</span>
+      </button>
+
+      <div class="my-4 flex items-center gap-2 text-xs text-slate-400">
+        <div class="h-px bg-slate-200 flex-1"></div>
+        <span>أو بالبريد الإلكتروني</span>
+        <div class="h-px bg-slate-200 flex-1"></div>
+      </div>
 
       <form id="loginForm" class="space-y-3.5">
         <div>
           <label class="block text-xs font-extrabold mb-1">البريد الإلكتروني</label>
-          <input type="email" id="adminEmail" required placeholder="hsnly7099@gmail.com"
-            class="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-navy-800" />
+          <input type="email" id="adminEmail" required value="hsnly7099@gmail.com"
+            class="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-navy-800" dir="ltr" />
         </div>
         <div>
           <label class="block text-xs font-extrabold mb-1">كلمة المرور</label>
           <input type="password" id="adminPassword" required placeholder="••••••••"
-            class="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-navy-800" />
+            class="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-navy-800" dir="ltr" />
         </div>
         <button type="submit" class="w-full bg-navy-900 hover:bg-navy-800 text-white font-extrabold py-2.5 rounded-xl text-sm transition">
           تسجيل الدخول
         </button>
+        <button type="button" onclick="sendPasswordRecovery()" class="w-full py-1.5 text-xs font-extrabold text-sky-700 hover:underline">
+          نسيت كلمة السر؟ أرسل رابط تعيين كلمة سر جديدة
+        </button>
       </form>
 
-      <div class="my-4 flex items-center gap-2 text-xs text-slate-400">
-        <div class="h-px bg-slate-200 flex-1"></div>
-        <span>أو</span>
-        <div class="h-px bg-slate-200 flex-1"></div>
-      </div>
-
-      <button type="button" onclick="loginWithGoogle()"
-        class="w-full border border-slate-300 hover:bg-slate-50 text-navy-900 font-extrabold py-2.5 rounded-xl text-sm flex items-center justify-center gap-2 transition">
-        <span>الدخول باستخدام Google</span>
-      </button>
+      <form id="resetPasswordForm" class="hidden space-y-3.5">
+        <div>
+          <label class="block text-xs font-extrabold mb-1">كلمة المرور الجديدة (8 أحرف على الأقل)</label>
+          <input type="password" id="newPasswordInput" required minlength="8" placeholder="••••••••"
+            class="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-navy-800" dir="ltr" />
+        </div>
+        <button type="submit" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold py-2.5 rounded-xl text-sm transition">
+          حفظ كلمة المرور الجديدة والدخول
+        </button>
+      </form>
     </div>
   </section>
 
@@ -108,16 +119,15 @@
 
     <!-- التبويبات -->
     <div class="flex flex-wrap gap-2 border-b border-slate-200 pb-3">
-      <button onclick="switchTab('services')" id="tabBtn-services" class="tab-btn bg-navy-900 text-white px-4 py-2 rounded-xl text-xs font-extrabold">🏛️ إدارة القاعات والخدمات</button>
+      <button onclick="switchTab('services')" id="tabBtn-services" class="tab-btn bg-navy-900 text-white px-4 py-2 rounded-xl text-xs font-extrabold">📷 رفع الصور وإدارة الخدمات</button>
       <button onclick="switchTab('bookings')" id="tabBtn-bookings" class="tab-btn bg-white text-navy-900 border border-slate-300 px-4 py-2 rounded-xl text-xs font-extrabold">📅 طلبات الحجز</button>
       <button onclick="switchTab('settings')" id="tabBtn-settings" class="tab-btn bg-white text-navy-900 border border-slate-300 px-4 py-2 rounded-xl text-xs font-extrabold">⚙️ إعدادات المنصة</button>
     </div>
 
     <!-- تبويب الخدمات -->
     <div id="tab-services" class="grid grid-cols-1 lg:grid-cols-12 gap-6">
-      <!-- نموذج إضافة / تعديل -->
       <div class="lg:col-span-5 bg-white p-5 rounded-2xl border border-slate-200 shadow-sm h-fit">
-        <h3 id="serviceFormTitle" class="font-extrabold text-base mb-4">➕ إضافة قاعة أو خدمة جديدة</h3>
+        <h3 id="serviceFormTitle" class="font-extrabold text-base mb-4">➕ إضافة قاعة أو خدمة ورفع الصور الجاهزة</h3>
         <form id="serviceForm" class="space-y-3">
           <input type="hidden" id="editServiceId" />
           <div>
@@ -129,7 +139,7 @@
               <label class="block text-xs font-bold mb-1">القسم *</label>
               <select id="srvCategory" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm">
                 <option value="halls">القاعات والأندية</option>
-                <option value="beauty">الكوافيرات والتجميل</option>
+                <option value="makeup">الكوافيرات والتجميل</option>
                 <option value="photo">الفوتوسيشن والتصوير</option>
                 <option value="zaffa">فرق الزفة والدجي</option>
               </select>
@@ -172,25 +182,32 @@
           </div>
           <div>
             <label class="block text-xs font-bold mb-1">المميزات (ميزة في كل سطر)</label>
-            <textarea id="srvFeatures" rows="3" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm" placeholder="إطلالة مباشرة على النيل&#10;تكييف مركزي&#10;كوشة حديثة"></textarea>
+            <textarea id="srvFeatures" rows="2" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm" placeholder="إطلالة مباشرة على النيل&#10;تكييف مركزي"></textarea>
           </div>
-          <div>
-            <label class="block text-xs font-bold mb-1">روابط الصور (رابط في كل سطر) أو ارفع من جهازك</label>
-            <textarea id="srvImages" rows="2" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm" placeholder="https://..."></textarea>
-            <input type="file" id="srvImageUpload" accept="image/*" multiple class="mt-1.5 text-xs" />
+
+          <!-- رفع الصور الجاهزة من الجهاز -->
+          <div class="p-3.5 rounded-2xl bg-amber-50/80 border-2 border-dashed border-goldbrand-400 space-y-2.5">
+            <label class="block text-xs font-extrabold text-navy-900">🖼️ اختر الصور الجاهزة من جهازك</label>
+            <input type="file" id="srvImageUpload" accept="image/*" multiple onchange="previewUploadedFiles(this.files)"
+              class="block w-full text-xs file:ml-2 file:rounded-lg file:border-0 file:bg-navy-900 file:px-3 file:py-2 file:text-white file:font-bold" />
+            <div id="uploadedPreviewGrid" class="grid grid-cols-3 gap-2"></div>
+            <div>
+              <label class="block text-[11px] font-bold text-slate-600 mb-1">روابط صور إضافية (رابط في كل سطر)</label>
+              <textarea id="srvImages" rows="2" class="w-full bg-white border border-slate-300 rounded-xl px-3 py-2 text-xs" placeholder="https://..."></textarea>
+            </div>
           </div>
+
           <div>
             <label class="block text-xs font-bold mb-1">رابط الفيديو (اختياري)</label>
             <input type="url" id="srvVideo" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm" placeholder="https://..." />
           </div>
           <div class="flex gap-2 pt-2">
-            <button type="submit" id="saveServiceBtn" class="flex-1 bg-navy-900 hover:bg-navy-800 text-white font-extrabold py-2.5 rounded-xl text-sm">حفظ الخدمة</button>
+            <button type="submit" id="saveServiceBtn" class="flex-1 bg-navy-900 hover:bg-navy-800 text-white font-extrabold py-2.5 rounded-xl text-sm">⬆️ رفع الصور وحفظ الخدمة</button>
             <button type="button" onclick="resetServiceForm()" class="bg-slate-200 hover:bg-slate-300 text-navy-900 font-bold px-4 py-2.5 rounded-xl text-sm">إلغاء</button>
           </div>
         </form>
       </div>
 
-      <!-- قائمة الخدمات -->
       <div class="lg:col-span-7 bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
         <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
           <h3 class="font-extrabold text-base">الخدمات المسجلة في قاعدة البيانات</h3>
@@ -245,10 +262,17 @@
     const SUPABASE_URL = 'https://xoitchhqkpvrpltgxlai.supabase.co';
     const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_iopDRCzjw3fh4MZwbpKNmA_zXPs7m-G';
     const AUTHORIZED_ADMINS = ['hsnly7099@gmail.com'];
+    const ADMIN_REDIRECT_URL = 'https://hsnly7099-art.github.io/farhet-assiut/admin.html';
 
     let db = null;
     let servicesData = [];
     let bookingsData = [];
+    let chosenFiles = [];
+
+    function getRedirectUrl() {
+      if (window.location.hostname === 'hsnly7099-art.github.io') return ADMIN_REDIRECT_URL;
+      return window.location.origin + window.location.pathname;
+    }
 
     function showAlert(msg, isError = false) {
       const el = document.getElementById('authAlert');
@@ -261,20 +285,29 @@
       return !!(user && user.email && AUTHORIZED_ADMINS.includes(user.email.toLowerCase()));
     }
 
+    function showResetForm() {
+      document.getElementById('loginHeading').textContent = 'تعيين كلمة مرور جديدة';
+      document.getElementById('loginSubtext').textContent = 'أدخل كلمة المرور الجديدة لحساب الإدارة';
+      document.getElementById('loginForm').classList.add('hidden');
+      document.getElementById('resetPasswordForm').classList.remove('hidden');
+    }
+
     async function initApp() {
       const statusEl = document.getElementById('connectionStatus');
-      if (window.location.protocol === 'file:') {
-        document.getElementById('protocolWarning').classList.remove('hidden');
-      }
-
       if (!window.supabase || !window.supabase.createClient) {
         statusEl.textContent = '❌ فشل تحميل مكتبة Supabase (تحقق من الإنترنت)';
         showAlert('تعذر تحميل مكتبة الاتصال من CDN. تأكد من اتصال الإنترنت ثم أعد تحميل الصفحة.', true);
         return;
       }
 
-      db = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
+      const isRecoveryHash = (window.location.hash || '').includes('type=recovery');
+
+      db = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, {
+        auth: { detectSessionInUrl: true, persistSession: true, autoRefreshToken: true, flowType: 'implicit' }
+      });
       statusEl.textContent = '🟢 متصل بقاعدة بيانات فرحة أسيوط';
+
+      if (isRecoveryHash) showResetForm();
 
       const { data: { session }, error } = await db.auth.getSession();
       if (error) {
@@ -282,11 +315,15 @@
         return;
       }
 
-      if (session?.user) {
+      if (session?.user && !isRecoveryHash) {
         await handleAuthenticatedUser(session.user);
       }
 
-      db.auth.onAuthStateChange(async (_event, session) => {
+      db.auth.onAuthStateChange(async (event, session) => {
+        if (event === 'PASSWORD_RECOVERY') {
+          showResetForm();
+          return;
+        }
         if (session?.user) {
           await handleAuthenticatedUser(session.user);
         } else {
@@ -302,6 +339,9 @@
         await db.auth.signOut();
         showAlert(`الحساب (${user.email}) غير مصرح له بدخول لوحة الإدارة.`, true);
         return;
+      }
+      if (window.location.hash) {
+        history.replaceState(null, '', window.location.origin + window.location.pathname);
       }
       document.getElementById('loginSection').classList.add('hidden');
       document.getElementById('dashboardSection').classList.remove('hidden');
@@ -320,17 +360,35 @@
       await handleAuthenticatedUser(data.user);
     });
 
+    async function sendPasswordRecovery() {
+      if (!db) return showAlert('العميل غير جاهز، أعد تحميل الصفحة.', true);
+      const email = document.getElementById('adminEmail').value.trim() || AUTHORIZED_ADMINS[0];
+      showAlert('جاري إرسال رابط استعادة كلمة السر...');
+      const { error } = await db.auth.resetPasswordForEmail(email, { redirectTo: getRedirectUrl() });
+      if (error) return showAlert('تعذر إرسال الرابط: ' + error.message, true);
+      showAlert(`تم إرسال رابط تعيين كلمة سر جديدة إلى ${email}. راجع بريدك الوارد أو البريد المزعج (Spam).`);
+    }
+
+    document.getElementById('resetPasswordForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const password = document.getElementById('newPasswordInput').value;
+      const { data, error } = await db.auth.updateUser({ password });
+      if (error) return showAlert('تعذر تحديث كلمة المرور: ' + error.message, true);
+      showAlert('تم تحديث كلمة المرور بنجاح!');
+      if (data?.user) await handleAuthenticatedUser(data.user);
+    });
+
     async function loginWithGoogle() {
       if (!db) return showAlert('العميل غير جاهز، أعد تحميل الصفحة.', true);
       if (window.location.protocol === 'file:') {
-        return showAlert('لا يمكن استخدام تسجيل الدخول عبر Google عند فتح الملف مباشرة (file://). ارفعه على استضافة أو شغّله عبر localhost.', true);
+        return showAlert('لا يمكن استخدام تسجيل الدخول عبر Google عند فتح الملف مباشرة (file://). افتحه من رابط الاستضافة https://.', true);
       }
-      const redirectTo = window.location.origin + window.location.pathname;
-      const { error } = await db.auth.signInWithOAuth({
+      const { data, error } = await db.auth.signInWithOAuth({
         provider: 'google',
-        options: { redirectTo }
+        options: { redirectTo: getRedirectUrl(), queryParams: { prompt: 'select_account' } }
       });
       if (error) showAlert('خطأ في Google OAuth: ' + error.message, true);
+      if (data?.url) window.location.assign(data.url);
     }
 
     async function logoutAdmin() {
@@ -345,6 +403,35 @@
           ? 'tab-btn bg-navy-900 text-white px-4 py-2 rounded-xl text-xs font-extrabold'
           : 'tab-btn bg-white text-navy-900 border border-slate-300 px-4 py-2 rounded-xl text-xs font-extrabold';
       });
+    }
+
+    function previewUploadedFiles(fileList) {
+      chosenFiles = Array.from(fileList || []);
+      const grid = document.getElementById('uploadedPreviewGrid');
+      grid.innerHTML = '';
+      chosenFiles.forEach((file, idx) => {
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+          const card = document.createElement('div');
+          card.className = 'relative aspect-square rounded-lg overflow-hidden border border-slate-300 bg-white';
+          card.innerHTML = `
+            <img src="${ev.target.result}" class="w-full h-full object-cover" />
+            <button type="button" onclick="removeChosenFile(${idx})"
+              class="absolute top-1 left-1 w-5 h-5 rounded-full bg-red-600 text-white text-[10px] font-black">✕</button>
+          `;
+          grid.appendChild(card);
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
+    function removeChosenFile(idx) {
+      chosenFiles.splice(idx, 1);
+      const dt = new DataTransfer();
+      chosenFiles.forEach(f => dt.items.add(f));
+      const input = document.getElementById('srvImageUpload');
+      input.files = dt.files;
+      previewUploadedFiles(dt.files);
     }
 
     async function loadServices() {
@@ -366,39 +453,40 @@
         container.innerHTML = '<p class="text-xs text-slate-400 text-center py-6">لا توجد خدمات مطابقة.</p>';
         return;
       }
-      container.innerHTML = filtered.map(item => `
-        <div class="flex items-center justify-between gap-3 p-3 rounded-xl border border-slate-200 hover:bg-slate-50">
-          <div class="min-w-0">
-            <h4 class="font-extrabold text-sm truncate">${item.name || ''}</h4>
-            <p class="text-xs text-slate-500">${item.location || ''} • <span class="font-bold text-navy-800">${item.price || ''}</span></p>
+      container.innerHTML = filtered.map(item => {
+        const imgs = Array.isArray(item.images) ? item.images : [];
+        return `
+          <div class="flex items-center justify-between gap-3 p-3 rounded-xl border border-slate-200 hover:bg-slate-50">
+            <div class="min-w-0">
+              <h4 class="font-extrabold text-sm truncate">${item.name || ''}</h4>
+              <p class="text-xs text-slate-500">${item.location || ''} • <span class="font-bold text-navy-800">${item.price || ''}</span> • <span>📷 ${imgs.length}</span></p>
+            </div>
+            <div class="flex items-center gap-1.5 shrink-0">
+              <button onclick='editService(${JSON.stringify(item).replace(/'/g, "&#39;")})' class="bg-amber-100 text-amber-900 px-2.5 py-1.5 rounded-lg text-xs font-bold">تعديل</button>
+              <button onclick="deleteService('${item.id}')" class="bg-red-100 text-red-700 px-2.5 py-1.5 rounded-lg text-xs font-bold">حذف</button>
+            </div>
           </div>
-          <div class="flex items-center gap-1.5 shrink-0">
-            <button onclick='editService(${JSON.stringify(item).replace(/'/g, "&#39;")})' class="bg-amber-100 text-amber-900 px-2.5 py-1.5 rounded-lg text-xs font-bold">تعديل</button>
-            <button onclick="deleteService('${item.id}')" class="bg-red-100 text-red-700 px-2.5 py-1.5 rounded-lg text-xs font-bold">حذف</button>
-          </div>
-        </div>
-      `).join('');
+        `;
+      }).join('');
     }
 
     document.getElementById('serviceForm').addEventListener('submit', async (e) => {
       e.preventDefault();
       const btn = document.getElementById('saveServiceBtn');
       btn.disabled = true;
-      btn.textContent = 'جاري الحفظ...';
+      btn.textContent = 'جاري الرفع والحفظ...';
 
       try {
         const id = document.getElementById('editServiceId').value;
         let images = document.getElementById('srvImages').value.split('\n').map(s => s.trim()).filter(Boolean);
 
-        // رفع الصور المختارة إلى Supabase Storage (farhet-media)
-        const files = document.getElementById('srvImageUpload').files;
-        for (const file of files) {
-          const filePath = `services/${Date.now()}-${file.name.replace(/\s+/g, '_')}`;
+        for (const file of chosenFiles) {
+          const safeName = file.name.replace(/\s+/g, '_');
+          const filePath = `services/${Date.now()}-${safeName}`;
           const { error: upErr } = await db.storage.from('farhet-media').upload(filePath, file);
-          if (!upErr) {
-            const { data: pub } = db.storage.from('farhet-media').getPublicUrl(filePath);
-            if (pub?.publicUrl) images.push(pub.publicUrl);
-          }
+          if (upErr) throw new Error('فشل رفع الصورة: ' + upErr.message);
+          const { data: pub } = db.storage.from('farhet-media').getPublicUrl(filePath);
+          if (pub?.publicUrl) images.push(pub.publicUrl);
         }
 
         const payload = {
@@ -423,12 +511,12 @@
 
         resetServiceForm();
         await loadServices();
-        alert('تم حفظ الخدمة بنجاح');
+        alert('تم رفع الصور وحفظ الخدمة بنجاح');
       } catch (err) {
         alert('حدث خطأ أثناء الحفظ: ' + err.message);
       } finally {
         btn.disabled = false;
-        btn.textContent = 'حفظ الخدمة';
+        btn.textContent = '⬆️ رفع الصور وحفظ الخدمة';
       }
     });
 
@@ -445,13 +533,17 @@
       document.getElementById('srvFeatures').value = Array.isArray(item.features) ? item.features.join('\n') : '';
       document.getElementById('srvImages').value = Array.isArray(item.images) ? item.images.join('\n') : '';
       document.getElementById('srvVideo').value = item.video_url || '';
+      chosenFiles = [];
+      document.getElementById('uploadedPreviewGrid').innerHTML = '';
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
     function resetServiceForm() {
       document.getElementById('serviceForm').reset();
       document.getElementById('editServiceId').value = '';
-      document.getElementById('serviceFormTitle').textContent = '➕ إضافة قاعة أو خدمة جديدة';
+      document.getElementById('serviceFormTitle').textContent = '➕ إضافة قاعة أو خدمة ورفع الصور الجاهزة';
+      chosenFiles = [];
+      document.getElementById('uploadedPreviewGrid').innerHTML = '';
     }
 
     async function deleteService(id) {
