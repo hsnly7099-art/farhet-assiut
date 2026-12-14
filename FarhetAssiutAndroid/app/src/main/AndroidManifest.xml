@@ -6,7 +6,7 @@
     <application
         android:theme="@android:style/Theme.Material.Light.NoActionBar"
         android:label="فرحة أسيوط"
-        android:icon="@mipmap/ic_launcher"
+     android:icon="@drawable/ic_launcher"
     
         android:usesCleartextTraffic="false"
         android:hardwareAccelerated="true"
