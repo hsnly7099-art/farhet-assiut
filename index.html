@@ -390,6 +390,9 @@
                 </div>
 
                 <div class="flex items-center gap-2">
+                    <button type="button" id="vpAdminEditBtn" onclick="editCurrentVenueInAdmin()" class="hidden inline-flex items-center gap-1.5 px-3 py-1.5 bg-goldbrand-100 hover:bg-goldbrand-200 text-navy-900 border border-goldbrand-400 text-xs font-extrabold rounded-xl transition">
+                        <span>✏️ تعديل</span>
+                    </button>
                     <button type="button" onclick="copyVenueLink()" class="inline-flex items-center gap-1.5 px-3 py-1.5 bg-slate-100 hover:bg-slate-200 text-navy-900 text-xs font-bold rounded-xl transition">
                         <span>🔗 نسخ الرابط</span>
                     </button>
@@ -609,6 +612,39 @@
                 </div>
             </div>
 
+            <div class="max-w-6xl mx-auto px-4 pb-4">
+                <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+                    <div class="bg-white/10 backdrop-blur-sm border border-white/15 rounded-2xl p-3.5 flex items-center justify-between">
+                        <div>
+                            <span class="block text-[11px] text-skybrand-100 font-bold">إجمالي الخدمات</span>
+                            <span id="adminKpiServicesCount" class="text-2xl font-extrabold text-goldbrand-400">0</span>
+                        </div>
+                        <span class="text-2xl">🏛️</span>
+                    </div>
+                    <div class="bg-white/10 backdrop-blur-sm border border-white/15 rounded-2xl p-3.5 flex items-center justify-between">
+                        <div>
+                            <span class="block text-[11px] text-skybrand-100 font-bold">إجمالي الحجوزات</span>
+                            <span id="adminKpiBookingsCount" class="text-2xl font-extrabold text-white">0</span>
+                        </div>
+                        <span class="text-2xl">📅</span>
+                    </div>
+                    <div class="bg-white/10 backdrop-blur-sm border border-white/15 rounded-2xl p-3.5 flex items-center justify-between">
+                        <div>
+                            <span class="block text-[11px] text-skybrand-100 font-bold">حجوزات قيد الانتظار</span>
+                            <span id="adminKpiPendingCount" class="text-2xl font-extrabold text-amber-300">0</span>
+                        </div>
+                        <span class="text-2xl">⏳</span>
+                    </div>
+                    <div class="bg-white/10 backdrop-blur-sm border border-white/15 rounded-2xl p-3.5 flex items-center justify-between">
+                        <div class="min-w-0">
+                            <span class="block text-[11px] text-skybrand-100 font-bold">حساب المدير</span>
+                            <span id="adminKpiAccountLabel" class="block text-xs sm:text-sm font-extrabold text-emerald-300 truncate" dir="ltr">hsnly7099@gmail.com</span>
+                        </div>
+                        <span class="text-2xl">🛡️</span>
+                    </div>
+                </div>
+            </div>
+
             <div class="max-w-6xl mx-auto px-4">
                 <div class="flex items-center gap-2 overflow-x-auto no-scrollbar pt-1" id="adminPageTabs">
                     <button type="button" onclick="switchAdminTab('services')" data-admintab="services" class="admin-tab-btn shrink-0 px-4 py-3 text-xs sm:text-sm font-extrabold rounded-t-xl bg-slate-50 text-navy-900 border-t border-x border-slate-200 transition">
@@ -718,6 +754,10 @@
                                 <label class="block text-xs font-bold text-navy-800 mb-1">السعة / التغطية</label>
                                 <input type="text" id="newServiceCapacity" placeholder="مثال: حتى 350 فرد" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 text-sm">
                             </div>
+                            <div>
+                                <label class="block text-xs font-bold text-navy-800 mb-1">رقم واتساب الحجز الخاص بالخدمة</label>
+                                <input type="tel" id="newServiceWhatsapp" placeholder="201020298357" dir="ltr" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 text-sm text-left">
+                            </div>
                             <div class="sm:col-span-2 lg:col-span-3">
                                 <label class="block text-xs font-bold text-navy-800 mb-1">المميزات المختصرة (افصل بفاصلة ،)</label>
                                 <input type="text" id="newServiceFeatures" required placeholder="مثال: تكييف مركزي، كوشة، بوفيه، جراج" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 text-sm">
@@ -763,13 +803,16 @@
                 <section class="bg-white p-4 sm:p-6 rounded-2xl border border-slate-200 shadow-sm">
                     <div class="flex flex-wrap items-center justify-between gap-3 mb-4 pb-3 border-b border-slate-100">
                         <h2 class="text-base sm:text-lg font-extrabold text-navy-900">إدارة وتعديل الفرق والخدمات (<span id="adminTotalCount">0</span>)</h2>
-                        <select id="adminServiceCategoryFilter" onchange="renderAdminServicesList()" class="bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs font-bold">
+                        <div class="flex flex-wrap items-center gap-2">
+                            <input type="text" id="adminServiceSearch" oninput="renderAdminServicesList()" placeholder="بحث في الخدمات..." class="bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs focus:outline-none focus:ring-2">
+                            <select id="adminServiceCategoryFilter" onchange="renderAdminServicesList()" class="bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs font-bold">
                             <option value="all">كل الفرق والخدمات</option>
                             <option value="zaffa">فرق الزفة والدجي فقط</option>
                             <option value="halls">القاعات والأندية فقط</option>
                             <option value="makeup">الكوافيرات والتجميل فقط</option>
                             <option value="photo">الفوتوسيشن والتصوير فقط</option>
                         </select>
+                        </div>
                     </div>
                     <p class="text-xs text-slate-500 mb-3">اضغط «تعديل» بجوار الفرقة لتغيير الاسم أو المركز أو السعر أو الوصف أو الصور والفيديو، ثم اضغط «حفظ التعديلات».</p>
                     <div id="adminServicesList" class="divide-y divide-slate-100 border border-slate-100 rounded-xl overflow-hidden"></div>
@@ -819,6 +862,15 @@
                         <div>
                             <h2 class="text-base sm:text-lg font-extrabold text-navy-900">سجل الحجوزات المسجلة (<span id="bookingsCountLabel">0</span>)</h2>
                             <p class="text-xs text-slate-500">تغيير الحالة إلى "مؤكد" يضيف تلقائياً علامة (✕) على اليوم في تقويم القاعة.</p>
+                        </div>
+                        <div class="flex flex-wrap items-center gap-2 w-full sm:w-auto">
+                            <input type="text" id="adminBookingSearch" oninput="renderAdminBookingsList()" placeholder="بحث باسم العميل أو الهاتف أو الخدمة..." class="flex-1 sm:w-60 bg-slate-50 border border-slate-300 rounded-xl px-3 py-1.5 text-xs focus:outline-none focus:ring-2">
+                            <select id="adminBookingStatusFilter" onchange="renderAdminBookingsList()" class="bg-slate-50 border border-slate-300 rounded-xl px-3 py-1.5 text-xs font-bold text-navy-900">
+                                <option value="all">كل الحالات</option>
+                                <option value="pending">قيد الانتظار</option>
+                                <option value="confirmed">مؤكد (✕)</option>
+                                <option value="cancelled">ملغي</option>
+                            </select>
                         </div>
                     </div>
 
@@ -2414,10 +2466,21 @@
                 pkgSelect.appendChild(opt);
             }
 
+            const vpEditBtn = document.getElementById('vpAdminEditBtn');
+            if (vpEditBtn) {
+                if (isAuthorizedAdmin()) vpEditBtn.classList.remove('hidden');
+                else vpEditBtn.classList.add('hidden');
+            }
             renderGalleryAndVideo(service);
             renderPackagesSection(service);
             renderAvailabilityCalendar(service);
             renderSimilarServices(service);
+        }
+
+        function editCurrentVenueInAdmin() {
+            if (!state.activeServiceId) return;
+            window.location.hash = 'admin';
+            editServiceInAdmin(state.activeServiceId);
         }
 
         function scrollToBookingForm(event) {
@@ -2752,7 +2815,8 @@ ${clientNotes ? `• ملاحظات: ${clientNotes}` : ''}
 
 يرجى تأكيد التوفر وتفاصيل الحجز.`;
 
-            const cleanPhone = state.adminWhatsapp.replace(/[^0-9]/g, '');
+            const rawTargetWa = (service.whatsapp && service.whatsapp.trim()) ? service.whatsapp.trim() : state.adminWhatsapp;
+            const cleanPhone = rawTargetWa.replace(/[^0-9]/g, '');
             const whatsappUrl = `https://wa.me/${cleanPhone}?text=${encodeURIComponent(message)}`;
 
             window.open(whatsappUrl, '_blank', 'noopener');
@@ -2808,6 +2872,23 @@ ${clientNotes ? `• ملاحظات: ${clientNotes}` : ''}
             showToast('تم تسجيل الخروج بنجاح');
         }
 
+        function updateAdminKpis() {
+            const totalServices = state.services.length;
+            const totalBookings = state.bookings.length;
+            const pendingBookings = state.bookings.filter(b => b.status === 'pending').length;
+            const accountLabel = (currentAdminUser && currentAdminUser.email) ? currentAdminUser.email : ADMIN_EMAIL;
+
+            const sEl = document.getElementById('adminKpiServicesCount');
+            const bEl = document.getElementById('adminKpiBookingsCount');
+            const pEl = document.getElementById('adminKpiPendingCount');
+            const aEl = document.getElementById('adminKpiAccountLabel');
+
+            if (sEl) sEl.textContent = totalServices;
+            if (bEl) bEl.textContent = totalBookings;
+            if (pEl) pEl.textContent = pendingBookings;
+            if (aEl) aEl.textContent = accountLabel;
+        }
+
         function renderAdminPage() {
             if (!isAuthorizedAdmin()) {
                 openAdminAuth('login');
@@ -2818,12 +2899,15 @@ ${clientNotes ? `• ملاحظات: ${clientNotes}` : ''}
             window.scrollTo({ top: 0, behavior: 'smooth' });
 
             document.getElementById('adminWhatsappInput').value = state.adminWhatsapp;
-            resetAdminForm();
+            if (!document.getElementById('editServiceId').value) {
+                resetAdminForm();
+            }
             populateAdminCalendarSelect();
             populateManualBookingServiceSelect();
             renderAdminServicesList();
             renderAdminBookingsList();
             updateBookingsBadge();
+            updateAdminKpis();
             switchAdminTab(state.activeAdminTab || 'services');
         }
 
@@ -2894,8 +2978,14 @@ ${clientNotes ? `• ملاحظات: ${clientNotes}` : ''}
         }
 
         function editServiceInAdmin(serviceId) {
+            if (!isAuthorizedAdmin()) {
+                openAdminAuth('login');
+                return;
+            }
             const service = state.services.find(s => s.id === serviceId);
             if (!service) return;
+
+            switchAdminTab('services');
 
             document.getElementById('editServiceId').value = service.id;
             document.getElementById('newServiceCat').value = service.category;
@@ -2904,24 +2994,49 @@ ${clientNotes ? `• ملاحظات: ${clientNotes}` : ''}
             document.getElementById('newServiceArea').value = service.area;
             document.getElementById('newServicePrice').value = service.price;
             document.getElementById('newServiceCapacity').value = service.capacity || '';
-            document.getElementById('newServiceFeatures').value = (service.features || []).join('، ');
+            document.getElementById('newServiceFeatures').value = (service.features || []).join('\n');
+            const srvWaEl = document.getElementById('newServiceWhatsapp');
+            if (srvWaEl) srvWaEl.value = service.whatsapp || '';
             document.getElementById('newServiceDescription').value = service.description || '';
             document.getElementById('newServiceImages').value = (service.images || []).join('\n');
             document.getElementById('newServiceVideo').value = service.videoUrl || '';
+
+            const imgFileInput = document.getElementById('newServiceImageFiles');
+            if (imgFileInput) imgFileInput.value = '';
+            const vidFileInput = document.getElementById('newServiceVideoFile');
+            if (vidFileInput) vidFileInput.value = '';
+            const imgPrev = document.getElementById('adminSelectedImagesPreview');
+            if (imgPrev) {
+                imgPrev.innerHTML = '';
+                (service.images || []).filter(Boolean).forEach(url => {
+                    const div = document.createElement('div');
+                    div.className = 'aspect-video rounded-lg overflow-hidden border border-slate-300 bg-white';
+                    div.innerHTML = `<img src="${url}" alt="${service.name}" class="w-full h-full object-cover">`;
+                    imgPrev.appendChild(div);
+                });
+            }
+            renderSelectedVideoPreview([]);
 
             const pkgContainer = document.getElementById('adminPackagesContainer');
             pkgContainer.innerHTML = '';
             if (service.packages && service.packages.length > 0) {
                 service.packages.forEach(p => addPackageInputRow(p));
             } else {
-                addPackageInputRow();
+                addPackageInputRow({ name: 'الباقة الاقتصادية', price: '', capacity: '', items: [] });
+                addPackageInputRow({ name: 'الباقة الذهبية', price: '', capacity: '', items: [] });
+                addPackageInputRow({ name: 'الباقة الملكية VIP', price: '', capacity: '', items: [] });
             }
 
-            document.getElementById('adminFormTitle').textContent = `تعديل: ${service.name}`;
+            const kindLabel = service.category === 'zaffa' ? 'الفرقة' : 'القاعة / الخدمة';
+            document.getElementById('adminFormTitle').textContent = `✏️ تعديل ${kindLabel}: ${service.name}`;
             document.getElementById('adminSubmitBtn').textContent = '✓ حفظ التعديلات';
             document.getElementById('cancelEditBtn').classList.remove('hidden');
 
-            document.getElementById('addServiceForm').scrollIntoView({ behavior: 'smooth' });
+            const formSection = document.getElementById('addServiceForm').closest('section') || document.getElementById('addServiceForm');
+            formSection.classList.add('ring-2', 'ring-goldbrand-400');
+            setTimeout(() => formSection.classList.remove('ring-2', 'ring-goldbrand-400'), 1800);
+            formSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            showToast(`تم فتح وضع التعديل لـ: ${service.name}`);
         }
 
         async function uploadServiceMedia(files, serviceId, mediaKind) {
@@ -2991,6 +3106,7 @@ ${clientNotes ? `• ملاحظات: ${clientNotes}` : ''}
                 const price = document.getElementById('newServicePrice').value.trim();
                 const capacity = document.getElementById('newServiceCapacity').value.trim();
                 const featuresRaw = document.getElementById('newServiceFeatures').value.trim();
+                const serviceWhatsapp = (document.getElementById('newServiceWhatsapp')?.value || '').replace(/[^0-9]/g, '');
                 const description = document.getElementById('newServiceDescription').value.trim();
                 const imagesRaw = document.getElementById('newServiceImages').value.trim();
                 let videoUrl = sanitizeMediaUrl(document.getElementById('newServiceVideo').value.trim());
@@ -2998,7 +3114,7 @@ ${clientNotes ? `• ملاحظات: ${clientNotes}` : ''}
                 const videoFile = document.getElementById('newServiceVideoFile').files?.[0] || null;
                 const serviceId = editId || ('srv_' + Date.now());
 
-                const features = featuresRaw.split(/[,،]/).map(f => f.trim()).filter(Boolean);
+                const features = featuresRaw.split(/[,،\n]/).map(f => f.trim()).filter(Boolean);
                 let images = imagesRaw.split(/\n/).map(sanitizeMediaUrl).filter(Boolean);
                 const oldService = editId ? state.services.find(s => s.id === editId) : null;
                 if (oldService) {
@@ -3041,6 +3157,7 @@ ${clientNotes ? `• ملاحظات: ${clientNotes}` : ''}
                             price,
                             capacity,
                             description,
+                            whatsapp: serviceWhatsapp,
                             features,
                             images,
                             videoUrl,
@@ -3058,6 +3175,7 @@ ${clientNotes ? `• ملاحظات: ${clientNotes}` : ''}
                         price,
                         capacity,
                         description,
+                        whatsapp: serviceWhatsapp,
                         features,
                         images,
                         videoUrl,
@@ -3248,9 +3366,15 @@ ${clientNotes ? `• ملاحظات: ${clientNotes}` : ''}
             const list = document.getElementById('adminServicesList');
             const totalCountEl = document.getElementById('adminTotalCount');
             const categoryFilter = document.getElementById('adminServiceCategoryFilter')?.value || 'all';
-            const visibleServices = categoryFilter === 'all'
-                ? state.services
-                : state.services.filter(s => s.category === categoryFilter);
+            const q = (document.getElementById('adminServiceSearch')?.value || '').trim().toLowerCase();
+            const visibleServices = state.services.filter(s => {
+                const matchCat = categoryFilter === 'all' || s.category === categoryFilter;
+                const matchQ = !q ||
+                    (s.name || '').toLowerCase().includes(q) ||
+                    (s.area || '').toLowerCase().includes(q) ||
+                    getCenterLabel(s.center).toLowerCase().includes(q);
+                return matchCat && matchQ;
+            });
             if (totalCountEl) totalCountEl.textContent = visibleServices.length;
             if (!list) return;
             list.innerHTML = '';
@@ -3397,6 +3521,7 @@ ${clientNotes ? `• ملاحظات: ${clientNotes}` : ''}
             const label = document.getElementById('bookingsCountLabel');
             if (badge) badge.textContent = pendingCount;
             if (label) label.textContent = state.bookings.length;
+            updateAdminKpis();
         }
 
         function renderAdminBookingsList() {
@@ -3410,7 +3535,24 @@ ${clientNotes ? `• ملاحظات: ${clientNotes}` : ''}
                 return;
             }
 
-            state.bookings.forEach(bk => {
+            const bq = (document.getElementById('adminBookingSearch')?.value || '').trim().toLowerCase();
+            const bStatusFilter = document.getElementById('adminBookingStatusFilter')?.value || 'all';
+            const filteredBookings = state.bookings.filter(bk => {
+                const matchSt = bStatusFilter === 'all' || bk.status === bStatusFilter;
+                const matchQ = !bq ||
+                    (bk.clientName || '').toLowerCase().includes(bq) ||
+                    (bk.clientPhone || '').toLowerCase().includes(bq) ||
+                    (bk.serviceName || '').toLowerCase().includes(bq) ||
+                    (bk.eventDate || '').toLowerCase().includes(bq);
+                return matchSt && matchQ;
+            });
+
+            if (filteredBookings.length === 0) {
+                list.innerHTML = '<div class="p-6 text-center text-sm text-slate-500 bg-slate-50 rounded-xl border border-slate-200">لا توجد حجوزات مطابقة للبحث أو التصفية الحالية.</div>';
+                return;
+            }
+
+            filteredBookings.forEach(bk => {
                 const statusMap = {
                     pending: { text: 'قيد الانتظار', cls: 'bg-amber-100 text-amber-800 border-amber-200' },
                     confirmed: { text: 'مؤكد (علامة ✕ مفعلة)', cls: 'bg-emerald-100 text-emerald-800 border-emerald-200' },
