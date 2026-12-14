@@ -1727,23 +1727,23 @@
             try {
                 const rawHash = window.location.hash || '';
                 const callbackParams = new URLSearchParams(window.location.search || '');
+                const authorizationCode = callbackParams.get('code');
                 const isAdminCallback = callbackParams.get('auth') === 'admin' || rawHash.startsWith('#admin');
                 const isRecoveryHash = rawHash.includes('type=recovery') || callbackParams.get('type') === 'recovery' || callbackParams.get('flow') === 'recovery';
-                const hasAuthError = callbackParams.has('error') || callbackParams.has('error_description') || rawHash.includes('error_description=') || rawHash.includes('error=');
+                const hasAuthTokens = !!authorizationCode || rawHash.includes('access_token=') || rawHash.includes('error_description=') || rawHash.includes('error=') || callbackParams.has('error') || callbackParams.has('error_description');
 
                 const libraryReady = await ensureSupabaseLibrary();
                 if (!libraryReady) {
                     console.error('Supabase JS library did not load from CDNs.');
-                    if (isAdminCallback) {
+                    if (isAdminCallback || rawHash.startsWith('#admin')) {
                         cleanAuthUrlHash('#admin');
-                        openAdminAuth('login', 'تعذر تحميل مكتبة تسجيل الدخول. تأكد من اتصال الإنترنت ثم أعد المحاولة.');
+                        openAdminAuth('login', 'تعذر تحميل مكتبة تسجيل الدخول. تأكد من اتصال الإنترنت أو عدم حجب jsdelivr / unpkg، ثم أعد المحاولة.');
                     } else {
                         handleRouteChange();
                     }
                     return;
                 }
 
-                // Supabase handles the OAuth PKCE callback and restores the saved session.
                 supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, {
                     auth: {
                         detectSessionInUrl: true,
@@ -1755,60 +1755,26 @@
                     }
                 });
 
-                // Register the listener before getSession so INITIAL_SESSION is not missed.
-                // Keep the callback synchronous; defer network work to avoid auth-lock deadlocks.
-                supabaseClient.auth.onAuthStateChange((event, session) => {
-                    currentAdminUser = session?.user || null;
-
-                    if (event === 'PASSWORD_RECOVERY') {
-                        Promise.resolve().then(() => openAdminAuth('reset'));
-                        return;
-                    }
-
-                    if (currentAdminUser && !isAuthorizedAdmin()) {
-                        currentAdminUser = null;
-                        Promise.resolve().then(async () => {
-                            await supabaseClient.auth.signOut();
-                            if (window.location.hash.startsWith('#admin') || callbackParams.get('auth') === 'admin') {
-                                cleanAuthUrlHash('#admin');
-                                openAdminAuth('login', 'هذا الحساب غير مصرح له بدخول لوحة الإدارة.');
-                            }
-                        });
-                        return;
-                    }
-
-                    if (currentAdminUser && isAuthorizedAdmin() &&
-                        ['SIGNED_IN', 'TOKEN_REFRESHED', 'INITIAL_SESSION'].includes(event) &&
-                        (window.location.hash.startsWith('#admin') || callbackParams.get('auth') === 'admin')) {
-                        Promise.resolve().then(async () => {
-                            cleanAuthUrlHash('#admin');
-                            closeAdminAuth();
-                            await loadServicesFromCloud();
-                            await loadBookingsFromCloud();
-                            populateCenterSelects();
-                            renderQuickCenters();
-                            renderServices();
-                            renderAdminPage();
-                        });
-                    }
-                });
-
-                if (hasAuthError) {
-                    const oauthError = callbackParams.get('error_description') || callbackParams.get('error') || 'تعذر إكمال تسجيل الدخول من Google.';
+                // Supabase handles the PKCE callback automatically because detectSessionInUrl is enabled.
+                // Do not exchange the authorization code manually; that can race with client initialization
+                // and consume the code twice. getSession() waits for Supabase auth initialization.
+                if (callbackParams.has('error') || callbackParams.has('error_description')) {
+                    const oauthError = callbackParams.get('error_description') || callbackParams.get('error');
                     cleanAuthUrlHash('#admin');
-                    openAdminAuth('login', 'رفض تسجيل الدخول: ' + oauthError);
+                    openAdminAuth('login', 'رفض Google تسجيل الدخول: ' + oauthError);
                     return;
                 }
 
-                // getSession waits for Supabase initialization and returns the persisted session.
                 const { data, error } = await supabaseClient.auth.getSession();
-                if (error) console.warn('getSession warning:', error.message);
-                currentAdminUser = data?.session?.user || currentAdminUser || null;
+                if (error) {
+                    console.warn('getSession warning:', error.message);
+                }
 
+                currentAdminUser = data?.session?.user || null;
                 if (currentAdminUser && !isAuthorizedAdmin()) {
-                    currentAdminUser = null;
                     await supabaseClient.auth.signOut();
-                    if (isAdminCallback) {
+                    currentAdminUser = null;
+                    if (rawHash.startsWith('#admin') || hasAuthTokens) {
                         cleanAuthUrlHash('#admin');
                         openAdminAuth('login', 'هذا الحساب غير مصرح له بدخول لوحة الإدارة.');
                     }
@@ -1824,6 +1790,45 @@
                 renderQuickCenters();
                 renderServices();
 
+                supabaseClient.auth.onAuthStateChange(async (event, session) => {
+                    currentAdminUser = session?.user || null;
+                    if (currentAdminUser && !isAuthorizedAdmin()) {
+                        currentAdminUser = null;
+                        await supabaseClient.auth.signOut();
+                        if (window.location.hash.startsWith('#admin') || window.location.hash.includes('access_token=')) {
+                            cleanAuthUrlHash('#admin');
+                            openAdminAuth('login', 'هذا الحساب غير مصرح له بدخول لوحة الإدارة.');
+                        }
+                        return;
+                    }
+                    if (event === 'PASSWORD_RECOVERY') {
+                        openAdminAuth('reset');
+                        return;
+                    }
+                    if ((event === 'SIGNED_IN' || event === 'TOKEN_REFRESHED') && currentAdminUser && isAuthorizedAdmin()) {
+                        cleanAuthUrlHash('#admin');
+                        closeAdminAuth();
+                        await loadServicesFromCloud();
+                        await loadBookingsFromCloud();
+                        populateCenterSelects();
+                        renderQuickCenters();
+                        renderServices();
+                        renderAdminPage();
+                    }
+                });
+
+                // The OAuth SIGNED_IN event may fire during code exchange, before
+                // onAuthStateChange is registered. Route explicitly after reading
+                // the persisted session so a successful Google callback opens admin.
+                if (isAdminCallback && isAuthorizedAdmin()) {
+                    cleanAuthUrlHash('#admin');
+                    closeAdminAuth();
+                    renderAdminPage();
+                } else if (isAdminCallback && !currentAdminUser) {
+                    cleanAuthUrlHash('#admin');
+                    openAdminAuth('login', 'تم الرجوع من Google، لكن لم يتم العثور على جلسة دخول. حاول تسجيل الدخول مرة أخرى.');
+                }
+
                 supabaseClient.channel('farhet-assiut-live')
                     .on('postgres_changes', { event: '*', schema: 'public', table: 'app_services' }, async () => {
                         if (!isAuthorizedAdmin()) {
@@ -1838,6 +1843,15 @@
 
                 if (isRecoveryHash) {
                     openAdminAuth('reset');
+                } else if (hasAuthTokens) {
+                    if (isAuthorizedAdmin()) {
+                        cleanAuthUrlHash('#admin');
+                        closeAdminAuth();
+                        renderAdminPage();
+                    } else {
+                        cleanAuthUrlHash('#admin');
+                        openAdminAuth('login', 'لم يكتمل تسجيل الدخول أو أن الحساب غير مصرح له.');
+                    }
                 } else if (isAdminCallback || window.location.hash.startsWith('#admin')) {
                     if (isAuthorizedAdmin()) {
                         cleanAuthUrlHash('#admin');
@@ -1845,18 +1859,20 @@
                         renderAdminPage();
                     } else {
                         cleanAuthUrlHash('#admin');
-                        openAdminAuth('login', 'لم يتم العثور على جلسة دخول محفوظة. سجّل الدخول مرة أخرى، وإذا تكرر الأمر سنفحص حفظ الجلسة.');
+                        openAdminAuth('login', 'لم يتم العثور على جلسة دخول صالحة. جرّب تسجيل الدخول مرة أخرى.');
                     }
                 } else {
                     handleRouteChange();
                 }
             } catch (error) {
                 console.error('Supabase authentication initialization error:', error);
-                const params = new URLSearchParams(window.location.search || '');
-                const isAdminCallback = params.get('auth') === 'admin' || window.location.hash.startsWith('#admin');
+                const failedCallbackParams = new URLSearchParams(window.location.search || '');
+                const isAdminCallback = failedCallbackParams.get('auth') === 'admin' ||
+                    failedCallbackParams.has('code') ||
+                    window.location.hash.startsWith('#admin');
                 if (isAdminCallback) {
                     cleanAuthUrlHash('#admin');
-                    openAdminAuth('login', 'تعذر استعادة جلسة الإدارة. ' + (error?.message || 'تحقق من الاتصال ثم حاول مرة أخرى.'));
+                    openAdminAuth('login', 'تعذر إكمال تسجيل الدخول. ' + (error?.message || 'تحقق من الاتصال ثم حاول مرة أخرى.'));
                 } else {
                     handleRouteChange();
                 }
