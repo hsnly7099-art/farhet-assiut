@@ -1822,6 +1822,18 @@
                     }
                 });
 
+                // The OAuth SIGNED_IN event may fire during code exchange, before
+                // onAuthStateChange is registered. Route explicitly after reading
+                // the persisted session so a successful Google callback opens admin.
+                if (isAdminCallback && isAuthorizedAdmin()) {
+                    cleanAuthUrlHash('#admin');
+                    closeAdminAuth();
+                    renderAdminPage();
+                } else if (isAdminCallback && !currentAdminUser) {
+                    cleanAuthUrlHash('#admin');
+                    openAdminAuth('login', 'تم الرجوع من Google، لكن لم يتم العثور على جلسة دخول. حاول تسجيل الدخول مرة أخرى.');
+                }
+
                 supabaseClient.channel('farhet-assiut-live')
                     .on('postgres_changes', { event: '*', schema: 'public', table: 'app_services' }, async () => {
                         if (!isAuthorizedAdmin()) {
