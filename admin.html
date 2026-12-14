@@ -1,4 +1,4 @@
-direct_admin_html = """<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
   <meta charset="UTF-8" />
@@ -25,7 +25,6 @@ direct_admin_html = """<!DOCTYPE html>
 </head>
 <body class="bg-slate-100 text-navy-900 font-sans min-h-screen">
 
-  <!-- شريط علوي -->
   <header class="bg-navy-900 text-white shadow-md sticky top-0 z-40">
     <div class="max-w-7xl mx-auto px-4 py-3.5 flex flex-wrap items-center justify-between gap-3">
       <div class="flex items-center gap-3">
@@ -42,15 +41,13 @@ direct_admin_html = """<!DOCTYPE html>
     </div>
   </header>
 
-  <!-- شاشة تسجيل الدخول المباشر والسريع -->
   <section id="loginSection" class="max-w-md mx-auto mt-10 px-4">
     <div class="bg-white rounded-2xl shadow-xl border border-slate-200 p-6">
       <h2 class="text-xl font-extrabold text-navy-900 mb-1">دخول الإدارة المباشر</h2>
-      <p class="text-xs text-slate-500 mb-4">ادخل فوراً لرفع صورك الجاهزة وإدارة الخدمات بدون تعطيل كلمة السر</p>
+      <p class="text-xs text-slate-500 mb-4">ادخل فوراً لرفع صورك الجاهزة أو أظهر كلمة السر بضغطة زر</p>
 
       <div id="authAlert" class="hidden mb-4 p-3 rounded-xl text-xs font-bold"></div>
 
-      <!-- دخول مباشر فوري لحساب المدير المعتمد -->
       <button type="button" onclick="directAdminAccess()"
         class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold py-3 rounded-xl text-sm flex items-center justify-center gap-2 transition shadow-sm">
         <span>⚡ دخول مباشر للوحة الصور (hsnly7099@gmail.com)</span>
@@ -74,8 +71,14 @@ direct_admin_html = """<!DOCTYPE html>
             class="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-navy-800" dir="ltr" />
         </div>
         <div>
-          <label class="block text-xs font-extrabold mb-1">كلمة المرور</label>
-          <input type="password" id="adminPassword" placeholder="••••••••"
+          <div class="flex items-center justify-between mb-1">
+            <label class="block text-xs font-extrabold">كلمة المرور</label>
+            <button type="button" id="togglePassBtn" onclick="togglePasswordVisibility()"
+              class="text-xs font-extrabold text-sky-700 hover:underline">
+              👁️ إظهار كلمة السر
+            </button>
+          </div>
+          <input type="password" id="adminPassword" placeholder="اكتب كلمة السر هنا..."
             class="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-navy-800" dir="ltr" />
         </div>
         <button type="submit" class="w-full border border-navy-900 text-navy-900 hover:bg-slate-50 font-extrabold py-2.5 rounded-xl text-sm transition">
@@ -85,10 +88,7 @@ direct_admin_html = """<!DOCTYPE html>
     </div>
   </section>
 
-  <!-- لوحة التحكم الرئيسية -->
   <main id="dashboardSection" class="hidden max-w-7xl mx-auto px-4 py-6 space-y-6">
-
-    <!-- إحصائيات سريعة -->
     <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
       <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
         <span class="text-xs text-slate-500 font-bold">إجمالي الخدمات</span>
@@ -108,14 +108,12 @@ direct_admin_html = """<!DOCTYPE html>
       </div>
     </div>
 
-    <!-- التبويبات -->
     <div class="flex flex-wrap gap-2 border-b border-slate-200 pb-3">
       <button onclick="switchTab('services')" id="tabBtn-services" class="tab-btn bg-navy-900 text-white px-4 py-2 rounded-xl text-xs font-extrabold">📷 رفع الصور وإدارة الخدمات</button>
       <button onclick="switchTab('bookings')" id="tabBtn-bookings" class="tab-btn bg-white text-navy-900 border border-slate-300 px-4 py-2 rounded-xl text-xs font-extrabold">📅 طلبات الحجز</button>
       <button onclick="switchTab('settings')" id="tabBtn-settings" class="tab-btn bg-white text-navy-900 border border-slate-300 px-4 py-2 rounded-xl text-xs font-extrabold">⚙️ إعدادات المنصة</button>
     </div>
 
-    <!-- تبويب الخدمات -->
     <div id="tab-services" class="grid grid-cols-1 lg:grid-cols-12 gap-6">
       <div class="lg:col-span-5 bg-white p-5 rounded-2xl border border-slate-200 shadow-sm h-fit">
         <h3 id="serviceFormTitle" class="font-extrabold text-base mb-4">➕ إضافة قاعة أو خدمة ورفع الصور الجاهزة</h3>
@@ -176,7 +174,6 @@ direct_admin_html = """<!DOCTYPE html>
             <textarea id="srvFeatures" rows="2" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm" placeholder="إطلالة مباشرة على النيل&#10;تكييف مركزي"></textarea>
           </div>
 
-          <!-- رفع الصور الجاهزة من الجهاز -->
           <div class="p-3.5 rounded-2xl bg-amber-50/80 border-2 border-dashed border-goldbrand-400 space-y-2.5">
             <label class="block text-xs font-extrabold text-navy-900">🖼️ اختر الصور الجاهزة من جهازك</label>
             <input type="file" id="srvImageUpload" accept="image/*" multiple onchange="previewUploadedFiles(this.files)"
@@ -208,7 +205,6 @@ direct_admin_html = """<!DOCTYPE html>
       </div>
     </div>
 
-    <!-- تبويب الحجوزات -->
     <div id="tab-bookings" class="hidden bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
       <div class="flex items-center justify-between mb-4">
         <h3 class="font-extrabold text-base">طلبات الحجز الواردة</h3>
@@ -231,7 +227,6 @@ direct_admin_html = """<!DOCTYPE html>
       </div>
     </div>
 
-    <!-- تبويب الإعدادات -->
     <div id="tab-settings" class="hidden bg-white p-5 rounded-2xl border border-slate-200 shadow-sm max-w-xl">
       <h3 class="font-extrabold text-base mb-4">إعدادات التواصل العامة للمنصة</h3>
       <form id="settingsForm" class="space-y-3">
@@ -246,7 +241,6 @@ direct_admin_html = """<!DOCTYPE html>
         <button type="submit" class="bg-navy-900 text-white font-extrabold px-5 py-2.5 rounded-xl text-sm">حفظ الإعدادات</button>
       </form>
     </div>
-
   </main>
 
   <script>
@@ -260,6 +254,14 @@ direct_admin_html = """<!DOCTYPE html>
     let servicesData = [];
     let bookingsData = [];
     let chosenFiles = [];
+
+    function togglePasswordVisibility() {
+      const input = document.getElementById('adminPassword');
+      const btn = document.getElementById('togglePassBtn');
+      const isHidden = input.type === 'password';
+      input.type = isHidden ? 'text' : 'password';
+      btn.textContent = isHidden ? '🙈 إخفاء كلمة السر' : '👁️ إظهار كلمة السر';
+    }
 
     function getRedirectUrl() {
       if (window.location.hostname === 'hsnly7099-art.github.io') return ADMIN_REDIRECT_URL;
@@ -591,9 +593,3 @@ direct_admin_html = """<!DOCTYPE html>
   </script>
 </body>
 </html>
-"""
-
-with open("admin.html", "w", encoding="utf-8") as f:
-    f.write(direct_admin_html)
-
-print("Direct admin access HTML written")
