@@ -3671,5 +3671,15 @@ ${clientNotes ? `• ملاحظات: ${clientNotes}` : ''}
             }, 3000);
         }
     </script>
+<script>
+if ('serviceWorker' in navigator) {
+    window.addEventListener('load', function () {
+        navigator.serviceWorker.register('./sw.js')
+            .catch(function (error) {
+                console.error('Service Worker Error:', error);
+            });
+    });
+}
+</script>
 </body>
 </html>
