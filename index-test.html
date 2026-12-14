@@ -1755,16 +1755,18 @@
                     }
                 });
 
-                // In PKCE mode, explicitly exchange the one-time callback code before reading the session.
-                // This avoids relying on implicit URL-fragment tokens and makes the callback deterministic.
+                // In PKCE mode, exchange the callback code and retain the returned session.
+                // Reading the session only from storage immediately afterwards can race with persistence.
+                let callbackSession = null;
                 if (authorizationCode) {
-                    const { error: exchangeError } = await supabaseClient.auth.exchangeCodeForSession(authorizationCode);
+                    const { data: exchangeData, error: exchangeError } = await supabaseClient.auth.exchangeCodeForSession(authorizationCode);
                     if (exchangeError) {
                         console.error('Google OAuth code exchange failed:', exchangeError);
                         cleanAuthUrlHash('#admin');
                         openAdminAuth('login', 'تعذر إكمال تسجيل الدخول من Google: ' + exchangeError.message);
                         return;
                     }
+                    callbackSession = exchangeData?.session || null;
                 } else if (callbackParams.has('error') || callbackParams.has('error_description')) {
                     const oauthError = callbackParams.get('error_description') || callbackParams.get('error');
                     cleanAuthUrlHash('#admin');
@@ -1777,7 +1779,8 @@
                     console.warn('getSession warning:', error.message);
                 }
 
-                currentAdminUser = data?.session?.user || null;
+                // Prefer the session returned directly by the OAuth exchange; fall back to persisted storage.
+                currentAdminUser = (callbackSession || data?.session)?.user || null;
                 if (currentAdminUser && !isAuthorizedAdmin()) {
                     await supabaseClient.auth.signOut();
                     currentAdminUser = null;
