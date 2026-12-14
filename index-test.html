@@ -1735,10 +1735,12 @@
                 const libraryReady = await ensureSupabaseLibrary();
                 if (!libraryReady) {
                     console.error('Supabase JS library did not load from CDNs.');
-                    if (rawHash.startsWith('#admin')) {
-                        openAdminAuth('login', 'تعذر تحميل مكتبة تسجيل الدخول. تأكد من اتصال الإنترنت أو عدم حجب jsdelivr / unpkg.');
+                    if (isAdminCallback || rawHash.startsWith('#admin')) {
+                        cleanAuthUrlHash('#admin');
+                        openAdminAuth('login', 'تعذر تحميل مكتبة تسجيل الدخول. تأكد من اتصال الإنترنت أو عدم حجب jsdelivr / unpkg، ثم أعد المحاولة.');
+                    } else {
+                        handleRouteChange();
                     }
-                    handleRouteChange();
                     return;
                 }
 
@@ -1857,8 +1859,15 @@
                 }
             } catch (error) {
                 console.error('Supabase authentication initialization error:', error);
-                if (window.location.hash.startsWith('#admin')) {
-                    openAdminAuth('login', 'تعذر الاتصال بخدمة تسجيل الدخول. تحقق من اتصال الإنترنت ثم أعد المحاولة.');
+                const failedCallbackParams = new URLSearchParams(window.location.search || '');
+                const isAdminCallback = failedCallbackParams.get('auth') === 'admin' ||
+                    failedCallbackParams.has('code') ||
+                    window.location.hash.startsWith('#admin');
+                if (isAdminCallback) {
+                    cleanAuthUrlHash('#admin');
+                    openAdminAuth('login', 'تعذر إكمال تسجيل الدخول. ' + (error?.message || 'تحقق من الاتصال ثم حاول مرة أخرى.'));
+                } else {
+                    handleRouteChange();
                 }
             }
         }
