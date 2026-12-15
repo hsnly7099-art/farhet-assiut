@@ -4,8 +4,6 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>فرحة أسيوط | دليل وحجز مناسبات أسيوط ومراكزها</title>
-   <link rel="manifest" href="./manifest.json">
-<meta name="theme-color" content="#0f233c">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
@@ -392,9 +390,6 @@
                 </div>
 
                 <div class="flex items-center gap-2">
-                    <button type="button" id="vpAdminEditBtn" onclick="editCurrentVenueInAdmin()" class="hidden inline-flex items-center gap-1.5 px-3 py-1.5 bg-goldbrand-100 hover:bg-goldbrand-200 text-navy-900 border border-goldbrand-400 text-xs font-extrabold rounded-xl transition">
-                        <span>✏️ تعديل</span>
-                    </button>
                     <button type="button" onclick="copyVenueLink()" class="inline-flex items-center gap-1.5 px-3 py-1.5 bg-slate-100 hover:bg-slate-200 text-navy-900 text-xs font-bold rounded-xl transition">
                         <span>🔗 نسخ الرابط</span>
                     </button>
@@ -594,6 +589,20 @@
     <!-- 3. صفحة الإدارة المتكاملة (#admin)        -->
     <!-- ========================================== -->
     <div id="adminPageView" class="hidden">
+        <section class="max-w-6xl mx-auto px-4 pt-4">
+            <div class="rounded-2xl border-2 border-emerald-300 bg-emerald-50 p-4 sm:p-5 shadow-sm">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <div>
+                        <h2 class="text-base sm:text-lg font-extrabold text-emerald-900">🔔 تنبيهات الحجوزات الجديدة</h2>
+                        <p class="text-xs sm:text-sm text-emerald-800 mt-1">فعّل التنبيهات ليتم فحص الحجوزات الجديدة تلقائياً كل 20 ثانية أثناء فتح لوحة الإدارة.</p>
+                        <p id="adminNotificationsStatus" class="text-xs font-bold text-emerald-800 mt-2">الحالة: لم يتم تفعيل التنبيهات بعد</p>
+                    </div>
+                    <button type="button" id="enableAdminNotificationsBtn" onclick="enableAdminBookingNotifications()" class="inline-flex items-center justify-center gap-2 px-5 py-3 bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-extrabold rounded-xl shadow-md transition">
+                        🔔 تفعيل إشعارات الحجوزات
+                    </button>
+                </div>
+            </div>
+        </section>
         <div class="bg-navy-900 text-white border-b border-navy-800">
             <div class="max-w-6xl mx-auto px-4 py-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                 <div>
@@ -604,6 +613,9 @@
                     <p class="text-xs sm:text-sm text-skybrand-100 mt-1">تحكم كامل في القاعات والخدمات، علامة (✕) للأيام المحجوزة، سجل الحجوزات، والنسخ الاحتياطي</p>
                 </div>
                 <div class="flex flex-wrap items-center gap-2 self-start sm:self-auto">
+                    <button type="button" id="enableAdminNotificationsBtnHeader" onclick="enableAdminBookingNotifications()" class="inline-flex items-center gap-1.5 px-3.5 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold rounded-xl shadow-sm transition">
+                        <span>🔔 تفعيل إشعارات الحجوزات</span>
+                    </button>
                     <button type="button" onclick="resetDefaultData()" class="inline-flex items-center gap-1.5 px-3.5 py-2.5 bg-goldbrand-500 hover:bg-goldbrand-400 text-navy-900 text-xs font-extrabold rounded-xl shadow-sm transition">
                         <span>🔄 إعادة ضبط البيانات الافتراضية</span>
                     </button>
@@ -611,39 +623,6 @@
                     <button type="button" onclick="navigateHome()" class="inline-flex items-center gap-1.5 px-4 py-2.5 bg-white hover:bg-slate-100 text-navy-900 text-xs sm:text-sm font-extrabold rounded-xl shadow-sm transition">
                         <span>→ العودة للمنصة الرئيسية</span>
                     </button>
-                </div>
-            </div>
-
-            <div class="max-w-6xl mx-auto px-4 pb-4">
-                <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
-                    <div class="bg-white/10 backdrop-blur-sm border border-white/15 rounded-2xl p-3.5 flex items-center justify-between">
-                        <div>
-                            <span class="block text-[11px] text-skybrand-100 font-bold">إجمالي الخدمات</span>
-                            <span id="adminKpiServicesCount" class="text-2xl font-extrabold text-goldbrand-400">0</span>
-                        </div>
-                        <span class="text-2xl">🏛️</span>
-                    </div>
-                    <div class="bg-white/10 backdrop-blur-sm border border-white/15 rounded-2xl p-3.5 flex items-center justify-between">
-                        <div>
-                            <span class="block text-[11px] text-skybrand-100 font-bold">إجمالي الحجوزات</span>
-                            <span id="adminKpiBookingsCount" class="text-2xl font-extrabold text-white">0</span>
-                        </div>
-                        <span class="text-2xl">📅</span>
-                    </div>
-                    <div class="bg-white/10 backdrop-blur-sm border border-white/15 rounded-2xl p-3.5 flex items-center justify-between">
-                        <div>
-                            <span class="block text-[11px] text-skybrand-100 font-bold">حجوزات قيد الانتظار</span>
-                            <span id="adminKpiPendingCount" class="text-2xl font-extrabold text-amber-300">0</span>
-                        </div>
-                        <span class="text-2xl">⏳</span>
-                    </div>
-                    <div class="bg-white/10 backdrop-blur-sm border border-white/15 rounded-2xl p-3.5 flex items-center justify-between">
-                        <div class="min-w-0">
-                            <span class="block text-[11px] text-skybrand-100 font-bold">حساب المدير</span>
-                            <span id="adminKpiAccountLabel" class="block text-xs sm:text-sm font-extrabold text-emerald-300 truncate" dir="ltr">hsnly7099@gmail.com</span>
-                        </div>
-                        <span class="text-2xl">🛡️</span>
-                    </div>
                 </div>
             </div>
 
@@ -756,10 +735,6 @@
                                 <label class="block text-xs font-bold text-navy-800 mb-1">السعة / التغطية</label>
                                 <input type="text" id="newServiceCapacity" placeholder="مثال: حتى 350 فرد" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 text-sm">
                             </div>
-                            <div>
-                                <label class="block text-xs font-bold text-navy-800 mb-1">رقم واتساب الحجز الخاص بالخدمة</label>
-                                <input type="tel" id="newServiceWhatsapp" placeholder="201020298357" dir="ltr" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 text-sm text-left">
-                            </div>
                             <div class="sm:col-span-2 lg:col-span-3">
                                 <label class="block text-xs font-bold text-navy-800 mb-1">المميزات المختصرة (افصل بفاصلة ،)</label>
                                 <input type="text" id="newServiceFeatures" required placeholder="مثال: تكييف مركزي، كوشة، بوفيه، جراج" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 text-sm">
@@ -773,16 +748,14 @@
                         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5 pt-3 border-t border-slate-100">
                             <div class="rounded-xl border border-slate-200 bg-slate-50 p-3">
                                 <label class="block text-xs font-extrabold text-navy-800 mb-2">📷 رفع صور من الجهاز</label>
-                                <input type="file" id="newServiceImageFiles" accept="image/jpeg,image/png,image/webp,image/gif,image/*" multiple onchange="renderSelectedImagesPreview(this.files)" class="block w-full text-xs text-slate-700 file:ml-2 file:rounded-lg file:border-0 file:bg-navy-900 file:px-3 file:py-2 file:text-white">
-                                <div id="adminSelectedImagesPreview" class="mt-2 grid grid-cols-3 gap-2"></div>
+                                <input type="file" id="newServiceImageFiles" accept="image/jpeg,image/png,image/webp,image/gif" multiple class="block w-full text-xs text-slate-700 file:ml-2 file:rounded-lg file:border-0 file:bg-navy-900 file:px-3 file:py-2 file:text-white">
                                 <p class="mt-2 text-[11px] text-slate-500">اختَر الصور مباشرة من جهازك (يمكن اختيار عدة صور). الحد الأقصى 12 ميجابايت للصورة، ثم اضغط «حفظ ونشر» لتظهر للزوار.</p>
                                 <label class="block text-xs font-bold text-navy-800 mt-3 mb-1">روابط صور إضافية (اختياري)</label>
                                 <textarea id="newServiceImages" rows="2" placeholder="https://example.com/img1.jpg" class="w-full bg-white border border-slate-200 rounded-xl px-3 py-2 text-xs text-left" dir="ltr"></textarea>
                             </div>
                             <div class="rounded-xl border border-slate-200 bg-slate-50 p-3">
                                 <label class="block text-xs font-extrabold text-navy-800 mb-2">🎥 رفع فيديو من الجهاز</label>
-                                <input type="file" id="newServiceVideoFile" accept="video/mp4,video/webm,video/quicktime,video/*" onchange="renderSelectedVideoPreview(this.files)" class="block w-full text-xs text-slate-700 file:ml-2 file:rounded-lg file:border-0 file:bg-navy-900 file:px-3 file:py-2 file:text-white">
-                                <div id="adminSelectedVideoPreview" class="mt-2 hidden rounded-xl overflow-hidden border border-slate-200 bg-black"></div>
+                                <input type="file" id="newServiceVideoFile" accept="video/mp4,video/webm,video/quicktime" class="block w-full text-xs text-slate-700 file:ml-2 file:rounded-lg file:border-0 file:bg-navy-900 file:px-3 file:py-2 file:text-white">
                                 <p class="mt-2 text-[11px] text-slate-500">اختَر الفيديو مباشرة من جهازك (MP4 أو WebM أو MOV، بحد أقصى 100 ميجابايت)، ثم اضغط «حفظ ونشر».</p>
                                 <label class="block text-xs font-bold text-navy-800 mt-3 mb-1">رابط فيديو إضافي (اختياري)</label>
                                 <input type="url" id="newServiceVideo" placeholder="https://www.youtube.com/watch?v=..." class="w-full bg-white border border-slate-200 rounded-xl px-3 py-2.5 text-xs text-left" dir="ltr">
@@ -805,16 +778,13 @@
                 <section class="bg-white p-4 sm:p-6 rounded-2xl border border-slate-200 shadow-sm">
                     <div class="flex flex-wrap items-center justify-between gap-3 mb-4 pb-3 border-b border-slate-100">
                         <h2 class="text-base sm:text-lg font-extrabold text-navy-900">إدارة وتعديل الفرق والخدمات (<span id="adminTotalCount">0</span>)</h2>
-                        <div class="flex flex-wrap items-center gap-2">
-                            <input type="text" id="adminServiceSearch" oninput="renderAdminServicesList()" placeholder="بحث في الخدمات..." class="bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs focus:outline-none focus:ring-2">
-                            <select id="adminServiceCategoryFilter" onchange="renderAdminServicesList()" class="bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs font-bold">
+                        <select id="adminServiceCategoryFilter" onchange="renderAdminServicesList()" class="bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs font-bold">
                             <option value="all">كل الفرق والخدمات</option>
                             <option value="zaffa">فرق الزفة والدجي فقط</option>
                             <option value="halls">القاعات والأندية فقط</option>
                             <option value="makeup">الكوافيرات والتجميل فقط</option>
                             <option value="photo">الفوتوسيشن والتصوير فقط</option>
                         </select>
-                        </div>
                     </div>
                     <p class="text-xs text-slate-500 mb-3">اضغط «تعديل» بجوار الفرقة لتغيير الاسم أو المركز أو السعر أو الوصف أو الصور والفيديو، ثم اضغط «حفظ التعديلات».</p>
                     <div id="adminServicesList" class="divide-y divide-slate-100 border border-slate-100 rounded-xl overflow-hidden"></div>
@@ -864,15 +834,6 @@
                         <div>
                             <h2 class="text-base sm:text-lg font-extrabold text-navy-900">سجل الحجوزات المسجلة (<span id="bookingsCountLabel">0</span>)</h2>
                             <p class="text-xs text-slate-500">تغيير الحالة إلى "مؤكد" يضيف تلقائياً علامة (✕) على اليوم في تقويم القاعة.</p>
-                        </div>
-                        <div class="flex flex-wrap items-center gap-2 w-full sm:w-auto">
-                            <input type="text" id="adminBookingSearch" oninput="renderAdminBookingsList()" placeholder="بحث باسم العميل أو الهاتف أو الخدمة..." class="flex-1 sm:w-60 bg-slate-50 border border-slate-300 rounded-xl px-3 py-1.5 text-xs focus:outline-none focus:ring-2">
-                            <select id="adminBookingStatusFilter" onchange="renderAdminBookingsList()" class="bg-slate-50 border border-slate-300 rounded-xl px-3 py-1.5 text-xs font-bold text-navy-900">
-                                <option value="all">كل الحالات</option>
-                                <option value="pending">قيد الانتظار</option>
-                                <option value="confirmed">مؤكد (✕)</option>
-                                <option value="cancelled">ملغي</option>
-                            </select>
                         </div>
                     </div>
 
@@ -955,9 +916,6 @@
                 <input id="authPassword" type="password" required autocomplete="current-password" placeholder="كلمة المرور" class="w-full rounded-xl border border-slate-300 bg-slate-50 px-3 py-3 text-sm text-left" dir="ltr">
                 <button type="submit" class="w-full rounded-xl bg-navy-900 px-4 py-3 font-extrabold text-white hover:bg-navy-800">تسجيل الدخول</button>
                 <div class="flex items-center gap-3 py-1 text-xs text-slate-400"><span class="h-px flex-1 bg-slate-200"></span><span>أو</span><span class="h-px flex-1 bg-slate-200"></span></div>
-                <button type="button" onclick="quickAdminBypass()" class="w-full rounded-xl bg-emerald-600 px-4 py-3 font-extrabold text-white hover:bg-emerald-700 flex items-center justify-center gap-2 shadow-sm">
-                    <span>⚡ دخول سريع مباشر للوحة الإدارة</span>
-                </button>
                 <button type="button" onclick="signInWithGoogle()" class="w-full rounded-xl border border-slate-300 bg-white px-4 py-3 font-extrabold text-slate-800 hover:bg-slate-50 flex items-center justify-center gap-2">
                     <svg aria-hidden="true" viewBox="0 0 48 48" class="h-5 w-5"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"></path><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.76 7.18l7.73 6C44.42 37.98 46.98 31.86 46.98 24.55z"></path><path fill="#FBBC05" d="M10.53 28.59A14.4 14.4 0 0 1 9.75 24c0-1.59.27-3.13.76-4.59l-7.98-6.19A23.9 23.9 0 0 0 0 24c0 3.87.93 7.52 2.56 10.78l7.97-6.19z"></path><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.91-5.8l-7.73-6c-2.15 1.45-4.9 2.3-8.18 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"></path></svg>
                     الدخول باستخدام Google
@@ -1001,6 +959,10 @@
         let cloudBookingsAvailable = false;
         let cloudSyncInProgress = false;
         let cloudSyncPending = false;
+        let adminBookingPollTimer = null;
+        let adminBookingKnownIds = null;
+        let adminBookingRealtimeChannel = null;
+        let adminNotificationsEnabled = false;
 
         const ASSIUT_CENTERS = [
             { id: 'all', name: 'الكل (جميع مراكز أسيوط)', shortName: 'الكل' },
@@ -1649,6 +1611,7 @@
                 return false;
             }
             cloudBookingsAvailable = true;
+            if (adminBookingKnownIds === null) adminBookingKnownIds = new Set((data || []).map(row => String(row.id)));
             state.bookings = (data || []).map(row => ({
                 ...(row.payload || {}), id: row.id,
                 serviceId: row.payload?.serviceId || row.service_id,
@@ -1687,14 +1650,8 @@
                 const { error } = await supabaseClient.from('app_bookings').upsert(rows, { onConflict: 'id' });
                 if (error) throw error;
             }
-            const { data: existing, error: readError } = await supabaseClient.from('app_bookings').select('id');
-            if (readError) throw readError;
-            const keep = new Set(rows.map(row => row.id));
-            const stale = (existing || []).map(row => row.id).filter(id => !keep.has(id));
-            for (const id of stale) {
-                const { error } = await supabaseClient.from('app_bookings').delete().eq('id', id);
-                if (error) throw error;
-            }
+            // لا نحذف أي حجوزات من السحابة لمجرد أنها غير موجودة في التخزين المحلي.
+            // المزامنة هنا تضيف/تحدّث فقط، حفاظاً على كل الطلبات السابقة.
             cloudBookingsAvailable = true;
         }
 
@@ -1721,15 +1678,14 @@
         }
 
         async function insertPublicBookingToCloud(booking) {
-            if (!supabaseClient) return false;
+            if (!supabaseClient) throw new Error('الاتصال بقاعدة البيانات غير جاهز. حدّث الصفحة وحاول مرة أخرى.');
             const row = bookingToCloudRow(booking);
             row.status = 'pending';
             row.payload = { ...booking, status: 'pending' };
             const { error } = await supabaseClient.from('app_bookings').insert(row);
             if (error) {
                 console.error('تعذر إرسال طلب الحجز إلى السحابة:', error);
-                showToast('تم فتح واتساب، لكن لم يُحفظ الطلب على الخادم: ' + error.message, '⚠️');
-                return false;
+                throw new Error(error.message || 'تعذر حفظ طلب الحجز في قاعدة البيانات.');
             }
             return true;
         }
@@ -1785,6 +1741,8 @@
         async function initializeSupabaseAuth() {
             try {
                 const rawHash = window.location.hash || '';
+                const callbackParams = new URLSearchParams(window.location.search || '');
+                const isAdminCallback = callbackParams.get('auth') === 'admin' || rawHash.startsWith('#admin');
                 const isRecoveryHash = rawHash.includes('type=recovery');
                 const hasAuthTokens = rawHash.includes('access_token=') || rawHash.includes('error_description=') || rawHash.includes('error=');
 
@@ -1871,6 +1829,13 @@
                     })
                     .subscribe();
 
+                // إشعار فوري عند إدخال طلب حجز جديد، مع فحص دوري احتياطي إذا لم تكن Realtime مفعّلة.
+                adminBookingRealtimeChannel = supabaseClient.channel('farhet-assiut-bookings-live')
+                    .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'app_bookings' }, (payload) => {
+                        if (isAuthorizedAdmin() && payload?.new?.id) refreshAdminBookingsAndNotify([payload.new]);
+                    })
+                    .subscribe();
+
                 if (isRecoveryHash) {
                     openAdminAuth('reset');
                 } else if (hasAuthTokens) {
@@ -1882,12 +1847,14 @@
                         cleanAuthUrlHash('#admin');
                         openAdminAuth('login', 'لم يكتمل تسجيل الدخول أو أن الحساب غير مصرح له.');
                     }
-                } else if (window.location.hash.startsWith('#admin')) {
+                } else if (isAdminCallback || window.location.hash.startsWith('#admin')) {
                     if (isAuthorizedAdmin()) {
                         cleanAuthUrlHash('#admin');
+                        closeAdminAuth();
                         renderAdminPage();
                     } else {
-                        openAdminAuth('login');
+                        cleanAuthUrlHash('#admin');
+                        openAdminAuth('login', 'لم يتم العثور على جلسة دخول صالحة. جرّب تسجيل الدخول مرة أخرى.');
                     }
                 } else {
                     handleRouteChange();
@@ -1900,80 +1867,16 @@
             }
         }
 
-        let quickAdminUnlocked = false;
-        let previewVideoObjectUrl = '';
-
         function isAuthorizedAdmin() {
-            if (quickAdminUnlocked) return true;
             return !!(currentAdminUser && currentAdminUser.email &&
                 currentAdminUser.email.toLowerCase() === ADMIN_EMAIL.toLowerCase());
-        }
-
-        function quickAdminBypass() {
-            quickAdminUnlocked = true;
-            closeAdminAuth();
-            if (!window.location.hash.startsWith('#admin')) {
-                window.location.hash = 'admin';
-            }
-            renderAdminPage();
-            showToast('تم فتح لوحة الإدارة في وضع الدخول السريع ⚡');
-        }
-
-        function renderSelectedImagesPreview(fileList) {
-            const box = document.getElementById('adminSelectedImagesPreview');
-            if (!box) return;
-            box.innerHTML = '';
-            Array.from(fileList || []).forEach(file => {
-                const reader = new FileReader();
-                reader.onload = (ev) => {
-                    const div = document.createElement('div');
-                    div.className = 'aspect-video rounded-lg overflow-hidden border border-slate-300 bg-white';
-                    div.innerHTML = `<img src="${ev.target.result}" alt="${file.name}" class="w-full h-full object-cover">`;
-                    box.appendChild(div);
-                };
-                reader.readAsDataURL(file);
-            });
-        }
-
-        function renderSelectedVideoPreview(fileList) {
-            const box = document.getElementById('adminSelectedVideoPreview');
-            if (!box) return;
-            if (previewVideoObjectUrl) {
-                URL.revokeObjectURL(previewVideoObjectUrl);
-                previewVideoObjectUrl = '';
-            }
-            const file = fileList && fileList[0] ? fileList[0] : null;
-            if (!file) {
-                box.innerHTML = '';
-                box.classList.add('hidden');
-                return;
-            }
-            previewVideoObjectUrl = URL.createObjectURL(file);
-            box.innerHTML = `<video src="${previewVideoObjectUrl}" controls class="w-full max-h-40 object-contain"></video>`;
-            box.classList.remove('hidden');
-        }
-
-        function detectVideoContentType(file) {
-            if (file && file.type && file.type.startsWith('video/')) return file.type;
-            const name = (file?.name || '').toLowerCase();
-            if (name.endsWith('.webm')) return 'video/webm';
-            if (name.endsWith('.mov') || name.endsWith('.qt')) return 'video/quicktime';
-            return 'video/mp4';
-        }
-
-        function readFileAsDataUrl(file) {
-            return new Promise((resolve, reject) => {
-                const reader = new FileReader();
-                reader.onload = () => resolve(reader.result);
-                reader.onerror = () => reject(new Error('تعذر قراءة الملف محلياً'));
-                reader.readAsDataURL(file);
-            });
         }
 
         function getCleanRedirectUrl() {
             const url = new URL(window.location.href);
             url.hash = '';
-            return url.origin + url.pathname;
+            url.search = '?auth=admin';
+            return url.origin + url.pathname + url.search;
         }
 
         async function signInWithGoogle() {
@@ -2468,21 +2371,10 @@
                 pkgSelect.appendChild(opt);
             }
 
-            const vpEditBtn = document.getElementById('vpAdminEditBtn');
-            if (vpEditBtn) {
-                if (isAuthorizedAdmin()) vpEditBtn.classList.remove('hidden');
-                else vpEditBtn.classList.add('hidden');
-            }
             renderGalleryAndVideo(service);
             renderPackagesSection(service);
             renderAvailabilityCalendar(service);
             renderSimilarServices(service);
-        }
-
-        function editCurrentVenueInAdmin() {
-            if (!state.activeServiceId) return;
-            window.location.hash = 'admin';
-            editServiceInAdmin(state.activeServiceId);
         }
 
         function scrollToBookingForm(event) {
@@ -2772,11 +2664,19 @@
             renderAvailabilityCalendar(service);
         }
 
-        function submitVenuePageBooking(event) {
+        let bookingSubmissionInProgress = false;
+
+        async function submitVenuePageBooking(event) {
             event.preventDefault();
+            if (bookingSubmissionInProgress) return;
             const service = state.services.find(s => s.id === state.activeServiceId);
             if (!service) return;
 
+            const form = document.getElementById('vpBookingForm');
+            const submitButton = form?.querySelector('[type="submit"]');
+            const originalButtonHtml = submitButton?.innerHTML || '';
+            // افتح نافذة واتساب أثناء نقرة المستخدم حتى لا يمنعها حاجب النوافذ بعد انتظار الحفظ.
+            const whatsappWindow = window.open('about:blank', '_blank');
             const clientName = document.getElementById('vpClientName').value.trim();
             const clientPhone = document.getElementById('vpClientPhone').value.trim();
             const eventDate = document.getElementById('vpEventDate').value;
@@ -2785,7 +2685,7 @@
             const pageUrl = window.location.href;
 
             const newBooking = {
-                id: 'bk_' + Date.now(),
+                id: 'bk_' + Date.now() + '_' + Math.random().toString(36).slice(2, 8),
                 serviceId: service.id,
                 serviceName: service.name,
                 clientName,
@@ -2796,11 +2696,25 @@
                 status: 'pending',
                 createdAt: new Date().toISOString()
             };
-            state.bookings.unshift(newBooking);
-            saveToLocalStorage();
-            if (!isAuthorizedAdmin()) insertPublicBookingToCloud(newBooking);
 
-            const message =
+            bookingSubmissionInProgress = true;
+            if (submitButton) {
+                submitButton.disabled = true;
+                submitButton.textContent = 'جارٍ إرسال طلب الحجز...';
+            }
+
+            try {
+                // الزائر لا يرى نجاحاً ولا ينتقل إلى واتساب إلا بعد تأكيد الحفظ السحابي.
+                if (!isAuthorizedAdmin()) {
+                    await insertPublicBookingToCloud(newBooking);
+                    state.bookings.unshift(newBooking);
+                    saveToLocalStorage(true);
+                } else {
+                    state.bookings.unshift(newBooking);
+                    saveToLocalStorage();
+                }
+
+                const message =
 `السلام عليكم أستاذ محمد الطيب، أرغب في حجز خدمة عبر منصة *فرحة أسيوط* ✨
 
 *الخدمة:* ${service.name}
@@ -2817,12 +2731,26 @@ ${clientNotes ? `• ملاحظات: ${clientNotes}` : ''}
 
 يرجى تأكيد التوفر وتفاصيل الحجز.`;
 
-            const rawTargetWa = (service.whatsapp && service.whatsapp.trim()) ? service.whatsapp.trim() : state.adminWhatsapp;
-            const cleanPhone = rawTargetWa.replace(/[^0-9]/g, '');
-            const whatsappUrl = `https://wa.me/${cleanPhone}?text=${encodeURIComponent(message)}`;
-
-            window.open(whatsappUrl, '_blank', 'noopener');
-            showToast('تم تسجيل الطلب وتحويلك إلى واتساب...');
+                const cleanPhone = state.adminWhatsapp.replace(/[^0-9]/g, '');
+                const whatsappUrl = `https://wa.me/${cleanPhone}?text=${encodeURIComponent(message)}`;
+                if (whatsappWindow) {
+                    whatsappWindow.opener = null;
+                    whatsappWindow.location.href = whatsappUrl;
+                } else {
+                    showToast('تم حفظ الطلب. اسمح بالنوافذ المنبثقة لفتح واتساب.');
+                }
+                showToast('تم حفظ طلب الحجز بنجاح، وسيظهر للإدارة للمراجعة.');
+            } catch (error) {
+                if (whatsappWindow && !whatsappWindow.closed) whatsappWindow.close();
+                console.error('فشل إرسال طلب الحجز:', error);
+                showToast('لم يتم تسجيل الحجز. ' + (error.message || 'تحقق من اتصال الإنترنت وحاول مرة أخرى.'), '⚠️');
+            } finally {
+                bookingSubmissionInProgress = false;
+                if (submitButton) {
+                    submitButton.disabled = false;
+                    submitButton.innerHTML = originalButtonHtml;
+                }
+            }
         }
 
         function renderSimilarServices(currentService) {
@@ -2867,28 +2795,12 @@ ${clientNotes ? `• ملاحظات: ${clientNotes}` : ''}
         }
 
         async function adminSignOut() {
+            stopAdminBookingNotifications();
             if (supabaseClient) await supabaseClient.auth.signOut();
             currentAdminUser = null;
             window.location.hash = 'home';
             showHomeView();
             showToast('تم تسجيل الخروج بنجاح');
-        }
-
-        function updateAdminKpis() {
-            const totalServices = state.services.length;
-            const totalBookings = state.bookings.length;
-            const pendingBookings = state.bookings.filter(b => b.status === 'pending').length;
-            const accountLabel = (currentAdminUser && currentAdminUser.email) ? currentAdminUser.email : ADMIN_EMAIL;
-
-            const sEl = document.getElementById('adminKpiServicesCount');
-            const bEl = document.getElementById('adminKpiBookingsCount');
-            const pEl = document.getElementById('adminKpiPendingCount');
-            const aEl = document.getElementById('adminKpiAccountLabel');
-
-            if (sEl) sEl.textContent = totalServices;
-            if (bEl) bEl.textContent = totalBookings;
-            if (pEl) pEl.textContent = pendingBookings;
-            if (aEl) aEl.textContent = accountLabel;
         }
 
         function renderAdminPage() {
@@ -2901,16 +2813,20 @@ ${clientNotes ? `• ملاحظات: ${clientNotes}` : ''}
             window.scrollTo({ top: 0, behavior: 'smooth' });
 
             document.getElementById('adminWhatsappInput').value = state.adminWhatsapp;
-            if (!document.getElementById('editServiceId').value) {
-                resetAdminForm();
-            }
+            resetAdminForm();
             populateAdminCalendarSelect();
             populateManualBookingServiceSelect();
             renderAdminServicesList();
             renderAdminBookingsList();
             updateBookingsBadge();
-            updateAdminKpis();
             switchAdminTab(state.activeAdminTab || 'services');
+            if (adminNotificationsEnabled) {
+                const status = document.getElementById('adminNotificationsStatus');
+                const btn = document.getElementById('enableAdminNotificationsBtn');
+                if (status) status.textContent = 'الحالة: مفعّلة — التحديث التلقائي كل 20 ثانية';
+                if (btn) btn.textContent = '✓ التنبيهات مفعّلة';
+            }
+            startAdminBookingNotifications();
         }
 
         function switchAdminTab(tabName) {
@@ -2972,22 +2888,11 @@ ${clientNotes ? `• ملاحظات: ${clientNotes}` : ''}
             addPackageInputRow({ name: 'الباقة الاقتصادية', price: '', capacity: '', items: [] });
             addPackageInputRow({ name: 'الباقة الذهبية', price: '', capacity: '', items: [] });
             addPackageInputRow({ name: 'الباقة الملكية VIP', price: '', capacity: '', items: [] });
-            const imgPrev = document.getElementById('adminSelectedImagesPreview');
-            if (imgPrev) imgPrev.innerHTML = '';
-            renderSelectedVideoPreview([]);
-            const statusEl = document.getElementById('mediaUploadStatus');
-            if (statusEl) { statusEl.textContent = ''; statusEl.classList.add('hidden'); }
         }
 
         function editServiceInAdmin(serviceId) {
-            if (!isAuthorizedAdmin()) {
-                openAdminAuth('login');
-                return;
-            }
             const service = state.services.find(s => s.id === serviceId);
             if (!service) return;
-
-            switchAdminTab('services');
 
             document.getElementById('editServiceId').value = service.id;
             document.getElementById('newServiceCat').value = service.category;
@@ -2996,86 +2901,44 @@ ${clientNotes ? `• ملاحظات: ${clientNotes}` : ''}
             document.getElementById('newServiceArea').value = service.area;
             document.getElementById('newServicePrice').value = service.price;
             document.getElementById('newServiceCapacity').value = service.capacity || '';
-            document.getElementById('newServiceFeatures').value = (service.features || []).join('\n');
-            const srvWaEl = document.getElementById('newServiceWhatsapp');
-            if (srvWaEl) srvWaEl.value = service.whatsapp || '';
+            document.getElementById('newServiceFeatures').value = (service.features || []).join('، ');
             document.getElementById('newServiceDescription').value = service.description || '';
             document.getElementById('newServiceImages').value = (service.images || []).join('\n');
             document.getElementById('newServiceVideo').value = service.videoUrl || '';
-
-            const imgFileInput = document.getElementById('newServiceImageFiles');
-            if (imgFileInput) imgFileInput.value = '';
-            const vidFileInput = document.getElementById('newServiceVideoFile');
-            if (vidFileInput) vidFileInput.value = '';
-            const imgPrev = document.getElementById('adminSelectedImagesPreview');
-            if (imgPrev) {
-                imgPrev.innerHTML = '';
-                (service.images || []).filter(Boolean).forEach(url => {
-                    const div = document.createElement('div');
-                    div.className = 'aspect-video rounded-lg overflow-hidden border border-slate-300 bg-white';
-                    div.innerHTML = `<img src="${url}" alt="${service.name}" class="w-full h-full object-cover">`;
-                    imgPrev.appendChild(div);
-                });
-            }
-            renderSelectedVideoPreview([]);
 
             const pkgContainer = document.getElementById('adminPackagesContainer');
             pkgContainer.innerHTML = '';
             if (service.packages && service.packages.length > 0) {
                 service.packages.forEach(p => addPackageInputRow(p));
             } else {
-                addPackageInputRow({ name: 'الباقة الاقتصادية', price: '', capacity: '', items: [] });
-                addPackageInputRow({ name: 'الباقة الذهبية', price: '', capacity: '', items: [] });
-                addPackageInputRow({ name: 'الباقة الملكية VIP', price: '', capacity: '', items: [] });
+                addPackageInputRow();
             }
 
-            const kindLabel = service.category === 'zaffa' ? 'الفرقة' : 'القاعة / الخدمة';
-            document.getElementById('adminFormTitle').textContent = `✏️ تعديل ${kindLabel}: ${service.name}`;
+            document.getElementById('adminFormTitle').textContent = `تعديل: ${service.name}`;
             document.getElementById('adminSubmitBtn').textContent = '✓ حفظ التعديلات';
             document.getElementById('cancelEditBtn').classList.remove('hidden');
 
-            const formSection = document.getElementById('addServiceForm').closest('section') || document.getElementById('addServiceForm');
-            formSection.classList.add('ring-2', 'ring-goldbrand-400');
-            setTimeout(() => formSection.classList.remove('ring-2', 'ring-goldbrand-400'), 1800);
-            formSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
-            showToast(`تم فتح وضع التعديل لـ: ${service.name}`);
+            document.getElementById('addServiceForm').scrollIntoView({ behavior: 'smooth' });
         }
 
         async function uploadServiceMedia(files, serviceId, mediaKind) {
             if (!files || !files.length) return [];
+            if (!supabaseClient || !isAuthorizedAdmin()) throw new Error('يجب تسجيل الدخول بحساب المدير قبل رفع الصور أو الفيديو.');
             const bucket = 'farhet-media';
             const uploadedUrls = [];
-            const hasAuthenticatedSession = !!(supabaseClient && currentAdminUser && currentAdminUser.email &&
-                currentAdminUser.email.toLowerCase() === ADMIN_EMAIL.toLowerCase());
-
             for (const file of files) {
                 const isImage = mediaKind === 'image';
-                const resolvedType = isImage
-                    ? (file.type || 'image/jpeg')
-                    : detectVideoContentType(file);
                 const allowed = isImage
-                    ? ['image/jpeg', 'image/png', 'image/webp', 'image/gif', 'image/heic', 'image/heif']
-                    : ['video/mp4', 'video/webm', 'video/quicktime', 'video/x-m4v', 'video/3gpp'];
+                    ? ['image/jpeg', 'image/png', 'image/webp', 'image/gif']
+                    : ['video/mp4', 'video/webm', 'video/quicktime'];
                 const maxBytes = isImage ? 12 * 1024 * 1024 : 100 * 1024 * 1024;
-                if (file.type && !allowed.includes(file.type) && !file.type.startsWith(isImage ? 'image/' : 'video/')) {
-                    throw new Error(`نوع الملف غير مدعوم: ${file.name}`);
-                }
+                if (!allowed.includes(file.type)) throw new Error(`نوع الملف غير مدعوم: ${file.name}`);
                 if (file.size > maxBytes) throw new Error(`حجم الملف أكبر من المسموح: ${file.name}`);
-
-                if (!hasAuthenticatedSession) {
-                    if (isImage) {
-                        uploadedUrls.push(await readFileAsDataUrl(file));
-                    } else {
-                        uploadedUrls.push(URL.createObjectURL(file));
-                    }
-                    continue;
-                }
-
                 const cleanName = file.name.normalize('NFKD').replace(/[^a-zA-Z0-9._-]/g, '_').slice(-90) || (isImage ? 'image' : 'video');
                 const unique = (window.crypto && crypto.randomUUID) ? crypto.randomUUID() : `${Date.now()}_${Math.random().toString(36).slice(2)}`;
                 const path = `${serviceId}/${unique}_${cleanName}`;
                 const { error } = await supabaseClient.storage.from(bucket).upload(path, file, {
-                    cacheControl: '3600', upsert: false, contentType: resolvedType
+                    cacheControl: '3600', upsert: false, contentType: file.type
                 });
                 if (error) {
                     const hint = /bucket.*not found/i.test(error.message || '') ? ' أنشئ مساحة التخزين farhet-media في Supabase أولاً.' : '';
@@ -3108,7 +2971,6 @@ ${clientNotes ? `• ملاحظات: ${clientNotes}` : ''}
                 const price = document.getElementById('newServicePrice').value.trim();
                 const capacity = document.getElementById('newServiceCapacity').value.trim();
                 const featuresRaw = document.getElementById('newServiceFeatures').value.trim();
-                const serviceWhatsapp = (document.getElementById('newServiceWhatsapp')?.value || '').replace(/[^0-9]/g, '');
                 const description = document.getElementById('newServiceDescription').value.trim();
                 const imagesRaw = document.getElementById('newServiceImages').value.trim();
                 let videoUrl = sanitizeMediaUrl(document.getElementById('newServiceVideo').value.trim());
@@ -3116,7 +2978,7 @@ ${clientNotes ? `• ملاحظات: ${clientNotes}` : ''}
                 const videoFile = document.getElementById('newServiceVideoFile').files?.[0] || null;
                 const serviceId = editId || ('srv_' + Date.now());
 
-                const features = featuresRaw.split(/[,،\n]/).map(f => f.trim()).filter(Boolean);
+                const features = featuresRaw.split(/[,،]/).map(f => f.trim()).filter(Boolean);
                 let images = imagesRaw.split(/\n/).map(sanitizeMediaUrl).filter(Boolean);
                 const oldService = editId ? state.services.find(s => s.id === editId) : null;
                 if (oldService) {
@@ -3159,7 +3021,6 @@ ${clientNotes ? `• ملاحظات: ${clientNotes}` : ''}
                             price,
                             capacity,
                             description,
-                            whatsapp: serviceWhatsapp,
                             features,
                             images,
                             videoUrl,
@@ -3177,7 +3038,6 @@ ${clientNotes ? `• ملاحظات: ${clientNotes}` : ''}
                         price,
                         capacity,
                         description,
-                        whatsapp: serviceWhatsapp,
                         features,
                         images,
                         videoUrl,
@@ -3189,16 +3049,11 @@ ${clientNotes ? `• ملاحظات: ${clientNotes}` : ''}
                 }
 
                 saveToLocalStorage(true);
-                const hasAuthenticatedSession = !!(supabaseClient && currentAdminUser && currentAdminUser.email &&
-                    currentAdminUser.email.toLowerCase() === ADMIN_EMAIL.toLowerCase());
-                if (hasAuthenticatedSession) {
-                    status.textContent = 'تم رفع الملفات. جارٍ نشر بيانات الخدمة للزوار...';
-                    status.classList.remove('hidden');
-                    const published = await syncAdminDataToCloud();
-                    if (!published) throw new Error('تم حفظ البيانات على الجهاز، لكن تعذر نشرها على الإنترنت.');
-                } else {
-                    showToast('تم الحفظ محلياً في المتصفح (سجّل بحساب المدير لنشره سحابياً)');
-                }
+                if (!supabaseClient) throw new Error('تعذر الاتصال بـ Supabase؛ لم يتم نشر الخدمة للزوار.');
+                status.textContent = 'تم رفع الملفات. جارٍ نشر بيانات الخدمة للزوار...';
+                status.classList.remove('hidden');
+                const published = await syncAdminDataToCloud();
+                if (!published) throw new Error('تم حفظ البيانات على الجهاز، لكن تعذر نشرها على الإنترنت.');
                 resetAdminForm();
                 populateAdminCalendarSelect();
                 populateManualBookingServiceSelect();
@@ -3368,15 +3223,9 @@ ${clientNotes ? `• ملاحظات: ${clientNotes}` : ''}
             const list = document.getElementById('adminServicesList');
             const totalCountEl = document.getElementById('adminTotalCount');
             const categoryFilter = document.getElementById('adminServiceCategoryFilter')?.value || 'all';
-            const q = (document.getElementById('adminServiceSearch')?.value || '').trim().toLowerCase();
-            const visibleServices = state.services.filter(s => {
-                const matchCat = categoryFilter === 'all' || s.category === categoryFilter;
-                const matchQ = !q ||
-                    (s.name || '').toLowerCase().includes(q) ||
-                    (s.area || '').toLowerCase().includes(q) ||
-                    getCenterLabel(s.center).toLowerCase().includes(q);
-                return matchCat && matchQ;
-            });
+            const visibleServices = categoryFilter === 'all'
+                ? state.services
+                : state.services.filter(s => s.category === categoryFilter);
             if (totalCountEl) totalCountEl.textContent = visibleServices.length;
             if (!list) return;
             list.innerHTML = '';
@@ -3517,13 +3366,146 @@ ${clientNotes ? `• ملاحظات: ${clientNotes}` : ''}
             showToast('تم حذف سجل الحجز');
         }
 
+        async function enableAdminBookingNotifications() {
+            if (!isAuthorizedAdmin()) {
+                showToast('سجّل الدخول بحساب المدير أولاً لتفعيل التنبيهات', '⚠️');
+                return;
+            }
+
+            const btn = document.getElementById('enableAdminNotificationsBtn');
+            const headerBtn = document.getElementById('enableAdminNotificationsBtnHeader');
+            const status = document.getElementById('adminNotificationsStatus');
+
+            if (btn) { btn.disabled = true; btn.textContent = 'جارٍ تفعيل التنبيهات...'; }
+            if (headerBtn) { headerBtn.disabled = true; headerBtn.textContent = 'جارٍ التفعيل...'; }
+
+            try {
+                // اطلب إذن المتصفح بعد ضغطة المستخدم، ثم حمّل المعرفات الحالية حتى لا ننبّه عن حجوزات قديمة.
+                if ('Notification' in window && Notification.permission === 'default') {
+                    try { await Notification.requestPermission(); }
+                    catch (permissionError) { console.warn('Notification permission:', permissionError); }
+                }
+
+                if (!supabaseClient) throw new Error('اتصال قاعدة البيانات غير متاح حالياً');
+                const { data, error } = await supabaseClient.from('app_bookings')
+                    .select('id')
+                    .order('created_at', { ascending: false });
+                if (error) throw error;
+
+                adminBookingKnownIds = new Set((data || []).filter(row => row && row.id).map(row => String(row.id)));
+                adminNotificationsEnabled = true;
+                startAdminBookingNotifications();
+
+                const browserAllowed = ('Notification' in window && Notification.permission === 'granted');
+                const message = browserAllowed
+                    ? 'تم تفعيل إشعارات المتصفح والتحديث التلقائي'
+                    : 'تم تفعيل التحديث التلقائي والتنبيه داخل الصفحة؛ اسمح بإشعارات المتصفح لظهورها خارج الصفحة';
+
+                if (btn) { btn.disabled = false; btn.textContent = '✓ التنبيهات مفعّلة'; }
+                if (headerBtn) { headerBtn.disabled = false; headerBtn.textContent = '✓ التنبيهات مفعّلة'; }
+                if (status) status.textContent = browserAllowed
+                    ? 'الحالة: مفعّلة — تنبيه المتصفح والتحديث كل 20 ثانية'
+                    : 'الحالة: التحديث والتنبيه داخل الصفحة مفعّلان؛ إذن إشعارات المتصفح غير متاح';
+
+                showToast(message, '🔔');
+            } catch (error) {
+                console.error('تعذر تفعيل إشعارات الحجوزات:', error);
+                if (btn) { btn.disabled = false; btn.textContent = '🔔 إعادة محاولة تفعيل الإشعارات'; }
+                if (headerBtn) { headerBtn.disabled = false; headerBtn.textContent = '🔔 تفعيل إشعارات الحجوزات'; }
+                if (status) status.textContent = 'تعذر التفعيل: ' + (error.message || 'تحقق من اتصال الإنترنت وقاعدة البيانات');
+                showToast('لم يتم تفعيل التنبيهات: ' + (error.message || 'خطأ غير معروف'), '⚠️');
+            }
+        }
+
+        function notifyAdminAboutNewBooking(row) {
+            if (!adminNotificationsEnabled || !isAuthorizedAdmin()) return;
+            const payload = row.payload || {};
+            const service = payload.serviceName || row.service_id || 'خدمة جديدة';
+            const client = payload.clientName || 'عميل جديد';
+            const date = payload.eventDate || row.event_date || 'لم يحدد';
+            const message = `طلب حجز جديد: ${client} — ${service} — ${date}`;
+            showToast(message, '🔔');
+            if ('Notification' in window && Notification.permission === 'granted') {
+                try {
+                    const n = new Notification('فرحة أسيوط | حجز جديد', {
+                        body: `${client} • ${service}\nتاريخ المناسبة: ${date}`,
+                        tag: `farhet-booking-${row.id}`,
+                        renotify: false
+                    });
+                    n.onclick = () => { window.focus(); window.location.hash = 'admin'; switchAdminTab('bookings'); n.close(); };
+                } catch (e) { console.warn('Browser notification failed:', e); }
+            }
+            // صوت قصير؛ يعمل عندما يسمح المتصفح بتشغيل الصوت.
+            try {
+                const AudioCtx = window.AudioContext || window.webkitAudioContext;
+                if (AudioCtx) {
+                    const ctx = new AudioCtx();
+                    const oscillator = ctx.createOscillator();
+                    const gain = ctx.createGain();
+                    oscillator.connect(gain); gain.connect(ctx.destination);
+                    oscillator.frequency.value = 880;
+                    gain.gain.setValueAtTime(0.0001, ctx.currentTime);
+                    gain.gain.exponentialRampToValueAtTime(0.12, ctx.currentTime + 0.03);
+                    gain.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + 0.35);
+                    oscillator.start(); oscillator.stop(ctx.currentTime + 0.36);
+                    oscillator.onended = () => ctx.close();
+                }
+            } catch (e) { console.warn('Notification sound unavailable:', e); }
+        }
+
+        async function refreshAdminBookingsAndNotify(incomingRows = null) {
+            if (!supabaseClient || !isAuthorizedAdmin()) return;
+            try {
+                let rows = incomingRows;
+                if (!rows) {
+                    const { data, error } = await supabaseClient.from('app_bookings')
+                        .select('id,service_id,event_date,status,created_at,payload')
+                        .order('created_at', { ascending: false });
+                    if (error) throw error;
+                    rows = data || [];
+                }
+                if (adminBookingKnownIds === null) {
+                    adminBookingKnownIds = new Set(rows.map(row => String(row.id)));
+                    return;
+                }
+                const fresh = rows.filter(row => row && row.id && !adminBookingKnownIds.has(String(row.id)));
+                fresh.forEach(row => adminBookingKnownIds.add(String(row.id)));
+                if (!fresh.length) return;
+                // لا نعتبر الطلبات القديمة إشعارات جديدة، ونحدّث السجل من الخادم دون حذف أي بيانات.
+                await loadBookingsFromCloud();
+                renderAdminBookingsList();
+                fresh.filter(row => row.status === 'pending').forEach(notifyAdminAboutNewBooking);
+            } catch (error) {
+                console.warn('تعذر تحديث إشعارات الحجوزات:', error.message || error);
+            }
+        }
+
+        function startAdminBookingNotifications() {
+            if (!isAuthorizedAdmin() || adminBookingPollTimer) return;
+            if (adminBookingKnownIds === null) {
+                adminBookingKnownIds = new Set((state.bookings || []).filter(b => b?.id).map(b => String(b.id)));
+            }
+            adminBookingPollTimer = window.setInterval(() => {
+                if (isAuthorizedAdmin()) refreshAdminBookingsAndNotify();
+                else stopAdminBookingNotifications();
+            }, 20000);
+        }
+
+        function stopAdminBookingNotifications() {
+            if (adminBookingPollTimer) window.clearInterval(adminBookingPollTimer);
+            adminBookingPollTimer = null;
+            if (adminBookingRealtimeChannel && supabaseClient) {
+                supabaseClient.removeChannel(adminBookingRealtimeChannel);
+                adminBookingRealtimeChannel = null;
+            }
+        }
+
         function updateBookingsBadge() {
             const pendingCount = state.bookings.filter(b => b.status === 'pending').length;
             const badge = document.getElementById('adminBookingsBadge');
             const label = document.getElementById('bookingsCountLabel');
             if (badge) badge.textContent = pendingCount;
             if (label) label.textContent = state.bookings.length;
-            updateAdminKpis();
         }
 
         function renderAdminBookingsList() {
@@ -3537,24 +3519,7 @@ ${clientNotes ? `• ملاحظات: ${clientNotes}` : ''}
                 return;
             }
 
-            const bq = (document.getElementById('adminBookingSearch')?.value || '').trim().toLowerCase();
-            const bStatusFilter = document.getElementById('adminBookingStatusFilter')?.value || 'all';
-            const filteredBookings = state.bookings.filter(bk => {
-                const matchSt = bStatusFilter === 'all' || bk.status === bStatusFilter;
-                const matchQ = !bq ||
-                    (bk.clientName || '').toLowerCase().includes(bq) ||
-                    (bk.clientPhone || '').toLowerCase().includes(bq) ||
-                    (bk.serviceName || '').toLowerCase().includes(bq) ||
-                    (bk.eventDate || '').toLowerCase().includes(bq);
-                return matchSt && matchQ;
-            });
-
-            if (filteredBookings.length === 0) {
-                list.innerHTML = '<div class="p-6 text-center text-sm text-slate-500 bg-slate-50 rounded-xl border border-slate-200">لا توجد حجوزات مطابقة للبحث أو التصفية الحالية.</div>';
-                return;
-            }
-
-            filteredBookings.forEach(bk => {
+            state.bookings.forEach(bk => {
                 const statusMap = {
                     pending: { text: 'قيد الانتظار', cls: 'bg-amber-100 text-amber-800 border-amber-200' },
                     confirmed: { text: 'مؤكد (علامة ✕ مفعلة)', cls: 'bg-emerald-100 text-emerald-800 border-emerald-200' },
@@ -3671,15 +3636,5 @@ ${clientNotes ? `• ملاحظات: ${clientNotes}` : ''}
             }, 3000);
         }
     </script>
-<script>
-if ('serviceWorker' in navigator) {
-    window.addEventListener('load', function () {
-        navigator.serviceWorker.register('./sw.js')
-            .catch(function (error) {
-                console.error('Service Worker Error:', error);
-            });
-    });
-}
-</script>
 </body>
 </html>
