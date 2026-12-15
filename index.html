@@ -1607,6 +1607,14 @@
 
         async function loadBookingsFromCloud() {
             if (!supabaseClient || !isAuthorizedAdmin()) return false;
+            // احتفظ بنسخة الحجوزات المحلية قبل قراءة السحابة؛ فقد تكون هناك حجوزات قديمة
+            // محفوظة على هاتف المدير ولم تُرفع سابقاً إلى Supabase.
+            let localBookings = [];
+            try {
+                const saved = JSON.parse(localStorage.getItem(STORAGE_KEYS.BOOKINGS) || '[]');
+                if (Array.isArray(saved)) localBookings = saved;
+            } catch (e) { console.warn('تعذر قراءة نسخة الحجوزات المحلية:', e); }
+
             const { data, error } = await supabaseClient.from('app_bookings')
                 .select('id,service_id,event_date,status,created_at,payload').order('created_at', { ascending: false });
             if (error) {
@@ -1614,16 +1622,35 @@
                 return false;
             }
             cloudBookingsAvailable = true;
-            if (adminBookingKnownIds === null) adminBookingKnownIds = new Set((data || []).map(row => String(row.id)));
-            state.bookings = (data || []).map(row => ({
-                ...(row.payload || {}), id: row.id,
+            const cloudRows = data || [];
+            const cloudBookings = cloudRows.map(row => ({
+                ...(row.payload || {}), id: String(row.id),
                 serviceId: row.payload?.serviceId || row.service_id,
                 eventDate: row.payload?.eventDate || row.event_date,
                 status: row.status,
                 createdAt: row.payload?.createdAt || row.created_at
             }));
+            const cloudIds = new Set(cloudBookings.map(b => String(b.id)));
+            // السحابة هي المرجع عند وجود نفس المعرف، ونضيف فقط الحجوزات المحلية غير الموجودة فيها.
+            const localOnly = localBookings.filter(b => b && b.id && String(b.id) !== 'bk_sample_1' && !cloudIds.has(String(b.id)) && (b.serviceId || b.service_id));
+            const merged = [...cloudBookings, ...localOnly];
+            merged.sort((a, b) => new Date(b.createdAt || 0).getTime() - new Date(a.createdAt || 0).getTime());
+            state.bookings = merged;
             localStorage.setItem(STORAGE_KEYS.BOOKINGS, JSON.stringify(state.bookings));
-            if (!data?.length) await syncBookingsToCloud();
+
+            // ارفع الحجوزات المحلية القديمة الناقصة فقط؛ لا نحذف أو نستبدل أي سجل سحابي.
+            if (localOnly.length) {
+                const rows = localOnly.map(bookingToCloudRow);
+                const { error: uploadError } = await supabaseClient.from('app_bookings').upsert(rows, { onConflict: 'id' });
+                if (uploadError) {
+                    console.warn('تعذر رفع بعض الحجوزات المحلية القديمة:', uploadError.message);
+                    showToast('تم عرض الحجوزات المحلية، لكن تعذر رفع بعضها للسحابة: ' + uploadError.message, '⚠️');
+                } else {
+                    console.info(`تمت مزامنة ${localOnly.length} حجز محلي قديم إلى السحابة.`);
+                    showToast(`تمت استعادة ومزامنة ${localOnly.length} حجز محلي قديم.`, '✓');
+                }
+            }
+            if (adminBookingKnownIds === null) adminBookingKnownIds = new Set(cloudRows.map(row => String(row.id)));
             return true;
         }
 
