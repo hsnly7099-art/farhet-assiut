@@ -589,6 +589,20 @@
     <!-- 3. صفحة الإدارة المتكاملة (#admin)        -->
     <!-- ========================================== -->
     <div id="adminPageView" class="hidden">
+        <section class="max-w-6xl mx-auto px-4 pt-4">
+            <div class="rounded-2xl border-2 border-emerald-300 bg-emerald-50 p-4 sm:p-5 shadow-sm">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <div>
+                        <h2 class="text-base sm:text-lg font-extrabold text-emerald-900">🔔 تنبيهات الحجوزات الجديدة</h2>
+                        <p class="text-xs sm:text-sm text-emerald-800 mt-1">فعّل التنبيهات ليتم فحص الحجوزات الجديدة تلقائياً كل 20 ثانية أثناء فتح لوحة الإدارة.</p>
+                        <p id="adminNotificationsStatus" class="text-xs font-bold text-emerald-800 mt-2">الحالة: لم يتم تفعيل التنبيهات بعد</p>
+                    </div>
+                    <button type="button" id="enableAdminNotificationsBtn" onclick="enableAdminBookingNotifications()" class="inline-flex items-center justify-center gap-2 px-5 py-3 bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-extrabold rounded-xl shadow-md transition">
+                        🔔 تفعيل إشعارات الحجوزات
+                    </button>
+                </div>
+            </div>
+        </section>
         <div class="bg-navy-900 text-white border-b border-navy-800">
             <div class="max-w-6xl mx-auto px-4 py-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                 <div>
@@ -599,7 +613,7 @@
                     <p class="text-xs sm:text-sm text-skybrand-100 mt-1">تحكم كامل في القاعات والخدمات، علامة (✕) للأيام المحجوزة، سجل الحجوزات، والنسخ الاحتياطي</p>
                 </div>
                 <div class="flex flex-wrap items-center gap-2 self-start sm:self-auto">
-                    <button type="button" id="enableAdminNotificationsBtn" onclick="enableAdminBookingNotifications()" class="inline-flex items-center gap-1.5 px-3.5 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold rounded-xl shadow-sm transition">
+                    <button type="button" id="enableAdminNotificationsBtnHeader" onclick="enableAdminBookingNotifications()" class="inline-flex items-center gap-1.5 px-3.5 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold rounded-xl shadow-sm transition">
                         <span>🔔 تفعيل إشعارات الحجوزات</span>
                     </button>
                     <button type="button" onclick="resetDefaultData()" class="inline-flex items-center gap-1.5 px-3.5 py-2.5 bg-goldbrand-500 hover:bg-goldbrand-400 text-navy-900 text-xs font-extrabold rounded-xl shadow-sm transition">
@@ -895,6 +909,9 @@
                 <h2 id="authTitle" class="text-xl font-extrabold text-navy-900">دخول إدارة فرحة أسيوط</h2>
                 <p id="authDescription" class="mt-1 text-sm text-slate-500">سجّل الدخول بالبريد الإلكتروني وكلمة المرور</p>
             </div>
+            <button type="button" id="quickAdminLoginBtn" onclick="quickAdminEntry()" class="mb-4 w-full rounded-xl border-2 border-emerald-500 bg-emerald-50 px-4 py-3 font-extrabold text-emerald-800 hover:bg-emerald-100">
+                ⚡ دخول سريع للمدير (إذا كانت الجلسة محفوظة)
+            </button>
             <form id="adminLoginForm" class="space-y-3">
                 <label class="block text-xs font-bold text-navy-800">البريد الإلكتروني</label>
                 <input id="authEmail" type="email" required autocomplete="username" placeholder="name@example.com" class="w-full rounded-xl border border-slate-300 bg-slate-50 px-3 py-3 text-sm text-left" dir="ltr">
@@ -1908,6 +1925,64 @@
             }
         }
 
+        async function quickAdminEntry() {
+            const button = document.getElementById('quickAdminLoginBtn');
+            if (button) {
+                button.disabled = true;
+                button.textContent = '⏳ جاري التحقق من جلسة المدير...';
+            }
+            try {
+                if (!supabaseClient) {
+                    const ready = await ensureSupabaseLibrary();
+                    if (!ready) throw new Error('تعذر تحميل مكتبة تسجيل الدخول. تحقق من الإنترنت ثم أعد المحاولة.');
+                    supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, {
+                        auth: {
+                            detectSessionInUrl: true,
+                            persistSession: true,
+                            autoRefreshToken: true,
+                            flowType: 'implicit'
+                        }
+                    });
+                }
+
+                const { data, error } = await supabaseClient.auth.getSession();
+                if (error) throw error;
+                const sessionUser = data?.session?.user || null;
+
+                if (!sessionUser) {
+                    setAuthMessage('لا توجد جلسة مدير محفوظة على هذا المتصفح. استخدم البريد وكلمة المرور مرة واحدة، وبعدها سيعمل الدخول السريع.', true);
+                    return;
+                }
+
+                currentAdminUser = sessionUser;
+                if (!isAuthorizedAdmin()) {
+                    await supabaseClient.auth.signOut();
+                    currentAdminUser = null;
+                    setAuthMessage('الجلسة المحفوظة تخص حسابًا غير مصرح له بالإدارة. سجّل بحساب المدير.', true);
+                    return;
+                }
+
+                await loadServicesFromCloud();
+                await loadSettingsFromCloud();
+                const loadedBookings = await loadBookingsFromCloud();
+                if (!loadedBookings) await syncAdminDataToCloud();
+                populateCenterSelects();
+                renderQuickCenters();
+                renderServices();
+                closeAdminAuth();
+                cleanAuthUrlHash('#admin');
+                renderAdminPage();
+            } catch (error) {
+                console.error('Quick admin entry failed:', error);
+                setAuthMessage('تعذر الدخول السريع: ' + (error?.message || 'خطأ غير معروف') + '. جرّب تسجيل الدخول بالبريد وكلمة المرور.', true);
+            } finally {
+                if (button) {
+                    button.disabled = false;
+                    button.textContent = '⚡ دخول سريع للمدير (إذا كانت الجلسة محفوظة)';
+                }
+            }
+        }
+
         function openAdminAuth(mode = 'login', message = '') {
             const modal = document.getElementById('adminAuthModal');
             if (!modal) return;
@@ -1964,26 +2039,56 @@
 
         document.getElementById('adminLoginForm').addEventListener('submit', async (event) => {
             event.preventDefault();
-            if (!supabaseClient) return setAuthMessage('خدمة تسجيل الدخول غير متاحة حاليًا. أعد تحميل الصفحة.', true);
-            const email = document.getElementById('authEmail').value.trim();
-            const password = document.getElementById('authPassword').value;
-            const { data, error } = await supabaseClient.auth.signInWithPassword({ email, password });
-            if (error) return setAuthMessage('تعذر تسجيل الدخول: ' + error.message, true);
-            currentAdminUser = data.user;
-            if (!isAuthorizedAdmin()) {
-                await supabaseClient.auth.signOut();
-                currentAdminUser = null;
-                return setAuthMessage('هذا الحساب غير مصرح له بدخول لوحة الإدارة.', true);
+            const submitButton = document.querySelector('#adminLoginForm button[type="submit"]');
+            if (submitButton) {
+                submitButton.disabled = true;
+                submitButton.textContent = '⏳ جاري تسجيل الدخول...';
             }
-            await loadServicesFromCloud();
-            await loadSettingsFromCloud();
-            const loadedBookings = await loadBookingsFromCloud();
-            if (!loadedBookings) await syncAdminDataToCloud();
-            populateCenterSelects();
-            renderQuickCenters();
-            renderServices();
-            closeAdminAuth();
-            renderAdminPage();
+            try {
+                if (!supabaseClient) {
+                    const ready = await ensureSupabaseLibrary();
+                    if (!ready) throw new Error('مكتبة تسجيل الدخول لم يتم تحميلها. تحقق من الإنترنت ثم أعد المحاولة.');
+                    supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, {
+                        auth: {
+                            detectSessionInUrl: true,
+                            persistSession: true,
+                            autoRefreshToken: true,
+                            flowType: 'implicit'
+                        }
+                    });
+                }
+
+                const email = document.getElementById('authEmail').value.trim().toLowerCase();
+                const password = document.getElementById('authPassword').value;
+                const { data, error } = await supabaseClient.auth.signInWithPassword({ email, password });
+                if (error) throw error;
+
+                currentAdminUser = data?.user || data?.session?.user || null;
+                if (!isAuthorizedAdmin()) {
+                    await supabaseClient.auth.signOut();
+                    currentAdminUser = null;
+                    throw new Error('هذا الحساب غير مصرح له بدخول لوحة الإدارة. استخدم بريد المدير المعتمد.');
+                }
+
+                await loadServicesFromCloud();
+                await loadSettingsFromCloud();
+                const loadedBookings = await loadBookingsFromCloud();
+                if (!loadedBookings) await syncAdminDataToCloud();
+                populateCenterSelects();
+                renderQuickCenters();
+                renderServices();
+                closeAdminAuth();
+                cleanAuthUrlHash('#admin');
+                renderAdminPage();
+            } catch (error) {
+                console.error('Admin password sign-in failed:', error);
+                setAuthMessage('تعذر تسجيل الدخول: ' + (error?.message || 'خطأ غير معروف'), true);
+            } finally {
+                if (submitButton) {
+                    submitButton.disabled = false;
+                    submitButton.textContent = 'تسجيل الدخول';
+                }
+            }
         });
 
         document.getElementById('forgotPasswordForm').addEventListener('submit', async (event) => {
@@ -2806,6 +2911,12 @@ ${clientNotes ? `• ملاحظات: ${clientNotes}` : ''}
             renderAdminBookingsList();
             updateBookingsBadge();
             switchAdminTab(state.activeAdminTab || 'services');
+            if (adminNotificationsEnabled) {
+                const status = document.getElementById('adminNotificationsStatus');
+                const btn = document.getElementById('enableAdminNotificationsBtn');
+                if (status) status.textContent = 'الحالة: مفعّلة — التحديث التلقائي كل 20 ثانية';
+                if (btn) btn.textContent = '✓ التنبيهات مفعّلة';
+            }
             startAdminBookingNotifications();
         }
 
@@ -3347,14 +3458,54 @@ ${clientNotes ? `• ملاحظات: ${clientNotes}` : ''}
         }
 
         async function enableAdminBookingNotifications() {
-            adminNotificationsEnabled = true;
-            const btn = document.getElementById('enableAdminNotificationsBtn');
-            if ('Notification' in window && Notification.permission === 'default') {
-                try { await Notification.requestPermission(); } catch (e) { console.warn('Notification permission:', e); }
+            if (!isAuthorizedAdmin()) {
+                showToast('سجّل الدخول بحساب المدير أولاً لتفعيل التنبيهات', '⚠️');
+                return;
             }
-            if (btn) btn.innerHTML = '<span>✓ تم تفعيل التنبيهات</span>';
-            showToast('سيتم تنبيهك عند وصول طلب حجز جديد', '🔔');
-            startAdminBookingNotifications();
+
+            const btn = document.getElementById('enableAdminNotificationsBtn');
+            const headerBtn = document.getElementById('enableAdminNotificationsBtnHeader');
+            const status = document.getElementById('adminNotificationsStatus');
+
+            if (btn) { btn.disabled = true; btn.textContent = 'جارٍ تفعيل التنبيهات...'; }
+            if (headerBtn) { headerBtn.disabled = true; headerBtn.textContent = 'جارٍ التفعيل...'; }
+
+            try {
+                // اطلب إذن المتصفح بعد ضغطة المستخدم، ثم حمّل المعرفات الحالية حتى لا ننبّه عن حجوزات قديمة.
+                if ('Notification' in window && Notification.permission === 'default') {
+                    try { await Notification.requestPermission(); }
+                    catch (permissionError) { console.warn('Notification permission:', permissionError); }
+                }
+
+                if (!supabaseClient) throw new Error('اتصال قاعدة البيانات غير متاح حالياً');
+                const { data, error } = await supabaseClient.from('app_bookings')
+                    .select('id')
+                    .order('created_at', { ascending: false });
+                if (error) throw error;
+
+                adminBookingKnownIds = new Set((data || []).filter(row => row && row.id).map(row => String(row.id)));
+                adminNotificationsEnabled = true;
+                startAdminBookingNotifications();
+
+                const browserAllowed = ('Notification' in window && Notification.permission === 'granted');
+                const message = browserAllowed
+                    ? 'تم تفعيل إشعارات المتصفح والتحديث التلقائي'
+                    : 'تم تفعيل التحديث التلقائي والتنبيه داخل الصفحة؛ اسمح بإشعارات المتصفح لظهورها خارج الصفحة';
+
+                if (btn) { btn.disabled = false; btn.textContent = '✓ التنبيهات مفعّلة'; }
+                if (headerBtn) { headerBtn.disabled = false; headerBtn.textContent = '✓ التنبيهات مفعّلة'; }
+                if (status) status.textContent = browserAllowed
+                    ? 'الحالة: مفعّلة — تنبيه المتصفح والتحديث كل 20 ثانية'
+                    : 'الحالة: التحديث والتنبيه داخل الصفحة مفعّلان؛ إذن إشعارات المتصفح غير متاح';
+
+                showToast(message, '🔔');
+            } catch (error) {
+                console.error('تعذر تفعيل إشعارات الحجوزات:', error);
+                if (btn) { btn.disabled = false; btn.textContent = '🔔 إعادة محاولة تفعيل الإشعارات'; }
+                if (headerBtn) { headerBtn.disabled = false; headerBtn.textContent = '🔔 تفعيل إشعارات الحجوزات'; }
+                if (status) status.textContent = 'تعذر التفعيل: ' + (error.message || 'تحقق من اتصال الإنترنت وقاعدة البيانات');
+                showToast('لم يتم تفعيل التنبيهات: ' + (error.message || 'خطأ غير معروف'), '⚠️');
+            }
         }
 
         function notifyAdminAboutNewBooking(row) {
