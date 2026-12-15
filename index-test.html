@@ -938,7 +938,6 @@
         const ADMIN_EMAIL = 'hsnly7099@gmail.com';
         let supabaseClient = null;
         let currentAdminUser = null;
-        let authInitializationComplete = false;
         let cloudServicesAvailable = false;
         let cloudBookingsAvailable = false;
         let cloudSyncInProgress = false;
@@ -1629,14 +1628,8 @@
                 const { error } = await supabaseClient.from('app_bookings').upsert(rows, { onConflict: 'id' });
                 if (error) throw error;
             }
-            const { data: existing, error: readError } = await supabaseClient.from('app_bookings').select('id');
-            if (readError) throw readError;
-            const keep = new Set(rows.map(row => row.id));
-            const stale = (existing || []).map(row => row.id).filter(id => !keep.has(id));
-            for (const id of stale) {
-                const { error } = await supabaseClient.from('app_bookings').delete().eq('id', id);
-                if (error) throw error;
-            }
+            // لا نحذف أي حجوزات من السحابة لمجرد أنها غير موجودة في التخزين المحلي.
+            // المزامنة هنا تضيف/تحدّث فقط، حفاظاً على كل الطلبات السابقة.
             cloudBookingsAvailable = true;
         }
 
@@ -1663,15 +1656,14 @@
         }
 
         async function insertPublicBookingToCloud(booking) {
-            if (!supabaseClient) return false;
+            if (!supabaseClient) throw new Error('الاتصال بقاعدة البيانات غير جاهز. حدّث الصفحة وحاول مرة أخرى.');
             const row = bookingToCloudRow(booking);
             row.status = 'pending';
             row.payload = { ...booking, status: 'pending' };
             const { error } = await supabaseClient.from('app_bookings').insert(row);
             if (error) {
                 console.error('تعذر إرسال طلب الحجز إلى السحابة:', error);
-                showToast('تم فتح واتساب، لكن لم يُحفظ الطلب على الخادم: ' + error.message, '⚠️');
-                return false;
+                throw new Error(error.message || 'تعذر حفظ طلب الحجز في قاعدة البيانات.');
             }
             return true;
         }
@@ -1724,82 +1716,46 @@
             }
         }
 
-        function getSupabaseClient() {
-            if (supabaseClient) return supabaseClient;
-            if (!window.supabase || typeof window.supabase.createClient !== 'function') return null;
-            supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, {
-                auth: {
-                    detectSessionInUrl: true,
-                    persistSession: true,
-                    autoRefreshToken: true,
-                    flowType: 'pkce',
-                    storage: window.localStorage,
-                    storageKey: 'farhet-assiut-auth'
-                }
-            });
-            return supabaseClient;
-        }
-
         async function initializeSupabaseAuth() {
-            authInitializationComplete = false;
             try {
                 const rawHash = window.location.hash || '';
                 const callbackParams = new URLSearchParams(window.location.search || '');
                 const isAdminCallback = callbackParams.get('auth') === 'admin' || rawHash.startsWith('#admin');
-                const isRecoveryHash = rawHash.includes('type=recovery') || callbackParams.get('type') === 'recovery' || callbackParams.get('flow') === 'recovery';
-                const hasAuthTokens = callbackParams.has('code') || rawHash.includes('access_token=') || rawHash.includes('error_description=') || rawHash.includes('error=') || callbackParams.has('error') || callbackParams.has('error_description');
+                const isRecoveryHash = rawHash.includes('type=recovery');
+                const hasAuthTokens = rawHash.includes('access_token=') || rawHash.includes('error_description=') || rawHash.includes('error=');
 
                 const libraryReady = await ensureSupabaseLibrary();
                 if (!libraryReady) {
                     console.error('Supabase JS library did not load from CDNs.');
-                    authInitializationComplete = true;
-                    if (isAdminCallback) openAdminAuth('login', 'تعذر تحميل مكتبة تسجيل الدخول. تأكد من اتصال الإنترنت ثم أعد المحاولة.');
-                    else handleRouteChange();
+                    if (rawHash.startsWith('#admin')) {
+                        openAdminAuth('login', 'تعذر تحميل مكتبة تسجيل الدخول. تأكد من اتصال الإنترنت أو عدم حجب jsdelivr / unpkg.');
+                    }
+                    handleRouteChange();
                     return;
                 }
 
-                const client = getSupabaseClient();
-                if (!client) throw new Error('تعذر إنشاء اتصال Supabase.');
-
-                // Register the listener before getSession so OAuth callback events are not missed.
-                client.auth.onAuthStateChange((event, session) => {
-                    currentAdminUser = session?.user || null;
-                    Promise.resolve().then(async () => {
-                        if (currentAdminUser && !isAuthorizedAdmin()) {
-                            currentAdminUser = null;
-                            await client.auth.signOut();
-                            if (window.location.hash.startsWith('#admin') || window.location.search.includes('auth=admin')) {
-                                cleanAuthUrlHash('#admin');
-                                openAdminAuth('login', 'هذا الحساب غير مصرح له بدخول لوحة الإدارة.');
-                            }
-                            return;
-                        }
-                        if (event === 'PASSWORD_RECOVERY') {
-                            openAdminAuth('reset');
-                            return;
-                        }
-                        if ((event === 'SIGNED_IN' || event === 'TOKEN_REFRESHED') && currentAdminUser && isAuthorizedAdmin()) {
-                            cleanAuthUrlHash('#admin');
-                            closeAdminAuth();
-                            await loadServicesFromCloud();
-                            await loadSettingsFromCloud();
-                            await loadBookingsFromCloud();
-                            populateCenterSelects();
-                            renderQuickCenters();
-                            renderServices();
-                            renderAdminPage();
-                        }
-                    }).catch(err => console.error('Auth state handler error:', err));
+                supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, {
+                    auth: {
+                        detectSessionInUrl: true,
+                        persistSession: true,
+                        autoRefreshToken: true,
+                        flowType: 'implicit'
+                    }
                 });
 
-                // Supabase handles the PKCE ?code= callback automatically because detectSessionInUrl is enabled.
-                const { data, error } = await client.auth.getSession();
-                if (error) console.warn('getSession warning:', error.message);
-                currentAdminUser = data?.session?.user || currentAdminUser || null;
+                const { data, error } = await supabaseClient.auth.getSession();
+                if (error) {
+                    console.warn('getSession warning:', error.message);
+                }
 
+                currentAdminUser = data?.session?.user || null;
                 if (currentAdminUser && !isAuthorizedAdmin()) {
-                    await client.auth.signOut();
+                    await supabaseClient.auth.signOut();
                     currentAdminUser = null;
+                    if (rawHash.startsWith('#admin') || hasAuthTokens) {
+                        cleanAuthUrlHash('#admin');
+                        openAdminAuth('login', 'هذا الحساب غير مصرح له بدخول لوحة الإدارة.');
+                    }
                 }
 
                 await loadServicesFromCloud();
@@ -1811,27 +1767,35 @@
                 populateCenterSelects();
                 renderQuickCenters();
                 renderServices();
-                authInitializationComplete = true;
 
-                if (callbackParams.has('error') || callbackParams.has('error_description')) {
-                    const oauthError = callbackParams.get('error_description') || callbackParams.get('error');
-                    cleanAuthUrlHash('#admin');
-                    openAdminAuth('login', 'رفض Google تسجيل الدخول: ' + oauthError);
-                } else if (isRecoveryHash) {
-                    openAdminAuth('reset');
-                } else if (isAdminCallback || window.location.hash.startsWith('#admin') || hasAuthTokens) {
-                    cleanAuthUrlHash('#admin');
-                    if (isAuthorizedAdmin()) {
-                        closeAdminAuth();
-                        renderAdminPage();
-                    } else {
-                        openAdminAuth('login', 'لم يكتمل تسجيل الدخول من Google. تأكد من اختيار حساب الإدارة ثم حاول مرة أخرى.');
+                supabaseClient.auth.onAuthStateChange(async (event, session) => {
+                    currentAdminUser = session?.user || null;
+                    if (currentAdminUser && !isAuthorizedAdmin()) {
+                        currentAdminUser = null;
+                        await supabaseClient.auth.signOut();
+                        if (window.location.hash.startsWith('#admin') || window.location.hash.includes('access_token=')) {
+                            cleanAuthUrlHash('#admin');
+                            openAdminAuth('login', 'هذا الحساب غير مصرح له بدخول لوحة الإدارة.');
+                        }
+                        return;
                     }
-                } else {
-                    handleRouteChange();
-                }
+                    if (event === 'PASSWORD_RECOVERY') {
+                        openAdminAuth('reset');
+                        return;
+                    }
+                    if ((event === 'SIGNED_IN' || event === 'TOKEN_REFRESHED') && currentAdminUser && isAuthorizedAdmin()) {
+                        cleanAuthUrlHash('#admin');
+                        closeAdminAuth();
+                        await loadServicesFromCloud();
+                        await loadBookingsFromCloud();
+                        populateCenterSelects();
+                        renderQuickCenters();
+                        renderServices();
+                        renderAdminPage();
+                    }
+                });
 
-                client.channel('farhet-assiut-live')
+                supabaseClient.channel('farhet-assiut-live')
                     .on('postgres_changes', { event: '*', schema: 'public', table: 'app_services' }, async () => {
                         if (!isAuthorizedAdmin()) {
                             await loadServicesFromCloud();
@@ -1842,15 +1806,34 @@
                         }
                     })
                     .subscribe();
-            } catch (error) {
-                console.error('Supabase authentication initialization error:', error);
-                authInitializationComplete = true;
-                const params = new URLSearchParams(window.location.search || '');
-                if (params.get('auth') === 'admin' || params.has('code') || window.location.hash.startsWith('#admin')) {
-                    cleanAuthUrlHash('#admin');
-                    openAdminAuth('login', 'تعذر إكمال تسجيل الدخول. ' + (error?.message || 'تحقق من الاتصال ثم حاول مرة أخرى.'));
+
+                if (isRecoveryHash) {
+                    openAdminAuth('reset');
+                } else if (hasAuthTokens) {
+                    if (isAuthorizedAdmin()) {
+                        cleanAuthUrlHash('#admin');
+                        closeAdminAuth();
+                        renderAdminPage();
+                    } else {
+                        cleanAuthUrlHash('#admin');
+                        openAdminAuth('login', 'لم يكتمل تسجيل الدخول أو أن الحساب غير مصرح له.');
+                    }
+                } else if (isAdminCallback || window.location.hash.startsWith('#admin')) {
+                    if (isAuthorizedAdmin()) {
+                        cleanAuthUrlHash('#admin');
+                        closeAdminAuth();
+                        renderAdminPage();
+                    } else {
+                        cleanAuthUrlHash('#admin');
+                        openAdminAuth('login', 'لم يتم العثور على جلسة دخول صالحة. جرّب تسجيل الدخول مرة أخرى.');
+                    }
                 } else {
                     handleRouteChange();
+                }
+            } catch (error) {
+                console.error('Supabase authentication initialization error:', error);
+                if (window.location.hash.startsWith('#admin')) {
+                    openAdminAuth('login', 'تعذر الاتصال بخدمة تسجيل الدخول. تحقق من اتصال الإنترنت ثم أعد المحاولة.');
                 }
             }
         }
@@ -1871,7 +1854,16 @@
             try {
                 if (!supabaseClient) {
                     const ready = await ensureSupabaseLibrary();
-                    if (ready) getSupabaseClient();
+                    if (ready) {
+                        supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, {
+                            auth: {
+                                detectSessionInUrl: true,
+                                persistSession: true,
+                                autoRefreshToken: true,
+                                flowType: 'implicit'
+                            }
+                        });
+                    }
                 }
                 if (!supabaseClient) {
                     setAuthMessage('لم يتم تحميل خدمة تسجيل الدخول. حدّث الصفحة وتأكد من اتصال الإنترنت.', true);
@@ -1983,7 +1975,7 @@
             event.preventDefault();
             if (!supabaseClient) return setAuthMessage('خدمة استعادة كلمة المرور غير متاحة حاليًا.', true);
             const email = document.getElementById('forgotEmail').value.trim();
-            const redirectTo = getCleanRedirectUrl() + '&flow=recovery#admin';
+            const redirectTo = getCleanRedirectUrl() + '#admin';
             const { error } = await supabaseClient.auth.resetPasswordForEmail(email, { redirectTo });
             if (error) return setAuthMessage('تعذر إرسال الرابط: ' + error.message, true);
             setAuthMessage('لو البريد مسجل، هتوصلك رسالة فيها رابط استعادة كلمة المرور. راجع الوارد والرسائل غير المرغوب فيها.');
@@ -2039,7 +2031,6 @@
         }
 
         function handleRouteChange() {
-            if (!authInitializationComplete) return;
             const hash = window.location.hash || '';
             if (hash.includes('type=recovery')) {
                 openAdminAuth('reset');
@@ -2644,11 +2635,19 @@
             renderAvailabilityCalendar(service);
         }
 
-        function submitVenuePageBooking(event) {
+        let bookingSubmissionInProgress = false;
+
+        async function submitVenuePageBooking(event) {
             event.preventDefault();
+            if (bookingSubmissionInProgress) return;
             const service = state.services.find(s => s.id === state.activeServiceId);
             if (!service) return;
 
+            const form = document.getElementById('vpBookingForm');
+            const submitButton = form?.querySelector('[type="submit"]');
+            const originalButtonHtml = submitButton?.innerHTML || '';
+            // افتح نافذة واتساب أثناء نقرة المستخدم حتى لا يمنعها حاجب النوافذ بعد انتظار الحفظ.
+            const whatsappWindow = window.open('about:blank', '_blank');
             const clientName = document.getElementById('vpClientName').value.trim();
             const clientPhone = document.getElementById('vpClientPhone').value.trim();
             const eventDate = document.getElementById('vpEventDate').value;
@@ -2657,7 +2656,7 @@
             const pageUrl = window.location.href;
 
             const newBooking = {
-                id: 'bk_' + Date.now(),
+                id: 'bk_' + Date.now() + '_' + Math.random().toString(36).slice(2, 8),
                 serviceId: service.id,
                 serviceName: service.name,
                 clientName,
@@ -2668,11 +2667,25 @@
                 status: 'pending',
                 createdAt: new Date().toISOString()
             };
-            state.bookings.unshift(newBooking);
-            saveToLocalStorage();
-            if (!isAuthorizedAdmin()) insertPublicBookingToCloud(newBooking);
 
-            const message =
+            bookingSubmissionInProgress = true;
+            if (submitButton) {
+                submitButton.disabled = true;
+                submitButton.textContent = 'جارٍ إرسال طلب الحجز...';
+            }
+
+            try {
+                // الزائر لا يرى نجاحاً ولا ينتقل إلى واتساب إلا بعد تأكيد الحفظ السحابي.
+                if (!isAuthorizedAdmin()) {
+                    await insertPublicBookingToCloud(newBooking);
+                    state.bookings.unshift(newBooking);
+                    saveToLocalStorage(true);
+                } else {
+                    state.bookings.unshift(newBooking);
+                    saveToLocalStorage();
+                }
+
+                const message =
 `السلام عليكم أستاذ محمد الطيب، أرغب في حجز خدمة عبر منصة *فرحة أسيوط* ✨
 
 *الخدمة:* ${service.name}
@@ -2689,11 +2702,26 @@ ${clientNotes ? `• ملاحظات: ${clientNotes}` : ''}
 
 يرجى تأكيد التوفر وتفاصيل الحجز.`;
 
-            const cleanPhone = state.adminWhatsapp.replace(/[^0-9]/g, '');
-            const whatsappUrl = `https://wa.me/${cleanPhone}?text=${encodeURIComponent(message)}`;
-
-            window.open(whatsappUrl, '_blank', 'noopener');
-            showToast('تم تسجيل الطلب وتحويلك إلى واتساب...');
+                const cleanPhone = state.adminWhatsapp.replace(/[^0-9]/g, '');
+                const whatsappUrl = `https://wa.me/${cleanPhone}?text=${encodeURIComponent(message)}`;
+                if (whatsappWindow) {
+                    whatsappWindow.opener = null;
+                    whatsappWindow.location.href = whatsappUrl;
+                } else {
+                    showToast('تم حفظ الطلب. اسمح بالنوافذ المنبثقة لفتح واتساب.');
+                }
+                showToast('تم حفظ طلب الحجز بنجاح، وسيظهر للإدارة للمراجعة.');
+            } catch (error) {
+                if (whatsappWindow && !whatsappWindow.closed) whatsappWindow.close();
+                console.error('فشل إرسال طلب الحجز:', error);
+                showToast('لم يتم تسجيل الحجز. ' + (error.message || 'تحقق من اتصال الإنترنت وحاول مرة أخرى.'), '⚠️');
+            } finally {
+                bookingSubmissionInProgress = false;
+                if (submitButton) {
+                    submitButton.disabled = false;
+                    submitButton.innerHTML = originalButtonHtml;
+                }
+            }
         }
 
         function renderSimilarServices(currentService) {
