@@ -909,6 +909,9 @@
                 <h2 id="authTitle" class="text-xl font-extrabold text-navy-900">دخول إدارة فرحة أسيوط</h2>
                 <p id="authDescription" class="mt-1 text-sm text-slate-500">سجّل الدخول بالبريد الإلكتروني وكلمة المرور</p>
             </div>
+            <button type="button" id="quickAdminLoginBtn" onclick="quickAdminEntry()" class="mb-4 w-full rounded-xl border-2 border-emerald-500 bg-emerald-50 px-4 py-3 font-extrabold text-emerald-800 hover:bg-emerald-100">
+                ⚡ دخول سريع للمدير (إذا كانت الجلسة محفوظة)
+            </button>
             <form id="adminLoginForm" class="space-y-3">
                 <label class="block text-xs font-bold text-navy-800">البريد الإلكتروني</label>
                 <input id="authEmail" type="email" required autocomplete="username" placeholder="name@example.com" class="w-full rounded-xl border border-slate-300 bg-slate-50 px-3 py-3 text-sm text-left" dir="ltr">
@@ -1743,7 +1746,7 @@
                 const rawHash = window.location.hash || '';
                 const callbackParams = new URLSearchParams(window.location.search || '');
                 const isAdminCallback = callbackParams.get('auth') === 'admin' || rawHash.startsWith('#admin');
-                const isRecoveryHash = rawHash.includes('type=recovery');
+                const isRecoveryHash = rawHash.includes('type=recovery') || callbackParams.get('recovery') === '1' || callbackParams.get('type') === 'recovery';
                 const hasAuthTokens = rawHash.includes('access_token=') || rawHash.includes('error_description=') || rawHash.includes('error=');
 
                 const libraryReady = await ensureSupabaseLibrary();
@@ -1837,7 +1840,7 @@
                     .subscribe();
 
                 if (isRecoveryHash) {
-                    openAdminAuth('reset');
+                    openAdminAuth('reset', 'تم التحقق من رابط الاستعادة. اكتب كلمة المرور الجديدة ثم احفظها.');
                 } else if (hasAuthTokens) {
                     if (isAuthorizedAdmin()) {
                         cleanAuthUrlHash('#admin');
@@ -1922,6 +1925,64 @@
             }
         }
 
+        async function quickAdminEntry() {
+            const button = document.getElementById('quickAdminLoginBtn');
+            if (button) {
+                button.disabled = true;
+                button.textContent = '⏳ جاري التحقق من جلسة المدير...';
+            }
+            try {
+                if (!supabaseClient) {
+                    const ready = await ensureSupabaseLibrary();
+                    if (!ready) throw new Error('تعذر تحميل مكتبة تسجيل الدخول. تحقق من الإنترنت ثم أعد المحاولة.');
+                    supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, {
+                        auth: {
+                            detectSessionInUrl: true,
+                            persistSession: true,
+                            autoRefreshToken: true,
+                            flowType: 'implicit'
+                        }
+                    });
+                }
+
+                const { data, error } = await supabaseClient.auth.getSession();
+                if (error) throw error;
+                const sessionUser = data?.session?.user || null;
+
+                if (!sessionUser) {
+                    setAuthMessage('لا توجد جلسة مدير محفوظة على هذا المتصفح. استخدم البريد وكلمة المرور مرة واحدة، وبعدها سيعمل الدخول السريع.', true);
+                    return;
+                }
+
+                currentAdminUser = sessionUser;
+                if (!isAuthorizedAdmin()) {
+                    await supabaseClient.auth.signOut();
+                    currentAdminUser = null;
+                    setAuthMessage('الجلسة المحفوظة تخص حسابًا غير مصرح له بالإدارة. سجّل بحساب المدير.', true);
+                    return;
+                }
+
+                await loadServicesFromCloud();
+                await loadSettingsFromCloud();
+                const loadedBookings = await loadBookingsFromCloud();
+                if (!loadedBookings) await syncAdminDataToCloud();
+                populateCenterSelects();
+                renderQuickCenters();
+                renderServices();
+                closeAdminAuth();
+                cleanAuthUrlHash('#admin');
+                renderAdminPage();
+            } catch (error) {
+                console.error('Quick admin entry failed:', error);
+                setAuthMessage('تعذر الدخول السريع: ' + (error?.message || 'خطأ غير معروف') + '. جرّب تسجيل الدخول بالبريد وكلمة المرور.', true);
+            } finally {
+                if (button) {
+                    button.disabled = false;
+                    button.textContent = '⚡ دخول سريع للمدير (إذا كانت الجلسة محفوظة)';
+                }
+            }
+        }
+
         function openAdminAuth(mode = 'login', message = '') {
             const modal = document.getElementById('adminAuthModal');
             if (!modal) return;
@@ -1978,33 +2039,63 @@
 
         document.getElementById('adminLoginForm').addEventListener('submit', async (event) => {
             event.preventDefault();
-            if (!supabaseClient) return setAuthMessage('خدمة تسجيل الدخول غير متاحة حاليًا. أعد تحميل الصفحة.', true);
-            const email = document.getElementById('authEmail').value.trim();
-            const password = document.getElementById('authPassword').value;
-            const { data, error } = await supabaseClient.auth.signInWithPassword({ email, password });
-            if (error) return setAuthMessage('تعذر تسجيل الدخول: ' + error.message, true);
-            currentAdminUser = data.user;
-            if (!isAuthorizedAdmin()) {
-                await supabaseClient.auth.signOut();
-                currentAdminUser = null;
-                return setAuthMessage('هذا الحساب غير مصرح له بدخول لوحة الإدارة.', true);
+            const submitButton = document.querySelector('#adminLoginForm button[type="submit"]');
+            if (submitButton) {
+                submitButton.disabled = true;
+                submitButton.textContent = '⏳ جاري تسجيل الدخول...';
             }
-            await loadServicesFromCloud();
-            await loadSettingsFromCloud();
-            const loadedBookings = await loadBookingsFromCloud();
-            if (!loadedBookings) await syncAdminDataToCloud();
-            populateCenterSelects();
-            renderQuickCenters();
-            renderServices();
-            closeAdminAuth();
-            renderAdminPage();
+            try {
+                if (!supabaseClient) {
+                    const ready = await ensureSupabaseLibrary();
+                    if (!ready) throw new Error('مكتبة تسجيل الدخول لم يتم تحميلها. تحقق من الإنترنت ثم أعد المحاولة.');
+                    supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, {
+                        auth: {
+                            detectSessionInUrl: true,
+                            persistSession: true,
+                            autoRefreshToken: true,
+                            flowType: 'implicit'
+                        }
+                    });
+                }
+
+                const email = document.getElementById('authEmail').value.trim().toLowerCase();
+                const password = document.getElementById('authPassword').value;
+                const { data, error } = await supabaseClient.auth.signInWithPassword({ email, password });
+                if (error) throw error;
+
+                currentAdminUser = data?.user || data?.session?.user || null;
+                if (!isAuthorizedAdmin()) {
+                    await supabaseClient.auth.signOut();
+                    currentAdminUser = null;
+                    throw new Error('هذا الحساب غير مصرح له بدخول لوحة الإدارة. استخدم بريد المدير المعتمد.');
+                }
+
+                await loadServicesFromCloud();
+                await loadSettingsFromCloud();
+                const loadedBookings = await loadBookingsFromCloud();
+                if (!loadedBookings) await syncAdminDataToCloud();
+                populateCenterSelects();
+                renderQuickCenters();
+                renderServices();
+                closeAdminAuth();
+                cleanAuthUrlHash('#admin');
+                renderAdminPage();
+            } catch (error) {
+                console.error('Admin password sign-in failed:', error);
+                setAuthMessage('تعذر تسجيل الدخول: ' + (error?.message || 'خطأ غير معروف'), true);
+            } finally {
+                if (submitButton) {
+                    submitButton.disabled = false;
+                    submitButton.textContent = 'تسجيل الدخول';
+                }
+            }
         });
 
         document.getElementById('forgotPasswordForm').addEventListener('submit', async (event) => {
             event.preventDefault();
             if (!supabaseClient) return setAuthMessage('خدمة استعادة كلمة المرور غير متاحة حاليًا.', true);
             const email = document.getElementById('forgotEmail').value.trim();
-            const redirectTo = getCleanRedirectUrl() + '#admin';
+            const redirectTo = getCleanRedirectUrl() + '&recovery=1';
             const { error } = await supabaseClient.auth.resetPasswordForEmail(email, { redirectTo });
             if (error) return setAuthMessage('تعذر إرسال الرابط: ' + error.message, true);
             setAuthMessage('لو البريد مسجل، هتوصلك رسالة فيها رابط استعادة كلمة المرور. راجع الوارد والرسائل غير المرغوب فيها.');
