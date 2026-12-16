@@ -1003,6 +1003,7 @@
         let adminBookingKnownIds = null;
         let adminBookingRealtimeChannel = null;
         let adminNotificationsEnabled = false;
+        let adminBookingSkipFirstPoll = false;
 
         const ASSIUT_CENTERS = [
             { id: 'all', name: 'الكل (جميع مراكز أسيوط)', shortName: 'الكل' },
@@ -3685,16 +3686,29 @@ ${clientNotes ? `• ملاحظات: ${clientNotes}` : ''}
 
                 if (!supabaseClient) throw new Error('اتصال قاعدة البيانات غير متاح حالياً. أعد تحميل الصفحة وحاول مرة أخرى.');
 
-                const result = await withAuthTimeout(
-                    supabaseClient.from('app_bookings').select('id').order('created_at', { ascending: false }),
-                    'تحميل الحجوزات لتفعيل التنبيهات',
-                    12000
+                // لا نجعل تشغيل التنبيهات متوقفاً على نجاح تحميل قائمة الحجوزات.
+                // نبدأ من الحجوزات الموجودة محلياً، ثم نأخذ لقطة تأسيسية من السحابة
+                // في أول فحص حتى لا تصل إشعارات كاذبة عن حجوزات قديمة.
+                adminBookingKnownIds = new Set(
+                    (state.bookings || []).filter(row => row && row.id).map(row => String(row.id))
                 );
-                if (result.error) throw result.error;
-
-                adminBookingKnownIds = new Set((result.data || []).filter(row => row && row.id).map(row => String(row.id)));
+                adminBookingSkipFirstPoll = true;
                 adminNotificationsEnabled = true;
                 startAdminBookingNotifications();
+
+                // محاولة مزامنة أولية اختيارية؛ فشلها لا يمنع تفعيل التنبيهات.
+                withAuthTimeout(
+                    supabaseClient.from('app_bookings').select('id').order('created_at', { ascending: false }).limit(1000),
+                    'الاتصال الأولي بالحجوزات',
+                    30000
+                ).then(result => {
+                    if (!result.error && Array.isArray(result.data)) {
+                        adminBookingKnownIds = new Set(
+                            result.data.filter(row => row && row.id).map(row => String(row.id))
+                        );
+                        adminBookingSkipFirstPoll = false;
+                    }
+                }).catch(error => console.warn('تأخر تحميل لقطة الحجوزات الأولية؛ سيكتمل الفحص تلقائياً:', error?.message || error));
 
                 const browserAllowed = ('Notification' in window && Notification.permission === 'granted');
                 if (btn) { btn.disabled = false; btn.textContent = '✓ التنبيهات مفعّلة'; }
@@ -3761,8 +3775,9 @@ ${clientNotes ? `• ملاحظات: ${clientNotes}` : ''}
                     if (error) throw error;
                     rows = data || [];
                 }
-                if (adminBookingKnownIds === null) {
-                    adminBookingKnownIds = new Set(rows.map(row => String(row.id)));
+                if (adminBookingKnownIds === null || adminBookingSkipFirstPoll) {
+                    adminBookingKnownIds = new Set(rows.filter(row => row && row.id).map(row => String(row.id)));
+                    adminBookingSkipFirstPoll = false;
                     return;
                 }
                 const fresh = rows.filter(row => row && row.id && !adminBookingKnownIds.has(String(row.id)));
