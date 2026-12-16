@@ -780,11 +780,6 @@
                                 <label class="block text-xs font-bold text-navy-800 mb-1">وصف الخدمة أو القاعة</label>
                                 <textarea id="newServiceDescription" rows="2" placeholder="نبذة مختصرة عن القاعة أو الخدمة ومميزاتها..." class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-sm"></textarea>
                             </div>
-                            <div id="ownerEmailFieldContainer" class="sm:col-span-2 lg:col-span-3 bg-goldbrand-50/70 p-3 rounded-xl border border-goldbrand-400/50">
-                                <label class="block text-xs font-extrabold text-navy-900 mb-1">🔐 البريد الإلكتروني الخاص بصاحب القاعة / الخدمة (لتسجيل الدخول وإدارة صفحته فقط)</label>
-                                <input type="email" id="newServiceOwnerEmail" placeholder="hall-owner@gmail.com" class="w-full bg-white border border-slate-300 rounded-xl px-3 py-2.5 text-sm text-left" dir="ltr">
-                                <p class="text-[11px] text-slate-600 mt-1">عند تسجيل الدخول بهذا البريد، سيتمكن صاحب القاعة من تعديل صور وعروض وأيام حجز قاعته فقط.</p>
-                            </div>
                         </div>
 
                         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5 pt-3 border-t border-slate-100">
@@ -3190,22 +3185,54 @@ ${clientNotes ? `• ملاحظات: ${clientNotes}` : ''}
             const uploadedUrls = [];
             for (const file of files) {
                 const isImage = mediaKind === 'image';
+                const ext = (file.name.split('.').pop() || '').toLowerCase();
+                const mimeByExt = {
+                    mp4: 'video/mp4', m4v: 'video/mp4', webm: 'video/webm',
+                    mov: 'video/quicktime', jpeg: 'image/jpeg', jpg: 'image/jpeg',
+                    png: 'image/png', webp: 'image/webp', gif: 'image/gif'
+                };
+                const contentType = file.type || mimeByExt[ext] || '';
                 const allowed = isImage
                     ? ['image/jpeg', 'image/png', 'image/webp', 'image/gif']
                     : ['video/mp4', 'video/webm', 'video/quicktime'];
                 const maxBytes = isImage ? 12 * 1024 * 1024 : 100 * 1024 * 1024;
-                if (!allowed.includes(file.type)) throw new Error(`نوع الملف غير مدعوم: ${file.name}`);
-                if (file.size > maxBytes) throw new Error(`حجم الملف أكبر من المسموح: ${file.name}`);
+                if (!allowed.includes(contentType)) throw new Error(`نوع الملف غير مدعوم (${contentType || 'غير معروف'}): ${file.name}. استخدم MP4 أو WebM أو MOV.`);
+                if (!file.size) throw new Error(`الملف فارغ أو تعذر قراءته: ${file.name}`);
+                if (file.size > maxBytes) throw new Error(`حجم الملف أكبر من المسموح (${isImage ? '12' : '100'} ميجابايت): ${file.name}`);
                 const cleanName = file.name.normalize('NFKD').replace(/[^a-zA-Z0-9._-]/g, '_').slice(-90) || (isImage ? 'image' : 'video');
                 const unique = (window.crypto && crypto.randomUUID) ? crypto.randomUUID() : `${Date.now()}_${Math.random().toString(36).slice(2)}`;
                 const path = `${serviceId}/${unique}_${cleanName}`;
-                const { error } = await supabaseClient.storage.from(bucket).upload(path, file, {
-                    cacheControl: '3600', upsert: false, contentType: file.type
-                });
-                if (error) {
-                    const hint = /bucket.*not found/i.test(error.message || '') ? ' أنشئ مساحة التخزين farhet-media في Supabase أولاً.' : '';
-                    throw new Error(`فشل رفع ${file.name}: ${error.message}.${hint}`);
+                const sizeMB = (file.size / (1024 * 1024)).toFixed(1);
+                const status = document.getElementById('mediaUploadStatus');
+                if (status) {
+                    status.textContent = `جارٍ رفع ${file.name} (${sizeMB} ميجابايت)... قد يستغرق الفيديو وقتًا حسب سرعة الإنترنت.`;
+                    status.classList.remove('hidden');
                 }
+
+                // لا نترك زر الحفظ معلقًا إلى ما لا نهاية إذا توقف اتصال التخزين.
+                let timeoutId;
+                try {
+                    const uploadPromise = supabaseClient.storage.from(bucket).upload(path, file, {
+                        cacheControl: '3600', upsert: false, contentType
+                    });
+                    const result = await Promise.race([
+                        uploadPromise,
+                        new Promise((_, reject) => {
+                            timeoutId = setTimeout(() => reject(new Error('انتهت مهلة رفع الملف بعد 3 دقائق. تحقق من الإنترنت وحجم الفيديو ثم حاول مرة أخرى.')), 180000);
+                        })
+                    ]);
+                    clearTimeout(timeoutId);
+                    if (result.error) {
+                        const message = result.error.message || 'خطأ غير معروف';
+                        const hint = /bucket.*not found/i.test(message) ? ' أنشئ مساحة التخزين farhet-media في Supabase أولاً.' :
+                            /row.level security|permission|not authorized/i.test(message) ? ' راجع سياسات Storage للسماح لحساب المدير بالرفع.' : '';
+                        throw new Error(`فشل رفع ${file.name}: ${message}.${hint}`);
+                    }
+                } catch (uploadError) {
+                    clearTimeout(timeoutId);
+                    throw uploadError;
+                }
+
                 const { data } = supabaseClient.storage.from(bucket).getPublicUrl(path);
                 if (!data?.publicUrl) throw new Error('تم رفع الملف لكن تعذر إنشاء رابط عرضه.');
                 uploadedUrls.push(data.publicUrl);
@@ -3240,7 +3267,7 @@ ${clientNotes ? `• ملاحظات: ${clientNotes}` : ''}
                 }
                 const featuresRaw = document.getElementById('newServiceFeatures').value.trim();
                 const description = document.getElementById('newServiceDescription').value.trim();
-                const ownerEmailRaw = (document.getElementById('newServiceOwnerEmail')?.value || '').trim().toLowerCase();
+                const ownerEmailRaw = ''; // تم إلغاء طلب بريد صاحب القاعة من نموذج الإضافة.
                 const imagesRaw = document.getElementById('newServiceImages').value.trim();
                 let videoUrl = sanitizeMediaUrl(document.getElementById('newServiceVideo').value.trim());
                 const imageFiles = Array.from(document.getElementById('newServiceImageFiles').files || []);
@@ -3258,7 +3285,7 @@ ${clientNotes ? `• ملاحظات: ${clientNotes}` : ''}
                 }
                 if (imageFiles.length || videoFile) {
                     if (!supabaseClient) throw new Error('الاتصال بالتخزين غير جاهز. أعد تحميل الصفحة بعد تسجيل الدخول.');
-                    status.textContent = 'جارٍ رفع الوسائط... اترك الصفحة مفتوحة حتى يكتمل الرفع.';
+                    status.textContent = 'جارٍ تجهيز رفع الوسائط... اترك الصفحة مفتوحة حتى تظهر نتيجة الرفع.';
                     status.classList.remove('hidden');
                     if (imageFiles.length) images = [...images, ...await uploadServiceMedia(imageFiles, serviceId, 'image')];
                     if (videoFile) {
@@ -3282,7 +3309,7 @@ ${clientNotes ? `• ملاحظات: ${clientNotes}` : ''}
                     const idx = state.services.findIndex(s => s.id === editId);
                     if (idx !== -1) {
                         const effectiveOwnerEmail = isSuperAdmin()
-                            ? ownerEmailRaw
+                            ? (state.services[idx].ownerEmail || '')
                             : (state.services[idx].ownerEmail || currentAdminUser.email.toLowerCase());
                         state.services[idx] = {
                             ...state.services[idx],
