@@ -3664,45 +3664,53 @@ ${clientNotes ? `• ملاحظات: ${clientNotes}` : ''}
             const btn = document.getElementById('enableAdminNotificationsBtn');
             const headerBtn = document.getElementById('enableAdminNotificationsBtnHeader');
             const status = document.getElementById('adminNotificationsStatus');
+            const setBusy = (busy) => {
+                if (btn) { btn.disabled = busy; btn.textContent = busy ? 'جارٍ تفعيل التنبيهات...' : '🔔 تفعيل إشعارات الحجوزات'; }
+                if (headerBtn) { headerBtn.disabled = busy; headerBtn.textContent = busy ? 'جارٍ التفعيل...' : '🔔 تفعيل إشعارات الحجوزات'; }
+            };
 
-            if (btn) { btn.disabled = true; btn.textContent = 'جارٍ تفعيل التنبيهات...'; }
-            if (headerBtn) { headerBtn.disabled = true; headerBtn.textContent = 'جارٍ التفعيل...'; }
+            setBusy(true);
+            if (status) status.textContent = 'الحالة: جارٍ الاتصال بقاعدة البيانات...';
 
             try {
-                // اطلب إذن المتصفح بعد ضغطة المستخدم، ثم حمّل المعرفات الحالية حتى لا ننبّه عن حجوزات قديمة.
+                // لا ننتظر نافذة إذن المتصفح؛ قد تظل مفتوحة وتعلّق عملية التفعيل.
                 if ('Notification' in window && Notification.permission === 'default') {
-                    try { await Notification.requestPermission(); }
-                    catch (permissionError) { console.warn('Notification permission:', permissionError); }
+                    try {
+                        const permissionRequest = Notification.requestPermission();
+                        Promise.resolve(permissionRequest).catch(permissionError => console.warn('Notification permission:', permissionError));
+                    } catch (permissionError) {
+                        console.warn('Notification permission:', permissionError);
+                    }
                 }
 
-                if (!supabaseClient) throw new Error('اتصال قاعدة البيانات غير متاح حالياً');
-                const { data, error } = await supabaseClient.from('app_bookings')
-                    .select('id')
-                    .order('created_at', { ascending: false });
-                if (error) throw error;
+                if (!supabaseClient) throw new Error('اتصال قاعدة البيانات غير متاح حالياً. أعد تحميل الصفحة وحاول مرة أخرى.');
 
-                adminBookingKnownIds = new Set((data || []).filter(row => row && row.id).map(row => String(row.id)));
+                const result = await withAuthTimeout(
+                    supabaseClient.from('app_bookings').select('id').order('created_at', { ascending: false }),
+                    'تحميل الحجوزات لتفعيل التنبيهات',
+                    12000
+                );
+                if (result.error) throw result.error;
+
+                adminBookingKnownIds = new Set((result.data || []).filter(row => row && row.id).map(row => String(row.id)));
                 adminNotificationsEnabled = true;
                 startAdminBookingNotifications();
 
                 const browserAllowed = ('Notification' in window && Notification.permission === 'granted');
-                const message = browserAllowed
-                    ? 'تم تفعيل إشعارات المتصفح والتحديث التلقائي'
-                    : 'تم تفعيل التحديث التلقائي والتنبيه داخل الصفحة؛ اسمح بإشعارات المتصفح لظهورها خارج الصفحة';
-
                 if (btn) { btn.disabled = false; btn.textContent = '✓ التنبيهات مفعّلة'; }
                 if (headerBtn) { headerBtn.disabled = false; headerBtn.textContent = '✓ التنبيهات مفعّلة'; }
                 if (status) status.textContent = browserAllowed
-                    ? 'الحالة: مفعّلة — تنبيه المتصفح والتحديث كل 20 ثانية'
-                    : 'الحالة: التحديث والتنبيه داخل الصفحة مفعّلان؛ إذن إشعارات المتصفح غير متاح';
-
-                showToast(message, '🔔');
+                    ? 'الحالة: مفعّلة — فحص الحجوزات كل 20 ثانية وإشعارات المتصفح'
+                    : 'الحالة: مفعّلة — فحص الحجوزات كل 20 ثانية والتنبيه داخل الصفحة. اسمح بإشعارات المتصفح للتنبيه خارجها.';
+                showToast(browserAllowed ? 'تم تفعيل التنبيهات بنجاح' : 'تم تفعيل الفحص التلقائي. إشعارات المتصفح غير مسموح بها حالياً.', '🔔');
             } catch (error) {
                 console.error('تعذر تفعيل إشعارات الحجوزات:', error);
-                if (btn) { btn.disabled = false; btn.textContent = '🔔 إعادة محاولة تفعيل الإشعارات'; }
-                if (headerBtn) { headerBtn.disabled = false; headerBtn.textContent = '🔔 تفعيل إشعارات الحجوزات'; }
-                if (status) status.textContent = 'تعذر التفعيل: ' + (error.message || 'تحقق من اتصال الإنترنت وقاعدة البيانات');
-                showToast('لم يتم تفعيل التنبيهات: ' + (error.message || 'خطأ غير معروف'), '⚠️');
+                adminNotificationsEnabled = false;
+                stopAdminBookingNotifications();
+                setBusy(false);
+                const reason = error?.message || 'خطأ غير معروف';
+                if (status) status.textContent = 'تعذر التفعيل: ' + reason;
+                showToast('لم يتم تفعيل التنبيهات: ' + reason, '⚠️');
             }
         }
 
@@ -3770,7 +3778,7 @@ ${clientNotes ? `• ملاحظات: ${clientNotes}` : ''}
         }
 
         function startAdminBookingNotifications() {
-            if (!isAuthorizedAdmin() || adminBookingPollTimer) return;
+            if (!adminNotificationsEnabled || !isAuthorizedAdmin() || adminBookingPollTimer) return;
             if (adminBookingKnownIds === null) {
                 adminBookingKnownIds = new Set((state.bookings || []).filter(b => b?.id).map(b => String(b.id)));
             }
