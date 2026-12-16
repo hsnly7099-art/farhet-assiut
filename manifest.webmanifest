@@ -1,0 +1,29 @@
+
+{
+  "id": "./",
+  "name": "فرحة أسيوط - دليل وحجز المناسبات",
+  "short_name": "فرحة أسيوط",
+  "description": "دليل وحجز القاعات والكوافيرات والفوتوسيشن وفرق الزفة في أسيوط ومراكزها",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#0f233c",
+  "theme_color": "#0f233c",
+  "dir": "rtl",
+  "lang": "ar",
+  "orientation": "portrait",
+  "icons": [
+    {
+      "src": "./icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}
