@@ -259,8 +259,9 @@
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-title" content="فرحة أسيوط">
     <link rel="manifest" href="./manifest.webmanifest">
-  <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
-<link rel="apple-touch-icon" href="./icon-192.png">
+    <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png">
+    <link rel="apple-touch-icon" href="./icons/icon-192.png">
+
 </head>
 <body class="antialiased">
 
@@ -1635,7 +1636,11 @@
             }
             cloudServicesAvailable = true;
             if (Array.isArray(data) && data.length) {
-                const cleaned = data.map(row => sanitizeServiceRecord(row.payload)).filter(Boolean);
+                // عمود id هو المعرف الأساسي في الجدول؛ لا نفترض أن payload.id موجود أو مطابق.
+                const cleaned = data.map(row => {
+                    const payload = row && row.payload && typeof row.payload === 'object' ? row.payload : {};
+                    return sanitizeServiceRecord({ ...payload, id: String(row.id || payload.id || '') });
+                }).filter(Boolean);
                 if (cleaned.length) {
                     state.services = cleaned;
                     localStorage.setItem(STORAGE_KEYS.SERVICES, JSON.stringify(state.services));
@@ -2242,7 +2247,7 @@
             }
         }
 
-        function handleRouteChange() {
+        async function handleRouteChange() {
             const hash = window.location.hash || '';
             if (hash.includes('type=recovery')) {
                 openAdminAuth('reset');
@@ -2254,12 +2259,41 @@
                 return;
             }
             if (hash.startsWith('#venue/')) {
-                const serviceId = hash.replace('#venue/', '').trim();
-                const exists = state.services.find(s => s.id === serviceId);
-                if (exists) {
+                const serviceId = decodeURIComponent(hash.slice('#venue/'.length)).trim();
+                let service = state.services.find(s => String(s.id) === serviceId);
+
+                // الرابط المباشر قد يُفتح قبل اكتمال تحميل القائمة أو على جهاز لا يملك نسخة محلية.
+                // في هذه الحالة نجلب السجل المطلوب وحده من جدول الخدمات العام.
+                if (!service && supabaseClient && serviceId) {
+                    try {
+                        const { data, error } = await supabaseClient
+                            .from('app_services')
+                            .select('id,payload')
+                            .eq('id', serviceId)
+                            .maybeSingle();
+                        if (error) throw error;
+                        if (data) {
+                            const payload = data.payload && typeof data.payload === 'object' ? data.payload : {};
+                            service = sanitizeServiceRecord({ ...payload, id: String(data.id || serviceId) });
+                            if (service) {
+                                const index = state.services.findIndex(item => String(item.id) === serviceId);
+                                if (index >= 0) state.services[index] = service;
+                                else state.services.push(service);
+                                localStorage.setItem(STORAGE_KEYS.SERVICES, JSON.stringify(state.services));
+                            }
+                        }
+                    } catch (error) {
+                        console.warn('تعذر تحميل صفحة الخدمة المطلوبة:', error?.message || error);
+                    }
+                }
+
+                if (service) {
                     renderVenuePage(serviceId);
                     return;
                 }
+                showHomeView();
+                showToast('لم نتمكن من تحميل بيانات القاعة. تأكد من اتصال الإنترنت أو من أن القاعة ما زالت منشورة.', '⚠️');
+                return;
             }
             showHomeView();
         }
