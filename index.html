@@ -1516,14 +1516,21 @@
             };
         }
 
-        document.addEventListener('DOMContentLoaded', async () => {
+        document.addEventListener('DOMContentLoaded', () => {
             loadFromLocalStorage();
             populateCenterSelects();
             renderQuickCenters();
             renderServices();
             setMinBookingDate();
-            await initializeSupabaseAuth();
+            // فعّل التنقل فورًا؛ لا تجعل فتح الصفحات ينتظر استجابة Supabase.
             window.addEventListener('hashchange', handleRouteChange);
+            handleRouteChange();
+            initializeSupabaseAuth().catch(error => {
+                console.error('Supabase initialization failed:', error);
+                if (window.location.hash.startsWith('#admin')) {
+                    openAdminAuth('login', 'تعذر التحقق من جلسة الدخول حاليًا. يمكنك المحاولة مرة أخرى.');
+                }
+            });
         });
 
         function loadFromLocalStorage() {
@@ -1812,6 +1819,16 @@
             }
         }
 
+        function withAuthTimeout(promise, label = 'طلب تسجيل الدخول', timeoutMs = 12000) {
+            let timer;
+            return Promise.race([
+                promise,
+                new Promise((_, reject) => {
+                    timer = setTimeout(() => reject(new Error(`انتهت مهلة ${label}. تحقق من الإنترنت ثم أعد المحاولة.`)), timeoutMs);
+                })
+            ]).finally(() => clearTimeout(timer));
+        }
+
         async function initializeSupabaseAuth() {
             try {
                 const rawHash = window.location.hash || '';
@@ -1839,7 +1856,7 @@
                     }
                 });
 
-                const { data, error } = await supabaseClient.auth.getSession();
+                const { data, error } = await withAuthTimeout(supabaseClient.auth.getSession(), 'التحقق من جلسة الدخول');
                 if (error) {
                     console.warn('getSession warning:', error.message);
                 }
@@ -1854,8 +1871,8 @@
                     }
                 }
 
-                await loadServicesFromCloud();
-                await loadSettingsFromCloud();
+                try { await withAuthTimeout(loadServicesFromCloud(), 'تحميل بيانات القاعات'); } catch (e) { console.warn(e.message); }
+                try { await withAuthTimeout(loadSettingsFromCloud(), 'تحميل إعدادات الموقع'); } catch (e) { console.warn(e.message); }
                 if (isAuthorizedAdmin()) {
                     const loadedBookings = await loadBookingsFromCloud();
                     if (!loadedBookings) await syncAdminDataToCloud();
@@ -2037,7 +2054,7 @@
                     });
                 }
 
-                const { data, error } = await supabaseClient.auth.getSession();
+                const { data, error } = await withAuthTimeout(supabaseClient.auth.getSession(), 'التحقق من جلسة الدخول');
                 if (error) throw error;
                 const sessionUser = data?.session?.user || null;
 
@@ -2152,7 +2169,7 @@
 
                 const email = document.getElementById('authEmail').value.trim().toLowerCase();
                 const password = document.getElementById('authPassword').value;
-                const { data, error } = await supabaseClient.auth.signInWithPassword({ email, password });
+                const { data, error } = await withAuthTimeout(supabaseClient.auth.signInWithPassword({ email, password }), 'تسجيل الدخول');
                 if (error) throw error;
 
                 currentAdminUser = data?.user || data?.session?.user || null;
@@ -3185,54 +3202,22 @@ ${clientNotes ? `• ملاحظات: ${clientNotes}` : ''}
             const uploadedUrls = [];
             for (const file of files) {
                 const isImage = mediaKind === 'image';
-                const ext = (file.name.split('.').pop() || '').toLowerCase();
-                const mimeByExt = {
-                    mp4: 'video/mp4', m4v: 'video/mp4', webm: 'video/webm',
-                    mov: 'video/quicktime', jpeg: 'image/jpeg', jpg: 'image/jpeg',
-                    png: 'image/png', webp: 'image/webp', gif: 'image/gif'
-                };
-                const contentType = file.type || mimeByExt[ext] || '';
                 const allowed = isImage
                     ? ['image/jpeg', 'image/png', 'image/webp', 'image/gif']
                     : ['video/mp4', 'video/webm', 'video/quicktime'];
                 const maxBytes = isImage ? 12 * 1024 * 1024 : 100 * 1024 * 1024;
-                if (!allowed.includes(contentType)) throw new Error(`نوع الملف غير مدعوم (${contentType || 'غير معروف'}): ${file.name}. استخدم MP4 أو WebM أو MOV.`);
-                if (!file.size) throw new Error(`الملف فارغ أو تعذر قراءته: ${file.name}`);
-                if (file.size > maxBytes) throw new Error(`حجم الملف أكبر من المسموح (${isImage ? '12' : '100'} ميجابايت): ${file.name}`);
+                if (!allowed.includes(file.type)) throw new Error(`نوع الملف غير مدعوم: ${file.name}`);
+                if (file.size > maxBytes) throw new Error(`حجم الملف أكبر من المسموح: ${file.name}`);
                 const cleanName = file.name.normalize('NFKD').replace(/[^a-zA-Z0-9._-]/g, '_').slice(-90) || (isImage ? 'image' : 'video');
                 const unique = (window.crypto && crypto.randomUUID) ? crypto.randomUUID() : `${Date.now()}_${Math.random().toString(36).slice(2)}`;
                 const path = `${serviceId}/${unique}_${cleanName}`;
-                const sizeMB = (file.size / (1024 * 1024)).toFixed(1);
-                const status = document.getElementById('mediaUploadStatus');
-                if (status) {
-                    status.textContent = `جارٍ رفع ${file.name} (${sizeMB} ميجابايت)... قد يستغرق الفيديو وقتًا حسب سرعة الإنترنت.`;
-                    status.classList.remove('hidden');
+                const { error } = await supabaseClient.storage.from(bucket).upload(path, file, {
+                    cacheControl: '3600', upsert: false, contentType: file.type
+                });
+                if (error) {
+                    const hint = /bucket.*not found/i.test(error.message || '') ? ' أنشئ مساحة التخزين farhet-media في Supabase أولاً.' : '';
+                    throw new Error(`فشل رفع ${file.name}: ${error.message}.${hint}`);
                 }
-
-                // لا نترك زر الحفظ معلقًا إلى ما لا نهاية إذا توقف اتصال التخزين.
-                let timeoutId;
-                try {
-                    const uploadPromise = supabaseClient.storage.from(bucket).upload(path, file, {
-                        cacheControl: '3600', upsert: false, contentType
-                    });
-                    const result = await Promise.race([
-                        uploadPromise,
-                        new Promise((_, reject) => {
-                            timeoutId = setTimeout(() => reject(new Error('انتهت مهلة رفع الملف بعد 3 دقائق. تحقق من الإنترنت وحجم الفيديو ثم حاول مرة أخرى.')), 180000);
-                        })
-                    ]);
-                    clearTimeout(timeoutId);
-                    if (result.error) {
-                        const message = result.error.message || 'خطأ غير معروف';
-                        const hint = /bucket.*not found/i.test(message) ? ' أنشئ مساحة التخزين farhet-media في Supabase أولاً.' :
-                            /row.level security|permission|not authorized/i.test(message) ? ' راجع سياسات Storage للسماح لحساب المدير بالرفع.' : '';
-                        throw new Error(`فشل رفع ${file.name}: ${message}.${hint}`);
-                    }
-                } catch (uploadError) {
-                    clearTimeout(timeoutId);
-                    throw uploadError;
-                }
-
                 const { data } = supabaseClient.storage.from(bucket).getPublicUrl(path);
                 if (!data?.publicUrl) throw new Error('تم رفع الملف لكن تعذر إنشاء رابط عرضه.');
                 uploadedUrls.push(data.publicUrl);
@@ -3267,7 +3252,7 @@ ${clientNotes ? `• ملاحظات: ${clientNotes}` : ''}
                 }
                 const featuresRaw = document.getElementById('newServiceFeatures').value.trim();
                 const description = document.getElementById('newServiceDescription').value.trim();
-                const ownerEmailRaw = ''; // تم إلغاء طلب بريد صاحب القاعة من نموذج الإضافة.
+                const ownerEmailRaw = ''; // لا نطلب بريد صاحب القاعة عند إضافة قاعة جديدة.
                 const imagesRaw = document.getElementById('newServiceImages').value.trim();
                 let videoUrl = sanitizeMediaUrl(document.getElementById('newServiceVideo').value.trim());
                 const imageFiles = Array.from(document.getElementById('newServiceImageFiles').files || []);
@@ -3285,7 +3270,7 @@ ${clientNotes ? `• ملاحظات: ${clientNotes}` : ''}
                 }
                 if (imageFiles.length || videoFile) {
                     if (!supabaseClient) throw new Error('الاتصال بالتخزين غير جاهز. أعد تحميل الصفحة بعد تسجيل الدخول.');
-                    status.textContent = 'جارٍ تجهيز رفع الوسائط... اترك الصفحة مفتوحة حتى تظهر نتيجة الرفع.';
+                    status.textContent = 'جارٍ رفع الوسائط... اترك الصفحة مفتوحة حتى يكتمل الرفع.';
                     status.classList.remove('hidden');
                     if (imageFiles.length) images = [...images, ...await uploadServiceMedia(imageFiles, serviceId, 'image')];
                     if (videoFile) {
