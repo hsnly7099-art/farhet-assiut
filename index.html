@@ -8,6 +8,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
     <script src="https://unpkg.com/@supabase/supabase-js@2.46.2/dist/umd/supabase.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/tus-js-client@4.3.1/dist/tus.min.js"></script>
     <style>
         *, ::before, ::after {
             box-sizing: border-box;
@@ -1003,7 +1004,6 @@
         let adminBookingKnownIds = null;
         let adminBookingRealtimeChannel = null;
         let adminNotificationsEnabled = false;
-        let adminBookingSkipFirstPoll = false;
 
         const ASSIUT_CENTERS = [
             { id: 'all', name: 'الكل (جميع مراكز أسيوط)', shortName: 'الكل' },
@@ -1517,21 +1517,14 @@
             };
         }
 
-        document.addEventListener('DOMContentLoaded', () => {
+        document.addEventListener('DOMContentLoaded', async () => {
             loadFromLocalStorage();
             populateCenterSelects();
             renderQuickCenters();
             renderServices();
             setMinBookingDate();
-            // فعّل التنقل فورًا؛ لا تجعل فتح الصفحات ينتظر استجابة Supabase.
+            await initializeSupabaseAuth();
             window.addEventListener('hashchange', handleRouteChange);
-            handleRouteChange();
-            initializeSupabaseAuth().catch(error => {
-                console.error('Supabase initialization failed:', error);
-                if (window.location.hash.startsWith('#admin')) {
-                    openAdminAuth('login', 'تعذر التحقق من جلسة الدخول حاليًا. يمكنك المحاولة مرة أخرى.');
-                }
-            });
         });
 
         function loadFromLocalStorage() {
@@ -1820,16 +1813,6 @@
             }
         }
 
-        function withAuthTimeout(promise, label = 'طلب تسجيل الدخول', timeoutMs = 12000) {
-            let timer;
-            return Promise.race([
-                promise,
-                new Promise((_, reject) => {
-                    timer = setTimeout(() => reject(new Error(`انتهت مهلة ${label}. تحقق من الإنترنت ثم أعد المحاولة.`)), timeoutMs);
-                })
-            ]).finally(() => clearTimeout(timer));
-        }
-
         async function initializeSupabaseAuth() {
             try {
                 const rawHash = window.location.hash || '';
@@ -1857,7 +1840,7 @@
                     }
                 });
 
-                const { data, error } = await withAuthTimeout(supabaseClient.auth.getSession(), 'التحقق من جلسة الدخول');
+                const { data, error } = await supabaseClient.auth.getSession();
                 if (error) {
                     console.warn('getSession warning:', error.message);
                 }
@@ -1872,8 +1855,8 @@
                     }
                 }
 
-                try { await withAuthTimeout(loadServicesFromCloud(), 'تحميل بيانات القاعات'); } catch (e) { console.warn(e.message); }
-                try { await withAuthTimeout(loadSettingsFromCloud(), 'تحميل إعدادات الموقع'); } catch (e) { console.warn(e.message); }
+                await loadServicesFromCloud();
+                await loadSettingsFromCloud();
                 if (isAuthorizedAdmin()) {
                     const loadedBookings = await loadBookingsFromCloud();
                     if (!loadedBookings) await syncAdminDataToCloud();
@@ -2055,7 +2038,7 @@
                     });
                 }
 
-                const { data, error } = await withAuthTimeout(supabaseClient.auth.getSession(), 'التحقق من جلسة الدخول');
+                const { data, error } = await supabaseClient.auth.getSession();
                 if (error) throw error;
                 const sessionUser = data?.session?.user || null;
 
@@ -2170,7 +2153,7 @@
 
                 const email = document.getElementById('authEmail').value.trim().toLowerCase();
                 const password = document.getElementById('authPassword').value;
-                const { data, error } = await withAuthTimeout(supabaseClient.auth.signInWithPassword({ email, password }), 'تسجيل الدخول');
+                const { data, error } = await supabaseClient.auth.signInWithPassword({ email, password });
                 if (error) throw error;
 
                 currentAdminUser = data?.user || data?.session?.user || null;
@@ -3203,22 +3186,96 @@ ${clientNotes ? `• ملاحظات: ${clientNotes}` : ''}
             const uploadedUrls = [];
             for (const file of files) {
                 const isImage = mediaKind === 'image';
+                const ext = (file.name.split('.').pop() || '').toLowerCase();
+                const mimeByExt = {
+                    mp4: 'video/mp4', m4v: 'video/mp4', webm: 'video/webm',
+                    mov: 'video/quicktime', jpeg: 'image/jpeg', jpg: 'image/jpeg',
+                    png: 'image/png', webp: 'image/webp', gif: 'image/gif'
+                };
+                const contentType = file.type || mimeByExt[ext] || '';
                 const allowed = isImage
                     ? ['image/jpeg', 'image/png', 'image/webp', 'image/gif']
                     : ['video/mp4', 'video/webm', 'video/quicktime'];
                 const maxBytes = isImage ? 12 * 1024 * 1024 : 100 * 1024 * 1024;
-                if (!allowed.includes(file.type)) throw new Error(`نوع الملف غير مدعوم: ${file.name}`);
-                if (file.size > maxBytes) throw new Error(`حجم الملف أكبر من المسموح: ${file.name}`);
+                if (!allowed.includes(contentType)) throw new Error(`نوع الملف غير مدعوم (${contentType || 'غير معروف'}): ${file.name}. استخدم MP4 أو WebM أو MOV.`);
+                if (!file.size) throw new Error(`الملف فارغ أو تعذر قراءته: ${file.name}`);
+                if (file.size > maxBytes) throw new Error(`حجم الملف أكبر من المسموح (${isImage ? '12' : '100'} ميجابايت): ${file.name}`);
                 const cleanName = file.name.normalize('NFKD').replace(/[^a-zA-Z0-9._-]/g, '_').slice(-90) || (isImage ? 'image' : 'video');
                 const unique = (window.crypto && crypto.randomUUID) ? crypto.randomUUID() : `${Date.now()}_${Math.random().toString(36).slice(2)}`;
                 const path = `${serviceId}/${unique}_${cleanName}`;
-                const { error } = await supabaseClient.storage.from(bucket).upload(path, file, {
-                    cacheControl: '3600', upsert: false, contentType: file.type
-                });
-                if (error) {
-                    const hint = /bucket.*not found/i.test(error.message || '') ? ' أنشئ مساحة التخزين farhet-media في Supabase أولاً.' : '';
-                    throw new Error(`فشل رفع ${file.name}: ${error.message}.${hint}`);
+                const sizeMB = (file.size / (1024 * 1024)).toFixed(1);
+                const status = document.getElementById('mediaUploadStatus');
+                if (status) {
+                    status.textContent = `جارٍ رفع ${file.name} (${sizeMB} ميجابايت)... قد يستغرق الفيديو وقتًا حسب سرعة الإنترنت.`;
+                    status.classList.remove('hidden');
                 }
+
+                try {
+                    if (!isImage) {
+                        // الفيديوهات تُرفع على أجزاء (TUS) حتى لا يتوقف الرفع مع الملفات الكبيرة
+                        // أو الاتصالات البطيئة، مع إظهار نسبة التقدم وإعادة المحاولة تلقائياً.
+                        if (!window.tus || !window.tus.Upload) {
+                            throw new Error('تعذر تحميل أداة رفع الفيديو. حدّث الصفحة وتأكد من اتصال الإنترنت.');
+                        }
+                        const { data: sessionData, error: sessionError } = await supabaseClient.auth.getSession();
+                        if (sessionError) throw sessionError;
+                        const accessToken = sessionData?.session?.access_token;
+                        if (!accessToken) throw new Error('انتهت جلسة المدير. سجّل الدخول مرة أخرى ثم أعد رفع الفيديو.');
+
+                        await new Promise((resolve, reject) => {
+                            let settled = false;
+                            const finish = (err) => {
+                                if (settled) return;
+                                settled = true;
+                                clearTimeout(uploadTimeout);
+                                err ? reject(err) : resolve();
+                            };
+                            const uploadTimeout = setTimeout(() => {
+                                try { upload.abort(true); } catch (_) {}
+                                finish(new Error('استغرق رفع الفيديو أكثر من 15 دقيقة. افحص الإنترنت وحاول مرة أخرى.'));
+                            }, 15 * 60 * 1000);
+
+                            const upload = new window.tus.Upload(file, {
+                                endpoint: `${SUPABASE_URL}/storage/v1/upload/resumable`,
+                                retryDelays: [0, 1000, 3000, 5000, 10000, 20000],
+                                chunkSize: 6 * 1024 * 1024,
+                                uploadDataDuringCreation: true,
+                                removeFingerprintOnSuccess: true,
+                                headers: {
+                                    authorization: `Bearer ${accessToken}`,
+                                    apikey: SUPABASE_PUBLISHABLE_KEY,
+                                    'x-upsert': 'false'
+                                },
+                                metadata: {
+                                    bucketName: bucket,
+                                    objectName: path,
+                                    contentType: contentType,
+                                    cacheControl: '3600'
+                                },
+                                onError: (error) => finish(new Error(`فشل رفع الفيديو: ${error?.message || 'تعذر الاتصال بمخزن الملفات'}`)),
+                                onProgress: (bytesUploaded, bytesTotal) => {
+                                    const percent = Math.min(100, Math.round((bytesUploaded / bytesTotal) * 100));
+                                    if (status) {
+                                        status.textContent = `جارٍ رفع الفيديو ${file.name}: ${percent}% (${(bytesUploaded / 1048576).toFixed(1)} من ${(bytesTotal / 1048576).toFixed(1)} ميجابايت). لا تغلق الصفحة.`;
+                                    }
+                                },
+                                onSuccess: () => finish()
+                            });
+                            upload.start();
+                        });
+                    } else {
+                        const { data, error } = await supabaseClient.storage.from(bucket).upload(path, file, {
+                            cacheControl: '3600', upsert: false, contentType
+                        });
+                        if (error) throw error;
+                    }
+                } catch (uploadError) {
+                    const message = uploadError?.message || 'خطأ غير معروف';
+                    const hint = /bucket.*not found/i.test(message) ? ' أنشئ مساحة التخزين farhet-media في Supabase أولاً.' :
+                        /row.level security|permission|not authorized|403/i.test(message) ? ' راجع سياسات Storage للسماح لحساب المدير بالرفع.' : '';
+                    throw new Error(`تعذر رفع ${file.name}: ${message}.${hint}`);
+                }
+
                 const { data } = supabaseClient.storage.from(bucket).getPublicUrl(path);
                 if (!data?.publicUrl) throw new Error('تم رفع الملف لكن تعذر إنشاء رابط عرضه.');
                 uploadedUrls.push(data.publicUrl);
@@ -3253,7 +3310,7 @@ ${clientNotes ? `• ملاحظات: ${clientNotes}` : ''}
                 }
                 const featuresRaw = document.getElementById('newServiceFeatures').value.trim();
                 const description = document.getElementById('newServiceDescription').value.trim();
-                const ownerEmailRaw = ''; // لا نطلب بريد صاحب القاعة عند إضافة قاعة جديدة.
+                const ownerEmailRaw = ''; // تم إلغاء طلب بريد صاحب القاعة من نموذج الإضافة.
                 const imagesRaw = document.getElementById('newServiceImages').value.trim();
                 let videoUrl = sanitizeMediaUrl(document.getElementById('newServiceVideo').value.trim());
                 const imageFiles = Array.from(document.getElementById('newServiceImageFiles').files || []);
@@ -3271,7 +3328,7 @@ ${clientNotes ? `• ملاحظات: ${clientNotes}` : ''}
                 }
                 if (imageFiles.length || videoFile) {
                     if (!supabaseClient) throw new Error('الاتصال بالتخزين غير جاهز. أعد تحميل الصفحة بعد تسجيل الدخول.');
-                    status.textContent = 'جارٍ رفع الوسائط... اترك الصفحة مفتوحة حتى يكتمل الرفع.';
+                    status.textContent = 'جارٍ تجهيز رفع الوسائط... اترك الصفحة مفتوحة حتى تظهر نتيجة الرفع.';
                     status.classList.remove('hidden');
                     if (imageFiles.length) images = [...images, ...await uploadServiceMedia(imageFiles, serviceId, 'image')];
                     if (videoFile) {
@@ -3665,66 +3722,45 @@ ${clientNotes ? `• ملاحظات: ${clientNotes}` : ''}
             const btn = document.getElementById('enableAdminNotificationsBtn');
             const headerBtn = document.getElementById('enableAdminNotificationsBtnHeader');
             const status = document.getElementById('adminNotificationsStatus');
-            const setBusy = (busy) => {
-                if (btn) { btn.disabled = busy; btn.textContent = busy ? 'جارٍ تفعيل التنبيهات...' : '🔔 تفعيل إشعارات الحجوزات'; }
-                if (headerBtn) { headerBtn.disabled = busy; headerBtn.textContent = busy ? 'جارٍ التفعيل...' : '🔔 تفعيل إشعارات الحجوزات'; }
-            };
 
-            setBusy(true);
-            if (status) status.textContent = 'الحالة: جارٍ الاتصال بقاعدة البيانات...';
+            if (btn) { btn.disabled = true; btn.textContent = 'جارٍ تفعيل التنبيهات...'; }
+            if (headerBtn) { headerBtn.disabled = true; headerBtn.textContent = 'جارٍ التفعيل...'; }
 
             try {
-                // لا ننتظر نافذة إذن المتصفح؛ قد تظل مفتوحة وتعلّق عملية التفعيل.
+                // اطلب إذن المتصفح بعد ضغطة المستخدم، ثم حمّل المعرفات الحالية حتى لا ننبّه عن حجوزات قديمة.
                 if ('Notification' in window && Notification.permission === 'default') {
-                    try {
-                        const permissionRequest = Notification.requestPermission();
-                        Promise.resolve(permissionRequest).catch(permissionError => console.warn('Notification permission:', permissionError));
-                    } catch (permissionError) {
-                        console.warn('Notification permission:', permissionError);
-                    }
+                    try { await Notification.requestPermission(); }
+                    catch (permissionError) { console.warn('Notification permission:', permissionError); }
                 }
 
-                if (!supabaseClient) throw new Error('اتصال قاعدة البيانات غير متاح حالياً. أعد تحميل الصفحة وحاول مرة أخرى.');
+                if (!supabaseClient) throw new Error('اتصال قاعدة البيانات غير متاح حالياً');
+                const { data, error } = await supabaseClient.from('app_bookings')
+                    .select('id')
+                    .order('created_at', { ascending: false });
+                if (error) throw error;
 
-                // لا نجعل تشغيل التنبيهات متوقفاً على نجاح تحميل قائمة الحجوزات.
-                // نبدأ من الحجوزات الموجودة محلياً، ثم نأخذ لقطة تأسيسية من السحابة
-                // في أول فحص حتى لا تصل إشعارات كاذبة عن حجوزات قديمة.
-                adminBookingKnownIds = new Set(
-                    (state.bookings || []).filter(row => row && row.id).map(row => String(row.id))
-                );
-                adminBookingSkipFirstPoll = true;
+                adminBookingKnownIds = new Set((data || []).filter(row => row && row.id).map(row => String(row.id)));
                 adminNotificationsEnabled = true;
                 startAdminBookingNotifications();
 
-                // محاولة مزامنة أولية اختيارية؛ فشلها لا يمنع تفعيل التنبيهات.
-                withAuthTimeout(
-                    supabaseClient.from('app_bookings').select('id').order('created_at', { ascending: false }).limit(1000),
-                    'الاتصال الأولي بالحجوزات',
-                    30000
-                ).then(result => {
-                    if (!result.error && Array.isArray(result.data)) {
-                        adminBookingKnownIds = new Set(
-                            result.data.filter(row => row && row.id).map(row => String(row.id))
-                        );
-                        adminBookingSkipFirstPoll = false;
-                    }
-                }).catch(error => console.warn('تأخر تحميل لقطة الحجوزات الأولية؛ سيكتمل الفحص تلقائياً:', error?.message || error));
-
                 const browserAllowed = ('Notification' in window && Notification.permission === 'granted');
+                const message = browserAllowed
+                    ? 'تم تفعيل إشعارات المتصفح والتحديث التلقائي'
+                    : 'تم تفعيل التحديث التلقائي والتنبيه داخل الصفحة؛ اسمح بإشعارات المتصفح لظهورها خارج الصفحة';
+
                 if (btn) { btn.disabled = false; btn.textContent = '✓ التنبيهات مفعّلة'; }
                 if (headerBtn) { headerBtn.disabled = false; headerBtn.textContent = '✓ التنبيهات مفعّلة'; }
                 if (status) status.textContent = browserAllowed
-                    ? 'الحالة: مفعّلة — فحص الحجوزات كل 20 ثانية وإشعارات المتصفح'
-                    : 'الحالة: مفعّلة — فحص الحجوزات كل 20 ثانية والتنبيه داخل الصفحة. اسمح بإشعارات المتصفح للتنبيه خارجها.';
-                showToast(browserAllowed ? 'تم تفعيل التنبيهات بنجاح' : 'تم تفعيل الفحص التلقائي. إشعارات المتصفح غير مسموح بها حالياً.', '🔔');
+                    ? 'الحالة: مفعّلة — تنبيه المتصفح والتحديث كل 20 ثانية'
+                    : 'الحالة: التحديث والتنبيه داخل الصفحة مفعّلان؛ إذن إشعارات المتصفح غير متاح';
+
+                showToast(message, '🔔');
             } catch (error) {
                 console.error('تعذر تفعيل إشعارات الحجوزات:', error);
-                adminNotificationsEnabled = false;
-                stopAdminBookingNotifications();
-                setBusy(false);
-                const reason = error?.message || 'خطأ غير معروف';
-                if (status) status.textContent = 'تعذر التفعيل: ' + reason;
-                showToast('لم يتم تفعيل التنبيهات: ' + reason, '⚠️');
+                if (btn) { btn.disabled = false; btn.textContent = '🔔 إعادة محاولة تفعيل الإشعارات'; }
+                if (headerBtn) { headerBtn.disabled = false; headerBtn.textContent = '🔔 تفعيل إشعارات الحجوزات'; }
+                if (status) status.textContent = 'تعذر التفعيل: ' + (error.message || 'تحقق من اتصال الإنترنت وقاعدة البيانات');
+                showToast('لم يتم تفعيل التنبيهات: ' + (error.message || 'خطأ غير معروف'), '⚠️');
             }
         }
 
@@ -3775,9 +3811,8 @@ ${clientNotes ? `• ملاحظات: ${clientNotes}` : ''}
                     if (error) throw error;
                     rows = data || [];
                 }
-                if (adminBookingKnownIds === null || adminBookingSkipFirstPoll) {
-                    adminBookingKnownIds = new Set(rows.filter(row => row && row.id).map(row => String(row.id)));
-                    adminBookingSkipFirstPoll = false;
+                if (adminBookingKnownIds === null) {
+                    adminBookingKnownIds = new Set(rows.map(row => String(row.id)));
                     return;
                 }
                 const fresh = rows.filter(row => row && row.id && !adminBookingKnownIds.has(String(row.id)));
@@ -3793,7 +3828,7 @@ ${clientNotes ? `• ملاحظات: ${clientNotes}` : ''}
         }
 
         function startAdminBookingNotifications() {
-            if (!adminNotificationsEnabled || !isAuthorizedAdmin() || adminBookingPollTimer) return;
+            if (!isAuthorizedAdmin() || adminBookingPollTimer) return;
             if (adminBookingKnownIds === null) {
                 adminBookingKnownIds = new Set((state.bookings || []).filter(b => b?.id).map(b => String(b.id)));
             }
