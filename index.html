@@ -1787,6 +1787,7 @@
         }
 
         let supabaseLibraryPromise = null;
+        let passwordRecoveryInProgress = false;
         function ensureSupabaseLibrary() {
             if (window.supabase && typeof window.supabase.createClient === 'function') return Promise.resolve(true);
             if (supabaseLibraryPromise) return supabaseLibraryPromise;
@@ -1865,8 +1866,45 @@
                     }
                 });
 
-                const { data, error } = await withAuthTimeout(supabaseClient.auth.getSession(), 'التحقق من جلسة الدخول');
+                let { data, error } = await withAuthTimeout(supabaseClient.auth.getSession(), 'التحقق من جلسة الدخول');
                 if (error) console.warn('getSession warning:', error.message);
+
+                // روابط الاستعادة قد تصل قبل اكتمال معالجة callback داخل مكتبة Supabase.
+                // لا نعرض نموذج تغيير كلمة المرور إلا بعد استعادة جلسة فعلية.
+                if (isRecoveryHash) {
+                    passwordRecoveryInProgress = true;
+                    let recoverySession = data?.session || null;
+                    if (!recoverySession) {
+                        try {
+                            const hashParams = new URLSearchParams(rawHash.replace(/^#/, ''));
+                            const accessToken = hashParams.get('access_token');
+                            const refreshToken = hashParams.get('refresh_token');
+                            const authCode = callbackParams.get('code');
+                            if (accessToken && refreshToken) {
+                                const restored = await withAuthTimeout(
+                                    supabaseClient.auth.setSession({ access_token: accessToken, refresh_token: refreshToken }),
+                                    'استعادة جلسة تغيير كلمة المرور'
+                                );
+                                if (restored.error) throw restored.error;
+                                recoverySession = restored.data?.session || null;
+                            } else if (authCode) {
+                                const exchanged = await withAuthTimeout(
+                                    supabaseClient.auth.exchangeCodeForSession(authCode),
+                                    'تأكيد رابط تغيير كلمة المرور'
+                                );
+                                if (exchanged.error) throw exchanged.error;
+                                recoverySession = exchanged.data?.session || null;
+                            }
+                        } catch (recoveryError) {
+                            console.error('Password recovery session restore failed:', recoveryError);
+                        }
+                    }
+                    if (recoverySession) {
+                        data = { ...(data || {}), session: recoverySession };
+                    } else {
+                        openAdminAuth('login', 'لم تكتمل جلسة استعادة كلمة المرور. اطلب رابطًا جديدًا وافتحه مباشرة من نفس المتصفح.');
+                    }
+                }
 
                 currentAdminUser = data?.session?.user || null;
                 // يجب تحديث قائمة الملاك من قاعدة البيانات قبل اتخاذ قرار السماح بالدخول.
@@ -1917,7 +1955,13 @@
                     .subscribe();
 
                 if (isRecoveryHash) {
-                    openAdminAuth('reset', 'تم التحقق من رابط الاستعادة. اكتب كلمة المرور الجديدة ثم احفظها.');
+                    const { data: recoveryCheck } = await supabaseClient.auth.getSession();
+                    if (recoveryCheck?.session) {
+                        currentAdminUser = recoveryCheck.session.user;
+                        openAdminAuth('reset', 'تم التحقق من رابط الاستعادة. اكتب كلمة المرور الجديدة ثم احفظها.');
+                    } else {
+                        openAdminAuth('login', 'لم يتم العثور على جلسة استعادة صالحة. اطلب رابطًا جديدًا وافتحه مباشرة من Gmail.');
+                    }
                 } else if (hasAuthTokens) {
                     if (isAuthorizedAdmin()) {
                         cleanAuthUrlHash('#admin');
@@ -1950,7 +1994,13 @@
         async function handleSupabaseAuthEvent(event, session) {
             try {
                 if (event === 'PASSWORD_RECOVERY') {
-                    openAdminAuth('reset');
+                    passwordRecoveryInProgress = true;
+                    currentAdminUser = session?.user || currentAdminUser;
+                    openAdminAuth('reset', 'تم التحقق من رابط الاستعادة. اكتب كلمة المرور الجديدة ثم احفظها.');
+                    return;
+                }
+                if (passwordRecoveryInProgress && event === 'SIGNED_IN') {
+                    currentAdminUser = session?.user || currentAdminUser;
                     return;
                 }
                 if (!session?.user) {
@@ -2253,8 +2303,12 @@
             const confirmation = document.getElementById('confirmNewPassword').value;
             if (password.length < 8) return setAuthMessage('كلمة المرور لازم تكون 8 أحرف على الأقل.', true);
             if (password !== confirmation) return setAuthMessage('كلمتا المرور غير متطابقتين.', true);
+            const { data: sessionData, error: sessionError } = await supabaseClient.auth.getSession();
+            if (sessionError) return setAuthMessage('تعذر التحقق من جلسة الاستعادة: ' + sessionError.message, true);
+            if (!sessionData?.session) return setAuthMessage('جلسة الاستعادة غير موجودة أو انتهت صلاحيتها. اطلب رابطًا جديدًا وافتحه في نفس المتصفح.', true);
             const { error } = await supabaseClient.auth.updateUser({ password });
             if (error) return setAuthMessage('تعذر تحديث كلمة المرور: ' + error.message, true);
+            passwordRecoveryInProgress = false;
             setAuthMessage('تم تغيير كلمة المرور بنجاح. يمكنك الآن دخول لوحة الإدارة.');
             currentAdminUser = (await supabaseClient.auth.getUser()).data.user;
             setTimeout(() => {
